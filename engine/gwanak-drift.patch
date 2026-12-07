@@ -251,10 +251,19 @@ index 161aa8f..26be9e3 100644
  }   // reset
  
 diff --git a/src/karts/controller/local_player_controller.cpp b/src/karts/controller/local_player_controller.cpp
-index b1580f0..648c693 100644
+index b1580f0..709ce55 100644
 --- a/src/karts/controller/local_player_controller.cpp
 +++ b/src/karts/controller/local_player_controller.cpp
-@@ -45,6 +45,7 @@
+@@ -19,6 +19,8 @@
+ 
+ #include "karts/controller/local_player_controller.hpp"
+ 
++#include <cstdlib>
++
+ #include "audio/sfx_base.hpp"
+ #include "config/player_manager.hpp"
+ #include "config/stk_config.hpp"
+@@ -45,6 +47,7 @@
  #include "network/rewind_manager.hpp"
  #include "race/history.hpp"
  #include "states_screens/race_gui_base.hpp"
@@ -262,7 +271,7 @@ index b1580f0..648c693 100644
  #include "tracks/track.hpp"
  #include "utils/constants.hpp"
  #include "utils/log.hpp"
-@@ -70,6 +71,11 @@ LocalPlayerController::LocalPlayerController(AbstractKart *kart,
+@@ -70,6 +73,11 @@ LocalPlayerController::LocalPlayerController(AbstractKart *kart,
                       : PlayerController(kart)
  {
      m_last_crash = 0;
@@ -274,7 +283,7 @@ index b1580f0..648c693 100644
      m_has_started = false;
      m_handicap = h;
      m_player = StateManager::get()->getActivePlayer(local_player_id);
-@@ -136,6 +142,8 @@ void LocalPlayerController::initParticleEmitter()
+@@ -136,6 +144,8 @@ void LocalPlayerController::initParticleEmitter()
  void LocalPlayerController::reset()
  {
      PlayerController::reset();
@@ -283,7 +292,7 @@ index b1580f0..648c693 100644
      m_last_crash = 0;
      m_sound_schedule = false;
      m_has_started = false;
-@@ -254,6 +262,8 @@ void LocalPlayerController::update(int ticks)
+@@ -254,6 +264,8 @@ void LocalPlayerController::update(int ticks)
          Log::debug("LocalPlayerController", "irr_driver", "-------------------------------------");
      }
  
@@ -292,17 +301,30 @@ index b1580f0..648c693 100644
      PlayerController::update(ticks);
  
      // look backward when the player requests or
-@@ -264,7 +274,8 @@ void LocalPlayerController::update(int ticks)
+@@ -264,7 +276,8 @@ void LocalPlayerController::update(int ticks)
          camera = Camera::getCamera(m_camera_index);
      if (camera && camera->getType() != Camera::CM_TYPE_END)
      {
 -        if (m_controls->getLookBack() || (UserConfigParams::m_reverse_look_threshold > 0 &&
-+        if (m_controls->getLookBack() || (m_use_course_rescue && m_kart->getSpeed() < -4.0f) ||
-+            (UserConfigParams::m_reverse_look_threshold > 0 &&
++        if (m_controls->getLookBack() ||
++            (!m_use_course_rescue && UserConfigParams::m_reverse_look_threshold > 0 &&
              m_kart->getSpeed() < -UserConfigParams::m_reverse_look_threshold))
              camera->setMode(Camera::CM_REVERSE);
          else
-@@ -303,6 +314,36 @@ void LocalPlayerController::update(int ticks)
+@@ -274,6 +287,12 @@ void LocalPlayerController::update(int ticks)
+                 camera->setMode(Camera::CM_NORMAL);
+             }
+         }
++        static const bool trace_camera = std::getenv("STK_PC_DRIVE_TRACE") != nullptr;
++        if (trace_camera && m_use_course_rescue && m_kart->getSpeed() < -4.0f &&
++            World::getWorld()->getTicksSinceStart() % 24 == 0)
++            Log::info("DriveCamera", "tick %d input %d rear %d",
++                World::getWorld()->getTicksSinceStart(), int(m_controls->getLookBack()),
++                int(camera->getMode() == Camera::CM_REVERSE));
+         if (m_sky_particles_emitter)
+         {
+             // Need to set it every frame to account for heading changes
+@@ -303,6 +322,36 @@ void LocalPlayerController::update(int ticks)
      }
  }   // update
  
@@ -362,10 +384,25 @@ index ea34604..b015b0f 100644
  
  public:
 diff --git a/src/karts/kart.cpp b/src/karts/kart.cpp
-index 338b95d..29a8014 100644
+index 338b95d..d049b9b 100644
 --- a/src/karts/kart.cpp
 +++ b/src/karts/kart.cpp
-@@ -97,6 +97,8 @@
+@@ -75,11 +75,14 @@
+ #include "physics/btKart.hpp"
+ #include "physics/btKartRaycast.hpp"
+ #include "physics/physics.hpp"
++#include "physics/physical_object.hpp"
+ #include "race/history.hpp"
+ #include "tracks/terrain_info.hpp"
+ #include "tracks/drive_graph.hpp"
+ #include "tracks/drive_node.hpp"
+ #include "tracks/track.hpp"
++#include "tracks/track_object.hpp"
++#include "tracks/track_object_manager.hpp"
+ #include "tracks/track_manager.hpp"
+ #include "tracks/track_sector.hpp"
+ #include "utils/constants.hpp"
+@@ -97,6 +100,8 @@
  #include <algorithm> // for min and max
  #include <iostream>
  #include <limits>
@@ -374,7 +411,7 @@ index 338b95d..29a8014 100644
  #include <cmath>
  
  
-@@ -356,6 +358,7 @@ void Kart::reset()
+@@ -356,6 +361,7 @@ void Kart::reset()
      m_attachment->reset();
      m_kart_gfx->reset();
      m_skidding->reset();
@@ -382,7 +419,7 @@ index 338b95d..29a8014 100644
  
      m_weight = 0.0f;
      updateWeight();
-@@ -376,6 +379,7 @@ void Kart::reset()
+@@ -376,6 +382,7 @@ void Kart::reset()
      m_bubblegum_torque_sign = true;
      m_invulnerable_ticks   = 0;
      m_min_nitro_ticks      = 0;
@@ -390,7 +427,7 @@ index 338b95d..29a8014 100644
      m_energy_to_min_ratio  = 0;
      m_collected_energy     = 0;
      m_bounce_back_ticks    = 0;
-@@ -920,7 +924,14 @@ float Kart::getMaxSteerAngle(float speed) const
+@@ -920,7 +927,14 @@ float Kart::getMaxSteerAngle(float speed) const
          turn_angle_at_speed.setY(i, sinf( 1.0f / turn_angle_at_speed.getY(i))
                                      * m_kart_properties->getWheelBase());
  
@@ -406,7 +443,7 @@ index 338b95d..29a8014 100644
  }   // getMaxSteerAngle
  
  //-----------------------------------------------------------------------------
-@@ -943,6 +954,9 @@ void Kart::finishedRace(float time, bool from_server)
+@@ -943,6 +957,9 @@ void Kart::finishedRace(float time, bool from_server)
      // this kart then crosses the finish line (with the end controller)
      // it would trigger a race end again.
      if (m_finished_race) return;
@@ -416,7 +453,7 @@ index 338b95d..29a8014 100644
  
      const bool is_linear_race =
          RaceManager::get()->getMinorMode() == RaceManager::MINOR_MODE_NORMAL_RACE ||
-@@ -1210,6 +1224,94 @@ float Kart::getStartupBoostFromStartTicks(int ticks) const
+@@ -1210,6 +1227,206 @@ float Kart::getStartupBoostFromStartTicks(int ticks) const
  }   // getStartupBoostFromStartTicks
  
  //-----------------------------------------------------------------------------
@@ -436,6 +473,111 @@ index 338b95d..29a8014 100644
 +           world && world->isActiveRacePhase() && !world->isNetworkWorld() &&
 +           kart.getController() && kart.getController()->isLocalPlayerController() &&
 +           DriveGraph::get() && world->isOnRoad(kart.getWorldKartId());
++}
++
++// Positions and lane offsets are measured along this lap's successor nodes.
++// Nearby parallel roads can share the same heading but differ in elevation.
++struct RoadSlice
++{
++    Vec3 start, forward, right;
++    float distance, length, width;
++};
++
++float trafficLane(const Kart& kart, const RoadSlice* road, int count,
++                  float preferred, float speed, float& speed_limit)
++{
++    if (!count) return preferred;
++    const float half_kart = 0.5f * kart.getKartWidth();
++    const float current = (kart.getXYZ()-road[0].start).dot(road[0].right) / road[0].width;
++    const float edge = std::max(0.0f, 0.5f-(half_kart+0.35f)/road[0].width);
++    preferred = std::max(-edge, std::min(edge, preferred));
++    const float lanes[] = {preferred, -edge, -edge*0.55f, 0.0f, edge*0.55f, edge};
++    bool oncoming[6] = {};
++    float limits[6];
++    std::fill_n(limits, 6, ClassicHandling::REVERSE_SPEED);
++    float passing_limit = ClassicHandling::REVERSE_SPEED;
++    const float reach = road[count-1].distance + road[count-1].length + 18.0f;
++    static const bool trace = std::getenv("STK_PC_DRIVE_TRACE") != nullptr;
++    const int tick = World::getWorld()->getTicksSinceStart();
++
++    for (const auto& vehicle : Track::getCurrentTrack()->getTrackObjectManager()->getTrafficVehicles())
++    {
++        const auto* moving = vehicle.moving;
++        if (moving && (!moving->isEnabled() || !moving->getPhysicalObject())) continue;
++        const auto* body = moving ? moving->getPhysicalObject()->getBody() : nullptr;
++        const btTransform& pose = body ? body->getWorldTransform() : vehicle.initial_pose;
++        const Vec3 pos = pose.getOrigin();
++        if ((pos-kart.getXYZ()).length2() > reach*reach) continue;
++
++        const RoadSlice* closest = nullptr;
++        float best = 100.0f, station = 0.0f, lateral = 0.0f;
++        for (int j=0; j<count; j++)
++        {
++            const RoadSlice& slice = road[j];
++            const Vec3 delta = pos-slice.start;
++            const float along = delta.x()*slice.forward.x()+delta.z()*slice.forward.z();
++            if (along < (j==0 ? -16.0f : -1.0f) || along > slice.length+1.0f) continue;
++            const float t = std::max(0.0f, std::min(slice.length, along));
++            const Vec3 error = delta-slice.forward*t;
++            const float d2 = error.x()*error.x()+error.z()*error.z();
++            if (d2 >= best || std::abs(error.y()) > 5.0f) continue;
++            best=d2; closest=&slice; station=slice.distance+along; lateral=delta.dot(slice.right);
++        }
++        if (!closest) continue;
++        const btVector3& ext = vehicle.half_extents;
++        const btMatrix3x3 inverse = pose.getBasis().transpose();
++        const float half_length = (inverse*closest->forward).absolute().dot(ext);
++        const float half_width = (inverse*closest->right).absolute().dot(ext);
++        if (station < -half_length-0.5f*kart.getKartLength()-1.5f ||
++            std::abs(lateral) > closest->width*0.5f+half_width) continue;
++        const btVector3 velocity = body ? body->getLinearVelocity() : btVector3(0,0,0);
++        const float along_v = std::max(-25.0f,std::min(25.0f,float(velocity.dot(closest->forward))));
++        const float gap = station-half_length-0.5f*kart.getKartLength();
++        const float eta = std::min(1.2f,std::max(0.0f,gap)/std::max(6.0f,speed-along_v));
++        const float swing = std::max(-2.0f,std::min(2.0f,float(velocity.dot(closest->right))*eta));
++        const float left = lateral+std::min(0.0f,swing)-half_width-half_kart-0.60f;
++        const float right = lateral+std::max(0.0f,swing)+half_width+half_kart+0.60f;
++        const float safe_edge = closest->width*0.5f-half_kart-0.35f;
++        if (left > safe_edge || right < -safe_edge) continue;
++        const float car_side = current*closest->width;
++        const float free_dist = std::max(0.0f, gap-5.0f);
++        const float follow = std::max(0.0f, along_v + std::sqrt(24.0f*free_dist));
++        // Brake in advance on approach. After moving fully alongside, allow
++        // enough speed to finish overtaking a vehicle travelling our way.
++        const float preferred_side = preferred*closest->width;
++        if ((preferred_side>=left && preferred_side<=right) ||
++            (car_side>=left && car_side<=right))
++            passing_limit = std::min(passing_limit,
++                std::sqrt(24.0f*24.0f+24.0f*std::max(0.0f,gap-18.0f)));
++        for (int k=0; k<6; ++k)
++        {
++            const float side = lanes[k]*closest->width;
++            const bool blocked = side>=left && side<=right;
++            const bool crosses = gap<2.0f && ((side<left && car_side>right) ||
++                                               (side>right && car_side<left));
++            if (blocked || crosses) limits[k]=std::min(limits[k],follow);
++            // A stopped kart can safely queue behind a shuttle. Stopping in
++            // front of an approaching bus still results in a head-on crash.
++            if (blocked && along_v < -1.0f) oncoming[k]=true;
++        }
++        if (car_side>left && car_side<right && gap>0.0f)
++            passing_limit = std::min(passing_limit, std::max(2.5f,follow));
++        if (trace && std::abs(station)<=half_length+2.0f && tick%6==0)
++            Log::info("DrivePass", "%d %s along %.2f side %.2f space %.2f kmh %.1f vehicle_mps %.1f",
++                tick,vehicle.id.c_str(),station,car_side-lateral,
++                std::abs(car_side-lateral)-half_width-half_kart,speed*3.6f,along_v);
++    }
++    int chosen=0;
++    float best_score=-std::numeric_limits<float>::max();
++    for (int k=0; k<6; ++k)
++    {
++        const float score=limits[k]-(oncoming[k] ? 2.0f*ClassicHandling::REVERSE_SPEED : 0.0f)
++                                   -2.0f*std::abs(lanes[k]-preferred)
++                                    -0.8f*std::abs(lanes[k]-current);
++        if (score>best_score) { chosen=k; best_score=score; }
++    }
++    speed_limit=std::min(speed_limit,std::min(limits[chosen],passing_limit));
++    return lanes[chosen];
 +}
 +
 +// Follow the next quads on this carriageway, including where the return lane
@@ -466,8 +608,11 @@ index 338b95d..29a8014 100644
 +    const float lane = 0.14f + 0.30f * manual;
 +    const float lead = std::max(6.0f, std::min(21.0f, 4.0f + speed * 0.32f));
 +    const float braking = 12.0f;
-+    const float horizon = lead + speed*speed/(2.0f*braking);
++    const float horizon = std::max(120.0f, lead + speed*1.1f + speed*speed/(2.0f*braking));
++    RoadSlice road[64];
++    int count=0;
 +    Vec3 target = node->getCenter();
++    Vec3 lane_axis(0,0,0);
 +    float traversed = 0.0f;
 +    for (int i = 0; i < 64 && node->getNumberOfSuccessors(); ++i)
 +    {
@@ -481,11 +626,14 @@ index 338b95d..29a8014 100644
 +            const float along = (offset.x()*span.x() + offset.z()*span.z()) / length;
 +            traversed = -std::min(length, std::max(0.0f, along));
 +        }
++        const Vec3 right(span.z()/length,0,-span.x()/length);
++        road[count++]={node->getLowerCenter(), span/length, right, traversed,
++                       length, node->getPathWidth()};
 +        if (traversed <= lead)
 +        {
 +            const float t = std::min(1.0f, (lead - traversed) / length);
-+            target = node->getLowerCenter() + span*t +
-+                Vec3(span.z(), 0, -span.x()) * (node->getPathWidth()*lane/length);
++            target = node->getLowerCenter() + span*t;
++            lane_axis = right*node->getPathWidth();
 +        }
 +        traversed += length;
 +        const Vec3 ahead = next->getUpperCenter() - next->getLowerCenter();
@@ -501,6 +649,7 @@ index 338b95d..29a8014 100644
 +        if (traversed > horizon) break;
 +        node = next;
 +    }
++    target += lane_axis*trafficLane(kart, road, count, lane, speed, curve_speed);
 +    const Vec3 local = kart.getTrans().inverse()(target);
 +    const float d2 = std::max(1.0f, local.x()*local.x() + local.z()*local.z());
 +    const float steer = 2.0f*kart.getKartProperties()->getWheelBase()*local.x()/d2;
@@ -511,7 +660,7 @@ index 338b95d..29a8014 100644
  /** Simulates gears by adjusting the force of the engine. It also takes the
   *  effect of the zipper into account.
   */
-@@ -1217,6 +1319,27 @@ float Kart::getActualWheelForce()
+@@ -1217,6 +1434,27 @@ float Kart::getActualWheelForce()
  {
      float add_force = m_max_speed->getCurrentAdditionalEngineForce();
      assert(!std::isnan(add_force));
@@ -539,7 +688,7 @@ index 338b95d..29a8014 100644
      const std::vector<float>& gear_ratio=m_kart_properties->getGearSwitchRatio();
      for(unsigned int i=0; i<gear_ratio.size(); i++)
      {
-@@ -1644,14 +1767,30 @@ void Kart::update(int ticks)
+@@ -1644,14 +1882,30 @@ void Kart::update(int ticks)
  
      if(m_controls.getFire() && !m_fire_clicked && !m_kart_animation)
      {
@@ -575,7 +724,7 @@ index 338b95d..29a8014 100644
          else
          {
              if(!getKartAnimation())
-@@ -2243,6 +2382,12 @@ void Kart::handleZipper(const Material *material, bool play_sound)
+@@ -2243,6 +2497,12 @@ void Kart::handleZipper(const Material *material, bool play_sound)
   */
  void Kart::updateNitro(int ticks)
  {
@@ -588,7 +737,7 @@ index 338b95d..29a8014 100644
      if (m_collected_energy == 0)
          m_min_nitro_ticks = 0;
  
-@@ -2626,13 +2771,16 @@ void Kart::updatePhysics(int ticks)
+@@ -2626,13 +2886,16 @@ void Kart::updatePhysics(int ticks)
      if (m_bounce_back_ticks > 0)
          m_bounce_back_ticks -= ticks;
  
@@ -607,7 +756,7 @@ index 338b95d..29a8014 100644
                         m_controls.getSkidControl());
      if( ( m_skidding->getSkidState() == Skidding::SKID_ACCUMULATE_LEFT ||
            m_skidding->getSkidState() == Skidding::SKID_ACCUMULATE_RIGHT  ) &&
-@@ -2646,6 +2794,15 @@ void Kart::updatePhysics(int ticks)
+@@ -2646,6 +2909,15 @@ void Kart::updatePhysics(int ticks)
          m_skid_sound->stop();
      }
  
@@ -623,7 +772,7 @@ index 338b95d..29a8014 100644
      float steering = getMaxSteerAngle() * m_skidding->getSteeringFraction();
      m_vehicle->setSteeringValue(steering, 0);
      m_vehicle->setSteeringValue(steering, 1);
-@@ -2657,6 +2814,13 @@ void Kart::updatePhysics(int ticks)
+@@ -2657,6 +2929,13 @@ void Kart::updatePhysics(int ticks)
  
      float min_speed =  m && m->isZipper() ? m->getZipperMinSpeed() : -1.0f;
      m_max_speed->setMinSpeed(min_speed);
@@ -637,7 +786,7 @@ index 338b95d..29a8014 100644
      m_max_speed->update(ticks);
  
  #ifdef XX
-@@ -2704,7 +2868,7 @@ void Kart::updateEngineSFX(float dt)
+@@ -2704,7 +2983,7 @@ void Kart::updateEngineSFX(float dt)
          // ignoring the gear settings from stk_config, but providing a
          // good enough brrrBRRRbrrrBRRR sound effect. Speed factor makes
          // it a "staired sawtooth", so more acoustically rich.
@@ -646,7 +795,7 @@ index 338b95d..29a8014 100644
          // Speed at this stage is not yet capped, reduce the amount beyond 1
          if (f> 1.0f) f = 1.0f + (1.0f-1.0f/f);
  
-@@ -2776,10 +2940,23 @@ float Kart::applyAirFriction(float engine_power)
+@@ -2776,10 +3055,23 @@ float Kart::applyAirFriction(float engine_power)
  /** Sets the engine power. It considers the engine specs, items that influence
   *  the available power, and braking/steering.
   */
@@ -671,7 +820,7 @@ index 338b95d..29a8014 100644
      float engine_power = getActualWheelForce();
  
      // apply nitro boost if relevant
-@@ -2885,7 +3062,7 @@ void Kart::updateEnginePowerAndBrakes(int ticks)
+@@ -2885,7 +3177,7 @@ void Kart::updateEnginePowerAndBrakes(int ticks)
              {
                  // This ensure that parachute and air friction are applied
                  // and that the kart gracefully slows down
@@ -680,7 +829,7 @@ index 338b95d..29a8014 100644
                  m_vehicle->setAllBrakes(0);
              }
          }   // no braking and no acceleration
-@@ -2910,7 +3087,8 @@ void Kart::updateSliding()
+@@ -2910,7 +3202,8 @@ void Kart::updateSliding()
      // We don't have per-wheel material, so the test for special material
      // with high adhesion is done per kart (not per wheel).
      const Material * material = getMaterial();
@@ -690,7 +839,7 @@ index 338b95d..29a8014 100644
      {
          for (int i = 0; i < m_vehicle->getNumWheels(); i++)
          {
-@@ -2923,7 +3101,8 @@ void Kart::updateSliding()
+@@ -2923,7 +3216,8 @@ void Kart::updateSliding()
  
      // Now test for each wheel if it should be sliding
      // -----------------------------------------------
@@ -700,7 +849,7 @@ index 338b95d..29a8014 100644
  
      // We need the 'up' vector, which can be affected by material
      // with gravity. So use the body's gravity to determine up:
-@@ -2951,7 +3130,10 @@ void Kart::updateSliding()
+@@ -2951,7 +3245,10 @@ void Kart::updateSliding()
              friction = (distanceFromUp - 0.85f) / 0.5f;
              enable_sliding = true;
          }
@@ -712,7 +861,7 @@ index 338b95d..29a8014 100644
      }   // for i < numWheels
  
      m_vehicle->setSliding(enable_sliding);
-@@ -3303,8 +3485,8 @@ void Kart::updateGraphics(float dt)
+@@ -3303,8 +3600,8 @@ void Kart::updateGraphics(float dt)
  
      // --------------------------------------------------------
      float nitro_frac = 0;
@@ -723,7 +872,7 @@ index 338b95d..29a8014 100644
      {
          // fabs(speed) is important, otherwise the negative number will
          // become a huge unsigned number in the particle scene node!
-@@ -3313,6 +3495,9 @@ void Kart::updateGraphics(float dt)
+@@ -3313,6 +3610,9 @@ void Kart::updateGraphics(float dt)
          // the normal maximum speed of the kart.
          if(nitro_frac>1.0f) nitro_frac = 1.0f;
      }
@@ -2341,6 +2490,29 @@ index aee9530..3f926ef 100644
          else if (!UserConfigParams::m_no_start_screen)
          {
              if (UserConfigParams::m_enforce_current_player)
+diff --git a/src/physics/physics.cpp b/src/physics/physics.cpp
+index ded8a53..0d0526a 100644
+--- a/src/physics/physics.cpp
++++ b/src/physics/physics.cpp
+@@ -36,6 +36,7 @@
+ #include "physics/btKart.hpp"
+ #include "physics/irr_debug_drawer.hpp"
+ #include "physics/physical_object.hpp"
++#include <cstdlib>
+ #include "physics/stk_dynamics_world.hpp"
+ #include "physics/triangle_mesh.hpp"
+ #include "race/race_manager.hpp"
+@@ -247,6 +248,10 @@ void Physics::update(int ticks)
+             std::string scripting_function = obj->getOnKartCollisionFunction();
+ 
+             TrackObject* to = obj->getTrackObject();
++            static const bool trace_contact = std::getenv("STK_PC_DRIVE_TRACE") != nullptr;
++            if (trace_contact)
++                Log::info("DriveContact", "%d %s", World::getWorld()->getTicksSinceStart(),
++                          to->getID().c_str());
+             TrackObject* library = to->getParentLibrary();
+             std::string lib_id;
+             std::string* lib_id_ptr = NULL;
 diff --git a/src/states_screens/race_gui.cpp b/src/states_screens/race_gui.cpp
 index bf437a1..9ff9728 100644
 --- a/src/states_screens/race_gui.cpp
@@ -3323,11 +3495,14 @@ index 65dfdaa..d805b2e 100644
  
  #endif
 diff --git a/src/tracks/track_object_manager.cpp b/src/tracks/track_object_manager.cpp
-index d8cb5e0..f0fd09a 100644
+index d8cb5e0..c722dea 100644
 --- a/src/tracks/track_object_manager.cpp
 +++ b/src/tracks/track_object_manager.cpp
-@@ -31,6 +31,143 @@
+@@ -29,8 +29,146 @@
+ #include "tracks/track_object.hpp"
+ #include "utils/log.hpp"
  
++#include <algorithm>
  #include <IMeshSceneNode.h>
  #include <ISceneManager.h>
 +#ifdef __EMSCRIPTEN__
@@ -3470,7 +3645,7 @@ index d8cb5e0..f0fd09a 100644
  
  TrackObjectManager::TrackObjectManager()
  {
-@@ -51,7 +188,25 @@ void TrackObjectManager::add(const XMLNode &xml_node, scene::ISceneNode* parent,
+@@ -51,7 +189,25 @@ void TrackObjectManager::add(const XMLNode &xml_node, scene::ISceneNode* parent,
  {
      try
      {
@@ -3497,186 +3672,103 @@ index d8cb5e0..f0fd09a 100644
          m_all_objects.push_back(obj);
          if(obj->isDriveable())
              m_driveable_objects.push_back(obj);
+@@ -68,12 +224,33 @@ void TrackObjectManager::add(const XMLNode &xml_node, scene::ISceneNode* parent,
+  */
+ void TrackObjectManager::init()
+ {
++    m_traffic_vehicles.clear();
++    const Track* track = Track::getCurrentTrack();
++    const bool circuit = track && (track->getIdent()=="gwanak-loop" ||
++                                    track->getIdent()=="addon_gwanak-loop");
+     int moveable_objects = 0;
+     bool warned = false;
+     for (unsigned i = 0; i < m_all_objects.m_contents_vector.size(); i++)
+     {
+         TrackObject* curr = m_all_objects.m_contents_vector[i];
+         curr->onWorldReady();
++        if (circuit && curr->isEnabled() && curr->getPhysicalObject())
++        {
++            const auto* body = curr->getPhysicalObject()->getBody();
++            const std::string id = curr->getID();
++            const bool parked = id.compare(0,5,"curb-")==0 || id.compare(0,16,"library-parking-")==0;
++            if ((curr->getAnimator() || parked) && body &&
++                body->getCollisionShape()->getShapeType()==BOX_SHAPE_PROXYTYPE)
++            {
++                // Static parking colliders are merged into the track mesh after
++                // init. Keep their box, without retaining the discarded body.
++                btTransform pose = body->getWorldTransform();
++                if (body->getMotionState()) body->getMotionState()->getWorldTransform(pose);
++                const auto* box = static_cast<const btBoxShape*>(body->getCollisionShape());
++                m_traffic_vehicles.push_back({id, curr->getAnimator() ? curr : nullptr,
++                                              pose, box->getHalfExtentsWithMargin()});
++            }
++        }
+ 
+         if (moveable_objects > stk_config->m_max_moveable_objects)
+         {
+@@ -287,6 +464,8 @@ void TrackObjectManager::insertDriveableObject(TrackObject* object)
+  */
+ void TrackObjectManager::removeObject(TrackObject* obj)
+ {
++    m_traffic_vehicles.erase(std::remove_if(m_traffic_vehicles.begin(), m_traffic_vehicles.end(),
++        [obj](const TrafficVehicle& vehicle){ return vehicle.moving==obj; }),m_traffic_vehicles.end());
+     m_all_objects.remove(obj);
+     delete obj;
+ }   // removeObject
 diff --git a/src/tracks/track_object_manager.hpp b/src/tracks/track_object_manager.hpp
-index b11b204..880488e 100644
+index b11b204..30532b5 100644
 --- a/src/tracks/track_object_manager.hpp
 +++ b/src/tracks/track_object_manager.hpp
-@@ -1,83 +1,92 @@
--//
--//  SuperTuxKart - a fun racing game with go-kart
--//  Copyright (C) 2009-2015  Joerg Henrichs
--//
--//  This program is free software; you can redistribute it and/or
--//  modify it under the terms of the GNU General Public License
--//  as published by the Free Software Foundation; either version 3
--//  of the License, or (at your option) any later version.
--//
--//  This program is distributed in the hope that it will be useful,
--//  but WITHOUT ANY WARRANTY; without even the implied warranty of
--//  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
--//  GNU General Public License for more details.
--//
--//  You should have received a copy of the GNU General Public License
--//  along with this program; if not, write to the Free Software
--//  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
--
--#ifndef HEADER_TRACK_OBJECT_MANAGER_HPP
--#define HEADER_TRACK_OBJECT_MANAGER_HPP
--
--#include "physics/physical_object.hpp"
--#include "tracks/track_object.hpp"
--#include "utils/ptr_vector.hpp"
--
--class Track;
--class Vec3;
--class XMLNode;
--class LODNode;
--
--#include <map>
--#include <vector>
--#include <string>
--
--/**
--  * \ingroup tracks
--  */
--class TrackObjectManager
--{
--protected:
--    /**
--      * The different type of track objects: physical objects, graphical
--      * objects (without a physical representation) - the latter might be
--      * eye candy (to reduce work for physics), ...
--      */
--    enum TrackObjectType {TO_PHYSICAL, TO_GRAPHICAL};
--
--    /** The list of all track objects. */
--    PtrVector<TrackObject> m_all_objects;
--
--    /** A second list which holds all objects that karts can drive on. */
--    PtrVector<TrackObject, REF> m_driveable_objects;
--
--public:
--         TrackObjectManager();
--        ~TrackObjectManager();
--    void reset();
--    void init();
--    void add(const XMLNode &xml_node, scene::ISceneNode* parent,
--             ModelDefinitionLoader& model_def_loader,
--             TrackObject* parent_library);
--    void updateGraphics(float dt);
--    void update(float dt);
--    void resetAfterRewind();
--    void handleExplosion(const Vec3 &pos, const PhysicalObject *mp,
--                         bool secondary_hits=true);
--    bool castRay(const btVector3 &from,
--                 const btVector3 &to, btVector3 *hit_point,
--                 const Material **material, btVector3 *normal = NULL,
--                 bool interpolate_normal = false) const;
--
--    void insertObject(TrackObject* object);
--    void insertDriveableObject(TrackObject* object);
--    void removeObject(TrackObject* who);
--    void removeDriveableObject(TrackObject* obj) { m_driveable_objects.remove(obj); }
--    TrackObject* getTrackObject(const std::string& libraryInstance, const std::string& name);
--
--          PtrVector<TrackObject>& getObjects()       { return m_all_objects; }
--    const PtrVector<TrackObject>& getObjects() const { return m_all_objects; }
--
--};   // class TrackObjectManager
--
--#endif
-+//
-+//  SuperTuxKart - a fun racing game with go-kart
-+//  Copyright (C) 2009-2015  Joerg Henrichs
-+//
-+//  This program is free software; you can redistribute it and/or
-+//  modify it under the terms of the GNU General Public License
-+//  as published by the Free Software Foundation; either version 3
-+//  of the License, or (at your option) any later version.
-+//
-+//  This program is distributed in the hope that it will be useful,
-+//  but WITHOUT ANY WARRANTY; without even the implied warranty of
-+//  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-+//  GNU General Public License for more details.
-+//
-+//  You should have received a copy of the GNU General Public License
-+//  along with this program; if not, write to the Free Software
-+//  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
-+
-+#ifndef HEADER_TRACK_OBJECT_MANAGER_HPP
-+#define HEADER_TRACK_OBJECT_MANAGER_HPP
-+
-+#include "physics/physical_object.hpp"
-+#include "tracks/track_object.hpp"
-+#include "utils/ptr_vector.hpp"
-+
-+class Track;
-+class Vec3;
-+class XMLNode;
-+class LODNode;
-+
-+#include <map>
+@@ -29,6 +29,7 @@ class XMLNode;
+ class LODNode;
+ 
+ #include <map>
 +#include <memory>
-+#include <vector>
-+#include <string>
+ #include <vector>
+ #include <string>
+ 
+@@ -37,6 +38,19 @@ class LODNode;
+   */
+ class TrackObjectManager
+ {
++public:
++    struct TrafficVehicle
++    {
++        std::string id;
++        const TrackObject* moving;
++        btTransform initial_pose;
++        btVector3 half_extents;
++    };
++    const std::vector<TrafficVehicle>& getTrafficVehicles() const { return m_traffic_vehicles; }
 +
-+/**
-+  * \ingroup tracks
-+  */
-+class TrackObjectManager
-+{
-+protected:
-+    /**
-+      * The different type of track objects: physical objects, graphical
-+      * objects (without a physical representation) - the latter might be
-+      * eye candy (to reduce work for physics), ...
-+      */
-+    enum TrackObjectType {TO_PHYSICAL, TO_GRAPHICAL};
++private:
++    std::vector<TrafficVehicle> m_traffic_vehicles;
 +
-+    /** The list of all track objects. */
-+    PtrVector<TrackObject> m_all_objects;
-+
-+    /** A second list which holds all objects that karts can drive on. */
-+    PtrVector<TrackObject, REF> m_driveable_objects;
+ protected:
+     /**
+       * The different type of track objects: physical objects, graphical
+@@ -50,6 +64,10 @@ protected:
+ 
+     /** A second list which holds all objects that karts can drive on. */
+     PtrVector<TrackObject, REF> m_driveable_objects;
 +#ifdef __EMSCRIPTEN__
 +    // Hidden partial meshes belong to this race, including during a reset.
 +    std::map<std::string, std::vector<std::unique_ptr<TrackObject>>> m_web_parts;
 +#endif
-+
-+public:
-+         TrackObjectManager();
-+        ~TrackObjectManager();
-+    void reset();
-+    void init();
-+    void add(const XMLNode &xml_node, scene::ISceneNode* parent,
-+             ModelDefinitionLoader& model_def_loader,
-+             TrackObject* parent_library);
-+    void updateGraphics(float dt);
-+    void update(float dt);
-+    void resetAfterRewind();
-+    void handleExplosion(const Vec3 &pos, const PhysicalObject *mp,
-+                         bool secondary_hits=true);
-+    bool castRay(const btVector3 &from,
-+                 const btVector3 &to, btVector3 *hit_point,
-+                 const Material **material, btVector3 *normal = NULL,
-+                 bool interpolate_normal = false) const;
-+
-+    void insertObject(TrackObject* object);
+ 
+ public:
+          TrackObjectManager();
+@@ -70,6 +88,10 @@ public:
+                  bool interpolate_normal = false) const;
+ 
+     void insertObject(TrackObject* object);
 +#ifdef __EMSCRIPTEN__
 +    int stageWebPart(const std::string& name, unsigned index);
 +    bool revealWebParts(const std::string& name, unsigned count);
 +#endif
-+    void insertDriveableObject(TrackObject* object);
-+    void removeObject(TrackObject* who);
-+    void removeDriveableObject(TrackObject* obj) { m_driveable_objects.remove(obj); }
-+    TrackObject* getTrackObject(const std::string& libraryInstance, const std::string& name);
-+
-+          PtrVector<TrackObject>& getObjects()       { return m_all_objects; }
-+    const PtrVector<TrackObject>& getObjects() const { return m_all_objects; }
-+
-+};   // class TrackObjectManager
-+
-+#endif
+     void insertDriveableObject(TrackObject* object);
+     void removeObject(TrackObject* who);
+     void removeDriveableObject(TrackObject* obj) { m_driveable_objects.remove(obj); }
 diff --git a/src/karts/classic_handling.hpp b/src/karts/classic_handling.hpp
 new file mode 100644
 index 0000000..da845b9
