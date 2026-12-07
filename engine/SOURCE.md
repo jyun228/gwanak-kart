@@ -13,4 +13,4 @@ Use Linux with Emscripten 4.0.7, Git, Make, CMake, Ninja, Python 3, autotools, l
 bash engine/build.sh /tmp/gwanak-build
 ```
 
-This writes `engine/supertuxkart.js` and `engine/supertuxkart.wasm`. Set `JOBS` to choose the number of parallel compiler processes. The web assembly script distributes the engine as `supertuxkart-v4.js` and `supertuxkart-v4.wasm` so older open tabs can still finish their races. The scenery worker restores the original vertex data and splits large meshes at triangle boundaries. The engine prepares the pieces over successive frames and reveals each complete building together.
+This writes `engine/supertuxkart.js` and `engine/supertuxkart.wasm`. Set `JOBS` to choose the number of parallel compiler processes. The web assembly script distributes the engine under versioned JavaScript and WebAssembly filenames so older open tabs can still finish their races. The scenery worker restores the original vertex data and splits large meshes at triangle boundaries. The engine prepares the pieces over successive frames and reveals each complete building together.
