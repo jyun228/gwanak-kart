@@ -15,7 +15,7 @@ export async function getManifest(version = 2) {
       manifest.deferredMusic.some(name => !/^music\/[a-z_]+\.ogg$/.test(name) || name === "music/garden.ogg")) {
     throw new Error("서울대 코스 파일 목록이 올바르지 않습니다.");
   }
-  const scenery = version === 4 ? manifest.sceneryPacks : [];
+  const scenery = version >= 4 ? manifest.sceneryPacks : [];
   if (!Array.isArray(scenery)) throw new Error("풍경 파일 목록이 올바르지 않습니다.");
   const models = new Set();
   for (const pack of scenery) {
