@@ -5,7 +5,7 @@ const utf8 = new TextDecoder("utf-8", { fatal: true });
 
 export async function getManifest(version = 2) {
   const response = await fetch(new URL(`./packs/manifest-v${version}.json`, import.meta.url), { cache: "no-cache" });
-  if (version === 3 && response.status === 404) return getManifest(2);
+  if (version > 2 && response.status === 404) return getManifest(version - 1);
   if (!response.ok) throw new Error("코스 파일 목록을 받지 못했습니다. HTTP " + response.status);
   const manifest = await response.json();
   const names = new Set();
@@ -15,8 +15,21 @@ export async function getManifest(version = 2) {
       manifest.deferredMusic.some(name => !/^music\/[a-z_]+\.ogg$/.test(name) || name === "music/garden.ogg")) {
     throw new Error("서울대 코스 파일 목록이 올바르지 않습니다.");
   }
-  for (const pack of [...manifest.packs, ...manifest.deferredPacks]) {
-    const namePattern = version === 3 ? /^(base|campus|music)-\d{3}-[a-f0-9]{16}\.zst$/ : /^[a-zA-Z0-9_-]+\.zip$/;
+  const scenery = version === 4 ? manifest.sceneryPacks : [];
+  if (!Array.isArray(scenery)) throw new Error("풍경 파일 목록이 올바르지 않습니다.");
+  const models = new Set();
+  for (const pack of scenery) {
+    if (!/^scenery-\d{3}-[a-f0-9]{16}\.zst$/.test(pack.file) || !Array.isArray(pack.models) || !pack.models.length)
+      throw new Error("풍경 묶음이 올바르지 않습니다.");
+    for (const {name, bounds} of pack.models) {
+      if (!/^[a-z][a-z0-9-]+\.(?:spm|b3d)$/.test(name) || models.has(name) ||
+          !Array.isArray(bounds) || bounds.length !== 4 || !bounds.every(Number.isFinite))
+        throw new Error("풍경 모델 정보가 올바르지 않습니다.");
+      models.add(name);
+    }
+  }
+  for (const pack of [...manifest.packs, ...manifest.deferredPacks, ...scenery]) {
+    const namePattern = version >= 3 ? /^(base|campus|music|scenery)-\d{3}-[a-f0-9]{16}\.zst$/ : /^[a-zA-Z0-9_-]+\.zip$/;
     if (!namePattern.test(pack.file) || names.has(pack.file) ||
         !Number.isSafeInteger(pack.bytes) || pack.bytes <= 0 || !/^[a-f0-9]{64}$/.test(pack.sha256)) {
       throw new Error("코스 파일 목록에 잘못된 항목이 있습니다.");
@@ -117,7 +130,7 @@ export async function unpackIntoGame(bytes, fs, directories, deferredFiles) {
   }
 }
 
-async function loadPacks(fsReady, packs, onProgress, deferredFiles) {
+export async function loadPacks(fsReady, packs, onProgress, deferredFiles) {
   const total = packs.reduce((sum, pack) => sum + pack.bytes, 0);
   const directories = new Set(["/data"]);
   const received = packs.map(() => 0);

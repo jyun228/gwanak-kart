@@ -1,4 +1,5 @@
-import { getManifest, loadGameFiles, loadDeferredMusic } from "./packs.js?v=3";
+import { getManifest, loadGameFiles, loadDeferredMusic } from "./packs.js?v=4";
+import { loadScenery } from "./scenery.js?v=4";
 
 const canvas = document.getElementById("canvas");
 const stage = document.getElementById("stage");
@@ -46,7 +47,7 @@ function initEngine() {
     const module = {
       canvas,
       noInitialRun: true,
-      locateFile: name => new URL(name + "?v=2", engineRoot).href,
+      locateFile: name => new URL(name === "supertuxkart.wasm" ? "supertuxkart-v4.wasm" : name, engineRoot).href,
       wgTrackReady: () => 1,
       print: message => engineMessage(message, console.info),
       printErr: message => engineMessage(message, console.warn),
@@ -58,7 +59,7 @@ function initEngine() {
       },
     };
     window.Module = module;
-    script.src = new URL("supertuxkart.js?v=2", engineRoot).href;
+    script.src = new URL("supertuxkart-v4.js", engineRoot).href;
     script.onerror = () => reject(new Error("주행 엔진 파일을 받지 못했습니다. 연결 상태를 확인해 주세요."));
     document.head.appendChild(script);
   });
@@ -83,7 +84,7 @@ async function start() {
   activity.textContent = "주행 엔진 준비 중";
   // Start the first two downloads as soon as the manifest arrives, while WebAssembly initializes.
   const moduleReady = initEngine();
-  const manifestReady = getManifest(3);
+  const manifestReady = getManifest(4);
   const [module, manifest] = await Promise.all([moduleReady, manifestReady, manifestReady.then(
     manifest => loadGameFiles(moduleReady.then(module => module.FS), manifest, showProgress))]);
   if (failure) return;
@@ -113,6 +114,7 @@ async function start() {
   }).observe(stage);
   canvas.focus({ preventScroll: true });
   requestAnimationFrame(() => requestAnimationFrame(() => {
+    loadScenery(module, manifest.sceneryPacks);
     loadDeferredMusic(module.FS, manifest).catch(error => {
       // The current course music remains available for every menu and result cue, even offline.
       console.warn("추가 음악을 받지 못해 코스 음악을 사용합니다.", error);
