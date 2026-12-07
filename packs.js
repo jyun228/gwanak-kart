@@ -1,15 +1,19 @@
+import { decodeAsset } from "./transfer-codecs.js?v=2";
+
 const utf8 = new TextDecoder("utf-8", { fatal: true });
 
 export async function getManifest() {
-  const response = await fetch(new URL("./packs/manifest.json", import.meta.url), { cache: "no-cache" });
+  const response = await fetch(new URL("./packs/manifest-v2.json", import.meta.url), { cache: "no-cache" });
   if (!response.ok) throw new Error("코스 파일 목록을 받지 못했습니다. HTTP " + response.status);
   const manifest = await response.json();
   const names = new Set();
-  if (manifest.version !== 1 || manifest.track !== "gwanak-loop" ||
-      !/^[a-z0-9_-]+$/i.test(manifest.kart ?? "") || !Array.isArray(manifest.packs) || !manifest.packs.length) {
+  if (manifest.version !== 2 || manifest.track !== "gwanak-loop" ||
+      !/^[a-z0-9_-]+$/i.test(manifest.kart ?? "") || !Array.isArray(manifest.packs) || !manifest.packs.length ||
+      !Array.isArray(manifest.deferredPacks) || !Array.isArray(manifest.deferredMusic) ||
+      manifest.deferredMusic.some(name => !/^music\/[a-z_]+\.ogg$/.test(name) || name === "music/garden.ogg")) {
     throw new Error("서울대 코스 파일 목록이 올바르지 않습니다.");
   }
-  for (const pack of manifest.packs) {
+  for (const pack of [...manifest.packs, ...manifest.deferredPacks]) {
     if (!/^[a-zA-Z0-9_-]+\.zip$/.test(pack.file) || names.has(pack.file) ||
         !Number.isSafeInteger(pack.bytes) || pack.bytes <= 0 || !/^[a-f0-9]{64}$/.test(pack.sha256)) {
       throw new Error("코스 파일 목록에 잘못된 항목이 있습니다.");
@@ -19,8 +23,8 @@ export async function getManifest() {
   return manifest;
 }
 
-async function fetchPack(pack, onBytes, cache) {
-  const response = await fetch(new URL("./packs/" + pack.file, import.meta.url), { cache });
+async function fetchPack(pack, onBytes, cache, signal) {
+  const response = await fetch(new URL("./packs/" + pack.file, import.meta.url), { cache, signal });
   if (!response.ok) throw new Error(pack.file + " 다운로드에 실패했습니다. HTTP " + response.status);
   const reader = response.body.getReader();
   const bytes = new Uint8Array(pack.bytes);
@@ -46,7 +50,7 @@ async function fetchPack(pack, onBytes, cache) {
 
 // The build generates regular, comment-free ZIP archives containing UTF-8 paths.
 // Read one entry at a time so a whole uncompressed track is never duplicated in JS memory.
-export async function unpackIntoGame(bytes, fs, directories) {
+export async function unpackIntoGame(bytes, fs, directories, deferredFiles) {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const footer = view.byteLength - 22;
   if (footer < 0 || view.getUint32(footer, true) !== 0x06054b50 || view.getUint16(footer + 20, true) !== 0) {
@@ -86,7 +90,18 @@ export async function unpackIntoGame(bytes, fs, directories) {
         throw new Error("지원하지 않는 코스 압축 형식입니다.");
       }
       if (content.length !== size) throw new Error(name + "의 압축을 풀지 못했습니다.");
-      fs.writeFile(path, content, { canOwn: method === 8 });
+      if (deferredFiles) {
+        if (!deferredFiles.has(path)) throw new Error("추가 음악 파일 경로가 올바르지 않습니다.");
+        // Replace the startup alias atomically, preserving any already-open fallback stream.
+        fs.writeFile(path + ".pending", content, { canOwn: method === 8 });
+        fs.rename(path + ".pending", path);
+        deferredFiles.delete(path);
+      } else if (path.endsWith(".spm.lanes") || path.endsWith(".png.webp")) {
+        const restored = await decodeAsset(path, content);
+        fs.writeFile(restored.path, restored.bytes, { canOwn: true });
+      } else {
+        fs.writeFile(path, content, { canOwn: method === 8 });
+      }
     }
     if (performance.now() - lastYield > 30) {
       await new Promise(resolve => setTimeout(resolve, 0));
@@ -95,26 +110,58 @@ export async function unpackIntoGame(bytes, fs, directories) {
   }
 }
 
-export async function loadGameFiles(fs, manifest, onProgress) {
-  const total = manifest.packs.reduce((sum, pack) => sum + pack.bytes, 0);
+async function loadPacks(fsReady, packs, onProgress, deferredFiles) {
+  const total = packs.reduce((sum, pack) => sum + pack.bytes, 0);
   const directories = new Set(["/data"]);
-  fs.mkdirTree("/data/replay");
+  const received = packs.map(() => 0);
   let downloaded = 0;
-  for (const pack of manifest.packs) {
-    const report = current => onProgress("게임 데이터 받는 중", downloaded + current, total);
-    let bytes;
-    try {
-      bytes = await fetchPack(pack, report, "force-cache");
-    } catch (error) {
-      console.warn("데이터를 다시 받습니다", pack.file, error);
-      bytes = await fetchPack(pack, report, "reload");
+  const controller = new AbortController();
+  const queue = new Map();
+  async function download(index) {
+    const pack = packs[index];
+    function report(bytes) {
+      if (bytes <= received[index]) return;
+      downloaded += bytes - received[index];
+      received[index] = bytes;
+      onProgress?.(downloaded === total ? "게임 데이터 여는 중" : "게임 데이터 받는 중", downloaded, total);
     }
-    downloaded += bytes.byteLength;
-    onProgress("게임 데이터 여는 중", downloaded, total);
-    await unpackIntoGame(bytes, fs, directories);
+    try {
+      return await fetchPack(pack, report, "force-cache", controller.signal);
+    } catch (error) {
+      if (controller.signal.aborted) throw error;
+      console.warn("데이터를 다시 받습니다", pack.file, error);
+      return fetchPack(pack, report, "reload", controller.signal);
+    }
   }
+  function enqueue(index) {
+    if (index < packs.length) {
+      // A later fetch can fail while the previous pack is still unpacking.
+      queue.set(index, download(index).then(bytes => ({ bytes }), error => ({ error })));
+    }
+  }
+  enqueue(0);
+  enqueue(1);
+  try {
+    const fs = await fsReady;
+    fs.mkdirTree("/data");
+    for (let index = 0; index < packs.length; index++) {
+      const result = await queue.get(index);
+      queue.delete(index);
+      if (result.error) throw result.error;
+      enqueue(index + 2);
+      await unpackIntoGame(result.bytes, fs, directories, deferredFiles);
+    }
+  } finally {
+    controller.abort();
+  }
+}
+
+export async function loadGameFiles(fsReady, manifest, onProgress) {
+  await loadPacks(fsReady, manifest.packs, onProgress);
+  const fs = await fsReady;
+  fs.mkdirTree("/data/replay");
   const required = ["/data/stk_config.xml", "/data/tracks/" + manifest.track + "/scene.xml",
-    "/data/karts/" + manifest.kart + "/kart.xml"];
+    "/data/karts/" + manifest.kart + "/kart.xml", "/data/music/garden.ogg"];
   for (const file of required) {
     try {
       fs.stat(file);
@@ -122,4 +169,11 @@ export async function loadGameFiles(fs, manifest, onProgress) {
       throw new Error("게임 실행에 필요한 파일이 없습니다. " + file);
     }
   }
+  for (const name of manifest.deferredMusic) fs.symlink("/data/music/garden.ogg", "/data/" + name);
+}
+
+export async function loadDeferredMusic(fs, manifest) {
+  const pending = new Set(manifest.deferredMusic.map(name => "/data/" + name));
+  await loadPacks(fs, manifest.deferredPacks, null, pending);
+  if (pending.size) throw new Error("배경 음악 묶음에 빠진 파일이 있습니다.");
 }

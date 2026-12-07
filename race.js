@@ -1,4 +1,4 @@
-import { getManifest, loadGameFiles } from "./packs.js";
+import { getManifest, loadGameFiles, loadDeferredMusic } from "./packs.js?v=2";
 
 const canvas = document.getElementById("canvas");
 const stage = document.getElementById("stage");
@@ -46,7 +46,7 @@ function initEngine() {
     const module = {
       canvas,
       noInitialRun: true,
-      locateFile: name => new URL(name, engineRoot).href,
+      locateFile: name => new URL(name + "?v=2", engineRoot).href,
       wgTrackReady: () => 1,
       print: message => engineMessage(message, console.info),
       printErr: message => engineMessage(message, console.warn),
@@ -58,7 +58,7 @@ function initEngine() {
       },
     };
     window.Module = module;
-    script.src = new URL("supertuxkart.js", engineRoot).href;
+    script.src = new URL("supertuxkart.js?v=2", engineRoot).href;
     script.onerror = () => reject(new Error("주행 엔진 파일을 받지 못했습니다. 연결 상태를 확인해 주세요."));
     document.head.appendChild(script);
   });
@@ -81,8 +81,11 @@ function showProgress(label, bytes, total) {
 async function start() {
   checkBrowser();
   activity.textContent = "주행 엔진 준비 중";
-  const [module, manifest] = await Promise.all([initEngine(), getManifest()]);
-  await loadGameFiles(module.FS, manifest, showProgress);
+  // Start the first two downloads as soon as the manifest arrives, while WebAssembly initializes.
+  const moduleReady = initEngine();
+  const manifestReady = getManifest();
+  const [module, manifest] = await Promise.all([moduleReady, manifestReady, manifestReady.then(
+    manifest => loadGameFiles(moduleReady.then(module => module.FS), manifest, showProgress))]);
   if (failure) return;
   activity.textContent = "정문 출발선을 준비하는 중";
   progress.removeAttribute("value");
@@ -109,6 +112,12 @@ async function start() {
     if (running) resize(...renderSize());
   }).observe(stage);
   canvas.focus({ preventScroll: true });
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    loadDeferredMusic(module.FS, manifest).catch(error => {
+      // The current course music remains available for every menu and result cue, even offline.
+      console.warn("추가 음악을 받지 못해 코스 음악을 사용합니다.", error);
+    });
+  }));
 }
 
 retry.addEventListener("click", () => location.reload());
