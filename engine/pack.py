@@ -13,6 +13,7 @@ from xml.etree import ElementTree
 import zipfile
 
 from PIL import Image
+from transfer_codecs import encode_asset
 
 
 TRACK = "gwanak-loop"
@@ -20,6 +21,7 @@ KART = "konqi"
 CHUNK_SIZE = 19 * 1024 * 1024
 SHARED_TEXTURE_LIMIT = 512
 KARTS = {KART, "tux"}  # The engine uses Tux until the race arguments are parsed.
+RACE_MUSIC = "music/garden.ogg"
 MUSIC = {
     "garden.music", "garden.ogg", "main_theme.music", "menutheme.ogg",
     "race_summary.music", "race_summary.ogg", "race_win_theme.music", "race_win_theme.ogg",
@@ -48,6 +50,8 @@ def base_files(installed, port_data, local_data):
             include = name.parts[1] in KARTS or len(name.parts) == 2
         elif top == "music":
             include = source.name in MUSIC
+        elif top == "ttf":
+            include = source.name != "NotoColorEmoji.ttf"
         else:
             include = top in SOURCE_DIRS | {"textures", "models", "sfx"}
         if include:
@@ -106,6 +110,12 @@ def shared_textures_in_use(base, course, source_root):
 def file_bytes(name, source, full_textures=frozenset()):
     if source is None:
         return b""
+    if name == "stk_config.xml":
+        data = source.read_bytes()
+        emoji = b'color-emoji-ttf="NotoColorEmoji.ttf"'
+        if emoji not in data:
+            raise ValueError("Unexpected emoji font setting in stk_config.xml")
+        return data.replace(emoji, b'color-emoji-ttf=""')
     if name in {"sfx/car_revup.ogg", "sfx/WilhelmScream.ogg"}:
         # Web OpenAL requires a single channel for positional effects.
         return subprocess.check_output([
@@ -148,6 +158,7 @@ def write_group(out, group, files, full_textures):
         for name, source in sorted(files.items()):
             data = file_bytes(name, source, full_textures)
             vfs_bytes += len(data)
+            name, data = encode_asset(name, data)
             # Estimate incompressibly. A single source bigger than the soft limit still has its own ZIP.
             if archive and archive.fp.tell() + len(data) > CHUNK_SIZE:
                 finish(archive)
@@ -175,7 +186,8 @@ def write_public_credits(path, base, course):
         "WebAssembly port: https://github.com/wasmga-me/stk-code-wasm\n"
         "Shared stock textures were resized for the browser. Stock materials referenced only by omitted tracks use thumbnails.\n"
         "Two positional sounds (car_revup.ogg and WilhelmScream.ogg) were downmixed to mono for Web Audio.\n"
-        "The included course models, traffic animation, track textures, road and collision data retain their desktop files.",
+        "Campus scenery sectors use reversible byte-plane encoding for transfer. Terrain tiles use lossless WebP for transfer.\n"
+        "The browser restores the original model bytes and terrain pixels before the engine loads the course.",
     ]
     for name, source in sorted(base.items()):
         filename = Path(name).name.lower()
@@ -197,6 +209,8 @@ def main():
         if not file.is_file():
             parser.error(f"Required input does not exist: {file}")
     base = base_files(args.installed_data, args.port_data, args.mod / "data")
+    later_music = {name: base.pop(name) for name in sorted(base)
+                   if name.startswith("music/") and name.endswith(".ogg") and name != RACE_MUSIC}
     course = {f"tracks/{TRACK}/{p.relative_to(track).as_posix()}": p for p in track.rglob("*") if p.is_file()}
     # Catch missing traffic and scenery instead of shipping a valid ZIP with a broken course.
     for element in ElementTree.parse(track / "scene.xml").iter():
@@ -215,8 +229,11 @@ def main():
             total_size += size
             all_packs.extend(packs)
             print(group, len(files), "files,", len(packs), "packs,", sum(p["bytes"] for p in packs), "download bytes", flush=True)
-        manifest = {"version": 1, "track": TRACK, "kart": KART, "vfsBytes": total_size, "packs": all_packs}
-        for pack in all_packs:
+        deferred_packs, music_size = write_group(staging, "music", later_music, full_textures)
+        print("deferred music", len(later_music), "files,", sum(p["bytes"] for p in deferred_packs), "download bytes", flush=True)
+        manifest = {"version": 2, "track": TRACK, "kart": KART, "vfsBytes": total_size + music_size,
+                    "packs": all_packs, "deferredPacks": deferred_packs, "deferredMusic": sorted(later_music)}
+        for pack in all_packs + deferred_packs:
             name = pack["file"]
             destination = args.output / name
             # Rebuilding while a browser reads the previous release can leave ZIPs open on Windows.
@@ -225,8 +242,8 @@ def main():
                 os.replace(staging / name, destination)
         write_public_credits(staging / "CREDITS.txt", base, course)
         os.replace(staging / "CREDITS.txt", args.output / "CREDITS.txt")
-        (staging / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
-        os.replace(staging / "manifest.json", args.output / "manifest.json")
+        (staging / "manifest-v2.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+        os.replace(staging / "manifest-v2.json", args.output / "manifest-v2.json")
 
 
 if __name__ == "__main__":

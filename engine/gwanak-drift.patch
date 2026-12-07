@@ -1492,3 +1492,104 @@ index 3a23c26..c80bb8d 100644
  endif()
  
  if(APPLE AND NOT IOS)
+diff --git a/src/karts/controller/local_player_controller.cpp b/src/karts/controller/local_player_controller.cpp
+index cc0bda8..36f9f0e 100644
+--- a/src/karts/controller/local_player_controller.cpp
++++ b/src/karts/controller/local_player_controller.cpp
+@@ -45,6 +45,7 @@
+ #include "network/rewind_manager.hpp"
+ #include "race/history.hpp"
+ #include "states_screens/race_gui_base.hpp"
++#include "tracks/graph.hpp"
+ #include "tracks/track.hpp"
+ #include "utils/constants.hpp"
+ #include "utils/log.hpp"
+@@ -70,6 +71,11 @@ LocalPlayerController::LocalPlayerController(AbstractKart *kart,
+                      : PlayerController(kart)
+ {
+     m_last_crash = 0;
++    const std::string& course = Track::getCurrentTrack()->getIdent();
++    m_use_course_rescue = !NetworkConfig::get()->isNetworking() &&
++        (course == "gwanak-loop" || course == "addon_gwanak-loop");
++    m_course_sector = Graph::UNKNOWN_SECTOR;
++    m_off_course_ticks = 0;
+     m_has_started = false;
+     m_handicap = h;
+     m_player = StateManager::get()->getActivePlayer(local_player_id);
+@@ -136,6 +142,8 @@ void LocalPlayerController::initParticleEmitter()
+ void LocalPlayerController::reset()
+ {
+     PlayerController::reset();
++    m_off_course_ticks = 0;
++    m_course_sector = Graph::UNKNOWN_SECTOR;
+     m_last_crash = 0;
+     m_sound_schedule = false;
+     m_has_started = false;
+@@ -254,6 +262,8 @@ void LocalPlayerController::update(int ticks)
+         Log::debug("LocalPlayerController", "irr_driver", "-------------------------------------");
+     }
+ 
++    if (m_use_course_rescue)
++        checkCourseRescue(ticks);
+     PlayerController::update(ticks);
+ 
+     // look backward when the player requests or
+@@ -303,6 +313,36 @@ void LocalPlayerController::update(int ticks)
+     }
+ }   // update
+ 
++//-----------------------------------------------------------------------------
++void LocalPlayerController::checkCourseRescue(int ticks)
++{
++    if (!World::getWorld()->isActiveRacePhase() || m_kart->hasFinishedRace() ||
++        m_kart->isEliminated() || m_kart->getKartAnimation())
++    {
++        m_off_course_ticks = 0;
++        return;
++    }
++
++    // This course's driveline quads span the full width of its asphalt.
++    // Use the kart centre so swinging a wheel over the curb is harmless.
++    int sector = m_course_sector;
++    Graph::get()->findRoadSector(m_kart->getXYZ(), &sector);
++    if (sector != Graph::UNKNOWN_SECTOR)
++    {
++        m_course_sector = sector;
++        m_off_course_ticks = 0;
++        return;
++    }
++    m_off_course_ticks += ticks;
++    if (m_off_course_ticks >= stk_config->time2Ticks(0.45f))
++    {
++        // PlayerController consumes this exactly like the driver's R input.
++        m_controls->setRescue(true);
++        m_off_course_ticks = 0;
++        Log::info("CourseRescue", "Returning kart to the Gwanak loop.");
++    }
++}
++
+ //-----------------------------------------------------------------------------
+ void LocalPlayerController::setParticleEmitterPosition(const btTransform& t)
+ {
+diff --git a/src/karts/controller/local_player_controller.hpp b/src/karts/controller/local_player_controller.hpp
+index ea34604..b015b0f 100644
+--- a/src/karts/controller/local_player_controller.hpp
++++ b/src/karts/controller/local_player_controller.hpp
+@@ -58,6 +58,9 @@ private:
+     int  m_camera_index;
+ 
+     int m_last_crash;
++    bool m_use_course_rescue;
++    int m_course_sector;
++    int m_off_course_ticks;
+ 
+     HandicapLevel m_handicap;
+ 
+@@ -74,6 +77,7 @@ private:
+     void         nitroNotFullSound();
+ 
+     void doCrashHaptics();
++    void checkCourseRescue(int ticks);
+     void setParticleEmitterPosition(const btTransform& t);
+ 
+ public:

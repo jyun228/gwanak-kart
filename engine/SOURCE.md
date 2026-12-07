@@ -1,6 +1,6 @@
 # Web engine source
 
-This distribution builds SuperTuxKart 1.5 (`1fb491f507216c5d181ccd85f29ff08eca003827`) and the WebGL 2 port by wasmga.me, based on ading2210's work. The pinned port source includes the upstream source and license files. The patch contains the local kart handling, boost controls, camera fix and race interface, including the new handling constants.
+This distribution builds SuperTuxKart 1.5 (`1fb491f507216c5d181ccd85f29ff08eca003827`) and the WebGL 2 port by wasmga.me, based on ading2210's work. The pinned port source includes the upstream source and license files. The patch contains the local kart handling, boost controls, camera fix, race interface and automatic rescue when a kart leaves the Gwanak loop.
 
 - [Pinned WebAssembly port and build inputs](https://github.com/wasmga-me/stk-code-wasm/tree/c034a852383ef1973c994dfb4842c47f2cf4335d)
 - [SuperTuxKart 1.5](https://github.com/supertuxkart/stk-code/tree/1.5)
