@@ -1,0 +1,85 @@
+"""Upgrade the streamed campus without re-encoding its existing scenery."""
+import argparse
+from compression import zstd
+import hashlib
+from io import BytesIO
+import json
+from pathlib import Path
+import shutil
+import struct
+import xml.etree.ElementTree as ET
+from zipfile import ZipFile
+
+from compact_codecs import BLOCK, encode_b3d
+from pack_course import write_pack
+from stream_course import zip_bytes
+
+
+def build(previous, track, output):
+    output.mkdir(parents=True, exist_ok=True)
+    manifest = json.loads((previous/"manifest-v4.json").read_bytes())
+    source = ET.parse(track/"scene.xml")
+    parked = {o.get("id"): o for o in source.findall("object")
+              if o.get("id","").startswith(("curb-","library-parking-"))}
+    if not parked or not all((o.get("interaction"),o.get("shape"))==("static","box") for o in parked.values()):
+        raise ValueError("The course must contain static parked-vehicle collision shapes")
+    prefix = "tracks/gwanak-loop/"
+    changed = set()
+    def process(name, old):
+        if name == prefix+"campus.b3d.lanes":
+            raw = (track/"campus.b3d").read_bytes()
+            _, blocks = struct.unpack_from("<4sI",old)
+            old_size = len(old)-8-blocks*BLOCK.size
+            manifest["vfsBytes"] += len(raw)-old_size
+            data = encode_b3d(raw)
+        elif name == prefix+"quads.xml":
+            data = (track/"quads.xml").read_bytes()
+            manifest["vfsBytes"] += len(data)-len(old)
+        elif name == prefix+"scene.xml":
+            scene=ET.fromstring(old)
+            seen=set()
+            for item in scene.findall("object"):
+                ident = item.get("id")
+                if ident in parked:
+                    item.attrib.update(parked[ident].attrib)
+                    seen.add(ident)
+            if seen != parked.keys(): raise ValueError("Parked vehicles differ between builds")
+            data=ET.tostring(scene,encoding="utf-8",xml_declaration=True)
+            manifest["vfsBytes"] += len(data)-len(old)
+        else: return [(name,old)]
+        changed.add(name)
+        files=[(name,data)]
+        if name == prefix+"scene.xml":
+            for filename in ("gwanak-boost-hud.png","gwanak-boost-trails.png"):
+                b=(track/filename).read_bytes()
+                files.append((prefix+filename,b))
+                manifest["vfsBytes"] += len(b)
+        return files
+
+    packs=[]
+    for p in manifest["packs"]+manifest["deferredPacks"]+manifest["sceneryPacks"]:
+        src=previous/p["file"]
+        blob=src.read_bytes()
+        if hashlib.sha256(blob).hexdigest()!=p["sha256"]: raise ValueError(src)
+        row=p
+        if src.name.startswith("campus-"):
+            with ZipFile(BytesIO(zstd.decompress(blob))) as archive:
+                names=archive.namelist()
+                if any(n in names for n in (prefix+"scene.xml",prefix+"quads.xml",prefix+"campus.b3d.lanes")):
+                    entries=[e for n in names for e in process(n,archive.read(n))]
+                    row=write_pack(output,src.stem.rsplit("-",1)[0],zip_bytes(entries))
+        if row is p and src.resolve() != (output/src.name).resolve():
+            shutil.copy2(src,output/src.name)
+        if p in manifest["packs"]: packs.append(row)
+    assert changed=={prefix+n for n in ("campus.b3d.lanes","scene.xml","quads.xml")}
+    shutil.copy2(previous/"CREDITS.txt",output/"CREDITS.txt")
+    manifest.update(version=5,packs=packs)
+    (output/"manifest-v5.json").write_text(json.dumps(manifest,separators=(",",":")),encoding="utf8")
+    print("parked vehicles",len(parked),"start bytes",sum(p["bytes"] for p in packs))
+
+
+if __name__=="__main__":
+    parser=argparse.ArgumentParser(description=__doc__)
+    for key in ("previous","track","output"): parser.add_argument(key,type=Path)
+    args=parser.parse_args()
+    build(args.previous,args.track,args.output)
