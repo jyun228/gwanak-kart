@@ -1,0 +1,73 @@
+{
+  "version": 2,
+  "track": "gwanak-loop",
+  "kart": "konqi",
+  "vfsBytes": 318297340,
+  "packs": [
+    {
+      "file": "base-000-fbea08fde66e.zip",
+      "bytes": 19870222,
+      "sha256": "fbea08fde66edea2c8b7c3b6da6dc594a991d2430a5def517a4ed419b1e29fc8"
+    },
+    {
+      "file": "base-001-4770b3425cdb.zip",
+      "bytes": 15547441,
+      "sha256": "4770b3425cdba56a51a54dc0ea7efd7e8a87ce73b5a165b0556de77f14774f95"
+    },
+    {
+      "file": "campus-000-af0562c71bcf.zip",
+      "bytes": 6008009,
+      "sha256": "af0562c71bcff171399686860a19c9392c4d021fe7a0531334a04d52e67fd5e6"
+    },
+    {
+      "file": "campus-001-748668e46e84.zip",
+      "bytes": 5400105,
+      "sha256": "748668e46e84d62df33af15f19851ebafb34bcbab62f1da6639f44e079a93915"
+    },
+    {
+      "file": "campus-002-214cdbfaa957.zip",
+      "bytes": 6302410,
+      "sha256": "214cdbfaa957c3e09a141befd6e2cac79e171eba09853c2bb9097315723a72c3"
+    },
+    {
+      "file": "campus-003-961c2383d2a8.zip",
+      "bytes": 13844534,
+      "sha256": "961c2383d2a8d7270f31f15f1e9257ffac975399c767e339ee5fb0d7640d8c4d"
+    },
+    {
+      "file": "campus-004-744d295e606e.zip",
+      "bytes": 11281139,
+      "sha256": "744d295e606e383f36c1daa0e1335fa0865fc6fdb0f073437d2420962f96c6f2"
+    },
+    {
+      "file": "campus-005-6fa436b9f2a7.zip",
+      "bytes": 19738704,
+      "sha256": "6fa436b9f2a7ddcd6aaf4b9976f3d92986b1c6441508b7394a26101d7f8e396e"
+    },
+    {
+      "file": "campus-006-69e4b8e2ef0f.zip",
+      "bytes": 19890023,
+      "sha256": "69e4b8e2ef0f2c4029203b1941d57a39fe90550377de2f13f0834dc7c7589be1"
+    },
+    {
+      "file": "campus-007-c86c9c02fc6a.zip",
+      "bytes": 8910856,
+      "sha256": "c86c9c02fc6a0aabfe1c2c37201e75ce63205a78febb19f93b9ee8e0ae1ea73f"
+    }
+  ],
+  "deferredPacks": [
+    {
+      "file": "music-000-1c47adb6ccce.zip",
+      "bytes": 7526189,
+      "sha256": "1c47adb6ccceca4ce061f4cf0379d76adc5307781a7a20ccb56ad33b2ba6be9f"
+    }
+  ],
+  "deferredMusic": [
+    "music/kart_grand_prix.ogg",
+    "music/lose_theme.ogg",
+    "music/menutheme.ogg",
+    "music/race_summary.ogg",
+    "music/race_win_theme.ogg",
+    "music/win_theme.ogg"
+  ]
+}
