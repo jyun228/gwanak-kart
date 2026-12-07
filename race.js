@@ -47,7 +47,7 @@ function initEngine() {
     const module = {
       canvas,
       noInitialRun: true,
-      locateFile: name => new URL(name === "supertuxkart.wasm" ? "supertuxkart-v5.wasm" : name, engineRoot).href,
+      locateFile: name => new URL(name === "supertuxkart.wasm" ? "supertuxkart-v7.wasm" : name, engineRoot).href,
       wgTrackReady: () => 1,
       print: message => engineMessage(message, console.info),
       printErr: message => engineMessage(message, console.warn),
@@ -59,7 +59,7 @@ function initEngine() {
       },
     };
     window.Module = module;
-    script.src = new URL("supertuxkart-v5.js", engineRoot).href;
+    script.src = new URL("supertuxkart-v7.js", engineRoot).href;
     script.onerror = () => reject(new Error("주행 엔진 파일을 받지 못했습니다. 연결 상태를 확인해 주세요."));
     document.head.appendChild(script);
   });
@@ -140,7 +140,7 @@ canvas.addEventListener("contextmenu", event => event.preventDefault());
 canvas.addEventListener("pointerdown", () => canvas.focus({ preventScroll: true }));
 canvas.addEventListener("webglcontextlost", () => fail(new Error("그래픽 연결이 끊겼습니다. 게임을 다시 열어 주세요.")));
 const gameKeys = new Set(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight",
-  "ShiftLeft", "ControlLeft", "KeyR", "Space"]);
+  "ShiftLeft", "ControlLeft", "KeyR", "KeyB", "Space"]);
 window.addEventListener("keydown", event => {
   if (running && document.activeElement === canvas && gameKeys.has(event.code)) event.preventDefault();
 }, true);
