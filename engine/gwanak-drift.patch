@@ -1,3 +1,16 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 3a23c26..c80bb8d 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -95,7 +95,7 @@ if(EMSCRIPTEN)
+     set(WEB_FLAGS "-sUSE_SDL=2 -fwasm-exceptions -sSUPPORT_LONGJMP=wasm")
+     set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} ${WEB_FLAGS}")
+     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${WEB_FLAGS}")
+-    set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} ${WEB_FLAGS} -L${P}/lib -lopenal -sENVIRONMENT=web -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2 -sFULL_ES3 -sALLOW_MEMORY_GROWTH -sINITIAL_MEMORY=512MB -sMAXIMUM_MEMORY=4GB -sSTACK_SIZE=8MB -sINVOKE_RUN=0 -sEXIT_RUNTIME=0 -sEXPORTED_RUNTIME_METHODS=FS,callMain,ccall,cwrap,UTF8ToString -sEXPORTED_FUNCTIONS=_main -sWASM_BIGINT -sMODULARIZE=0")
++    set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} ${WEB_FLAGS} -L${P}/lib -lopenal -sENVIRONMENT=web -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2 -sFULL_ES3 -sALLOW_MEMORY_GROWTH -sINITIAL_MEMORY=512MB -sMAXIMUM_MEMORY=4GB -sSTACK_SIZE=8MB -sINVOKE_RUN=0 -sEXIT_RUNTIME=0 -sEXPORTED_RUNTIME_METHODS=FS,ENV,callMain,ccall,cwrap,UTF8ToString -sEXPORTED_FUNCTIONS=_main -sWASM_BIGINT -sMODULARIZE=0")
+ endif()
+ 
+ if(APPLE AND NOT IOS)
 diff --git a/data/gui/screens/tracks_and_gp.stkgui b/data/gui/screens/tracks_and_gp.stkgui
 index b298f05..e3662da 100644
 --- a/data/gui/screens/tracks_and_gp.stkgui
@@ -237,6 +250,107 @@ index 161aa8f..26be9e3 100644
      set( (PowerupManager::PowerupType)type, number );
  }   // reset
  
+diff --git a/src/karts/controller/local_player_controller.cpp b/src/karts/controller/local_player_controller.cpp
+index b1580f0..c8f464b 100644
+--- a/src/karts/controller/local_player_controller.cpp
++++ b/src/karts/controller/local_player_controller.cpp
+@@ -45,6 +45,7 @@
+ #include "network/rewind_manager.hpp"
+ #include "race/history.hpp"
+ #include "states_screens/race_gui_base.hpp"
++#include "tracks/graph.hpp"
+ #include "tracks/track.hpp"
+ #include "utils/constants.hpp"
+ #include "utils/log.hpp"
+@@ -70,6 +71,11 @@ LocalPlayerController::LocalPlayerController(AbstractKart *kart,
+                      : PlayerController(kart)
+ {
+     m_last_crash = 0;
++    const std::string& course = Track::getCurrentTrack()->getIdent();
++    m_use_course_rescue = !NetworkConfig::get()->isNetworking() &&
++        (course == "gwanak-loop" || course == "addon_gwanak-loop");
++    m_course_sector = Graph::UNKNOWN_SECTOR;
++    m_off_course_ticks = 0;
+     m_has_started = false;
+     m_handicap = h;
+     m_player = StateManager::get()->getActivePlayer(local_player_id);
+@@ -136,6 +142,8 @@ void LocalPlayerController::initParticleEmitter()
+ void LocalPlayerController::reset()
+ {
+     PlayerController::reset();
++    m_off_course_ticks = 0;
++    m_course_sector = Graph::UNKNOWN_SECTOR;
+     m_last_crash = 0;
+     m_sound_schedule = false;
+     m_has_started = false;
+@@ -254,6 +262,8 @@ void LocalPlayerController::update(int ticks)
+         Log::debug("LocalPlayerController", "irr_driver", "-------------------------------------");
+     }
+ 
++    if (m_use_course_rescue)
++        checkCourseRescue(ticks);
+     PlayerController::update(ticks);
+ 
+     // look backward when the player requests or
+@@ -303,6 +313,36 @@ void LocalPlayerController::update(int ticks)
+     }
+ }   // update
+ 
++//-----------------------------------------------------------------------------
++void LocalPlayerController::checkCourseRescue(int ticks)
++{
++    if (!World::getWorld()->isActiveRacePhase() || m_kart->hasFinishedRace() ||
++        m_kart->isEliminated() || m_kart->getKartAnimation())
++    {
++        m_off_course_ticks = 0;
++        return;
++    }
++
++    // This course's driveline quads span the full width of its asphalt.
++    // Use the kart centre so swinging a wheel over the curb is harmless.
++    int sector = m_course_sector;
++    Graph::get()->findRoadSector(m_kart->getXYZ(), &sector);
++    if (sector != Graph::UNKNOWN_SECTOR)
++    {
++        m_course_sector = sector;
++        m_off_course_ticks = 0;
++        return;
++    }
++    m_off_course_ticks += ticks;
++    if (m_off_course_ticks >= stk_config->time2Ticks(0.45f))
++    {
++        // PlayerController consumes this exactly like the driver's R input.
++        m_controls->setRescue(true);
++        m_off_course_ticks = 0;
++        Log::info("CourseRescue", "Returning kart to the Gwanak loop.");
++    }
++}
++
+ //-----------------------------------------------------------------------------
+ void LocalPlayerController::setParticleEmitterPosition(const btTransform& t)
+ {
+diff --git a/src/karts/controller/local_player_controller.hpp b/src/karts/controller/local_player_controller.hpp
+index ea34604..b015b0f 100644
+--- a/src/karts/controller/local_player_controller.hpp
++++ b/src/karts/controller/local_player_controller.hpp
+@@ -58,6 +58,9 @@ private:
+     int  m_camera_index;
+ 
+     int m_last_crash;
++    bool m_use_course_rescue;
++    int m_course_sector;
++    int m_off_course_ticks;
+ 
+     HandicapLevel m_handicap;
+ 
+@@ -74,6 +77,7 @@ private:
+     void         nitroNotFullSound();
+ 
+     void doCrashHaptics();
++    void checkCourseRescue(int ticks);
+     void setParticleEmitterPosition(const btTransform& t);
+ 
+ public:
 diff --git a/src/karts/kart.cpp b/src/karts/kart.cpp
 index 338b95d..0e9d8d0 100644
 --- a/src/karts/kart.cpp
@@ -875,10 +989,10 @@ index c54ca14..f583ce1 100644
      void update(int dt, bool is_on_ground, float steer,
                  KartControl::SkidControl skidding);
 diff --git a/src/main.cpp b/src/main.cpp
-index 5bd1979..c739f48 100644
+index aee9530..3f926ef 100644
 --- a/src/main.cpp
 +++ b/src/main.cpp
-@@ -271,6 +271,7 @@ extern "C" {
+@@ -287,6 +287,7 @@ extern "C" {
  #include "replay/replay_play.hpp"
  #include "replay/replay_recorder.hpp"
  #include "states_screens/main_menu_screen.hpp"
@@ -886,7 +1000,7 @@ index 5bd1979..c739f48 100644
  #include "states_screens/online/networking_lobby.hpp"
  #include "states_screens/online/register_screen.hpp"
  #include "states_screens/state_manager.hpp"
-@@ -297,6 +298,7 @@ extern "C" {
+@@ -313,6 +314,7 @@ extern "C" {
  
  static void cleanSuperTuxKart();
  static void cleanUserConfig();
@@ -894,7 +1008,7 @@ index 5bd1979..c739f48 100644
  void runUnitTests();
  
  // ============================================================================
-@@ -577,6 +579,7 @@ void cmdLineHelp()
+@@ -593,6 +595,7 @@ void cmdLineHelp()
      "Run SuperTuxKart, a go-kart racing game that features "
      "Tux and friends.\n\n"
      "Options:\n"
@@ -902,7 +1016,7 @@ index 5bd1979..c739f48 100644
      "  -N,  --no-start-screen  Immediately start race without showing a "
                                "menu.\n"
      "  -R,  --race-now         Same as -N but also skip the ready-set-go phase"
-@@ -1695,6 +1698,7 @@ int handleCmdLine(bool has_server_config, bool has_parent_process)
+@@ -1711,6 +1714,7 @@ int handleCmdLine(bool has_server_config, bool has_parent_process)
                       (int)UserConfigParams::m_default_num_karts);
      }   // --numkarts
  
@@ -910,7 +1024,7 @@ index 5bd1979..c739f48 100644
      if(CommandLine::has( "--no-start-screen") ||
          CommandLine::has("-N")                   )
          UserConfigParams::m_no_start_screen = true;
-@@ -2527,6 +2531,14 @@ int main(int argc, char *argv[])
+@@ -2554,6 +2558,14 @@ int main(int argc, char *argv[])
              if (!GUIEngine::isNoGraphics())
                  NetworkingLobby::getInstance()->push();
          }
@@ -1462,9 +1576,364 @@ index 65dfdaa..d805b2e 100644
  };
  
  #endif
+diff --git a/src/tracks/track_object_manager.cpp b/src/tracks/track_object_manager.cpp
+index d8cb5e0..f0fd09a 100644
+--- a/src/tracks/track_object_manager.cpp
++++ b/src/tracks/track_object_manager.cpp
+@@ -31,6 +31,143 @@
+ 
+ #include <IMeshSceneNode.h>
+ #include <ISceneManager.h>
++#ifdef __EMSCRIPTEN__
++#include <emscripten.h>
++#include <SViewFrustum.h>
++#include <memory>
++#include <sstream>
++#include "graphics/camera/camera.hpp"
++#include "io/file_manager.hpp"
++#include "tracks/model_definition_loader.hpp"
++#include "tracks/track.hpp"
++#include "tracks/track_object_presentation.hpp"
++
++// The web packer only marks childless, unrotated, static decoration.
++static std::unique_ptr<XMLNode> sceneryNode(const std::string& model,
++    const std::string& id, const core::vector3df& pos)
++{
++    std::ostringstream xml;
++    xml << "<object type=\"animation\" interaction=\"ghost\" model=\"" << model
++        << "\" id=\"" << id << "\" xyz=\"" << pos.X << " " << pos.Y << " " << pos.Z << "\"/>";
++    return std::unique_ptr<XMLNode>(file_manager->createXMLTreeFromString(xml.str()));
++}
++
++// 0: scene is not ready, 1: full detail is present, 2: keep the current
++// silhouette until this close object is outside the view, -1: invalid mesh.
++static bool validWebName(const std::string& name)
++{
++    return !name.empty() && name.find_first_not_of("abcdefghijklmnopqrstuvwxyz0123456789-.") == std::string::npos;
++}
++
++static bool canRevealScenery(TrackObject* proxy)
++{
++    auto* presentation = proxy->getPresentation<TrackObjectPresentationMesh>();
++    if (!presentation || !presentation->getNode()) return false;
++    if (Camera::getNumCameras())
++    {
++        auto* camera = Camera::getCamera(0)->getCameraSceneNode();
++        auto* node = presentation->getNode();
++        node->updateAbsolutePosition();
++        const auto box = node->getTransformedBoundingBox();
++        const auto pos = camera->getAbsolutePosition();
++        const core::vector3df closest(
++            core::clamp(pos.X, box.MinEdge.X, box.MaxEdge.X),
++            core::clamp(pos.Y, box.MinEdge.Y, box.MaxEdge.Y),
++            core::clamp(pos.Z, box.MinEdge.Z, box.MaxEdge.Z));
++        if (closest.getDistanceFromSQ(pos) < 450.f * 450.f)
++        {
++            const auto* frustum = camera->getViewFrustum();
++            bool outside = false;
++            for (int i=0; i<scene::SViewFrustum::VF_PLANE_COUNT; ++i)
++            {
++                if (box.classifyPlaneRelation(frustum->planes[i]) == core::ISREL3D_FRONT)
++                { outside = true; break; }
++            }
++            if (!outside) return false;
++        }
++    }
++    return true;
++}
++
++int TrackObjectManager::stageWebPart(const std::string& name, unsigned index)
++{
++    if (!validWebName(name)) return -1;
++    auto* proxy = getTrackObject("", "web-preview-" + name);
++    if (!proxy) return getTrackObject("", name) ? 1 : 0;
++    auto& parts = m_web_parts[name];
++    if (index < parts.size()) return 1;
++    if (index != parts.size()) return -1;
++    auto* track = Track::getCurrentTrack();
++    const auto part = "stream-" + name + "-" + std::to_string(index) + ".spm";
++    try
++    {
++        auto xml = sceneryNode(track->getTrackFile(part), index ? part : name, proxy->getInitXYZ());
++        ModelDefinitionLoader loader(track);
++        auto obj = std::unique_ptr<TrackObject>(new TrackObject(*xml, nullptr, loader, nullptr));
++        obj->onWorldReady();
++        // Warm distant draw buffers individually while the complete silhouette remains.
++        if (!canRevealScenery(proxy)) obj->setEnabled(false);
++        parts.emplace_back(std::move(obj));
++        return 1;
++    }
++    catch (const std::exception& e) { Log::warn("WebScenery", "%s", e.what()); return -1; }
++}
++
++bool TrackObjectManager::revealWebParts(const std::string& name, unsigned count)
++{
++    auto it = m_web_parts.find(name);
++    if (it == m_web_parts.end() || it->second.size() != count) return false;
++    for (auto& part : it->second)
++    {
++        if (!part->isEnabled()) part->setEnabled(true);
++        insertObject(part.release());
++    }
++    m_web_parts.erase(it);
++    return true;
++}
++
++extern "C" EMSCRIPTEN_KEEPALIVE int wg_stage_scenery(const char* filename, unsigned index)
++{
++    Track* track = Track::getCurrentTrack();
++    if (!track || !track->getTrackObjectManager()) return 0;
++    return track->getTrackObjectManager()->stageWebPart(filename, index);
++}
++
++extern "C" EMSCRIPTEN_KEEPALIVE int wg_activate_scenery(const char* filename, unsigned count)
++{
++    Track* track = Track::getCurrentTrack();
++    if (!track || !track->getTrackObjectManager()) return 0;
++    std::string name(filename);
++    if (!validWebName(name)) return -1;
++    auto* manager = track->getTrackObjectManager();
++    auto* proxy = manager->getTrackObject("", "web-preview-" + name);
++    if (!proxy) return manager->getTrackObject("", name) ? 1 : 0;
++    if (!canRevealScenery(proxy)) return 2;
++    try
++    {
++        if (count)
++        {
++            if (!manager->revealWebParts(name, count)) return 0;
++            manager->removeObject(proxy);
++            return 1;
++        }
++        // Irrlicht's folder archive indexes filenames at track startup. A
++        // full path also opens meshes written into MEMFS after that snapshot.
++        auto xml = sceneryNode(track->getTrackFile(name), name, proxy->getInitXYZ());
++        ModelDefinitionLoader loader(track);
++        auto full = std::unique_ptr<TrackObject>(new TrackObject(*xml, nullptr, loader, nullptr));
++        full->onWorldReady();
++        manager->insertObject(full.release());
++        manager->removeObject(proxy);
++        return 1;
++    }
++    catch (const std::exception& e)
++    {
++        Log::warn("WebScenery", "%s: %s", filename, e.what());
++        return -1;
++    }
++}
++#endif
+ 
+ TrackObjectManager::TrackObjectManager()
+ {
+@@ -51,7 +188,25 @@ void TrackObjectManager::add(const XMLNode &xml_node, scene::ISceneNode* parent,
+ {
+     try
+     {
+-        TrackObject *obj = new TrackObject(xml_node, parent, model_def_loader, parent_library);
++        const XMLNode* definition = &xml_node;
++#ifdef __EMSCRIPTEN__
++        std::string preview;
++        std::unique_ptr<XMLNode> fallback;
++        if (xml_node.get("web-preview", &preview))
++        {
++            std::string model;
++            xml_node.get("model", &model);
++            const std::string full = Track::getCurrentTrack()->getTrackFile(model);
++            core::vector3df pos;
++            xml_node.get("xyz", &pos);
++            if (file_manager->fileExists(full))
++                fallback = sceneryNode(full, model, pos);
++            else
++                fallback = sceneryNode(preview, "web-preview-" + model, pos);
++            definition = fallback.get();
++        }
++#endif
++        TrackObject *obj = new TrackObject(*definition, parent, model_def_loader, parent_library);
+         m_all_objects.push_back(obj);
+         if(obj->isDriveable())
+             m_driveable_objects.push_back(obj);
+diff --git a/src/tracks/track_object_manager.hpp b/src/tracks/track_object_manager.hpp
+index b11b204..880488e 100644
+--- a/src/tracks/track_object_manager.hpp
++++ b/src/tracks/track_object_manager.hpp
+@@ -1,83 +1,92 @@
+-//
+-//  SuperTuxKart - a fun racing game with go-kart
+-//  Copyright (C) 2009-2015  Joerg Henrichs
+-//
+-//  This program is free software; you can redistribute it and/or
+-//  modify it under the terms of the GNU General Public License
+-//  as published by the Free Software Foundation; either version 3
+-//  of the License, or (at your option) any later version.
+-//
+-//  This program is distributed in the hope that it will be useful,
+-//  but WITHOUT ANY WARRANTY; without even the implied warranty of
+-//  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+-//  GNU General Public License for more details.
+-//
+-//  You should have received a copy of the GNU General Public License
+-//  along with this program; if not, write to the Free Software
+-//  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
+-
+-#ifndef HEADER_TRACK_OBJECT_MANAGER_HPP
+-#define HEADER_TRACK_OBJECT_MANAGER_HPP
+-
+-#include "physics/physical_object.hpp"
+-#include "tracks/track_object.hpp"
+-#include "utils/ptr_vector.hpp"
+-
+-class Track;
+-class Vec3;
+-class XMLNode;
+-class LODNode;
+-
+-#include <map>
+-#include <vector>
+-#include <string>
+-
+-/**
+-  * \ingroup tracks
+-  */
+-class TrackObjectManager
+-{
+-protected:
+-    /**
+-      * The different type of track objects: physical objects, graphical
+-      * objects (without a physical representation) - the latter might be
+-      * eye candy (to reduce work for physics), ...
+-      */
+-    enum TrackObjectType {TO_PHYSICAL, TO_GRAPHICAL};
+-
+-    /** The list of all track objects. */
+-    PtrVector<TrackObject> m_all_objects;
+-
+-    /** A second list which holds all objects that karts can drive on. */
+-    PtrVector<TrackObject, REF> m_driveable_objects;
+-
+-public:
+-         TrackObjectManager();
+-        ~TrackObjectManager();
+-    void reset();
+-    void init();
+-    void add(const XMLNode &xml_node, scene::ISceneNode* parent,
+-             ModelDefinitionLoader& model_def_loader,
+-             TrackObject* parent_library);
+-    void updateGraphics(float dt);
+-    void update(float dt);
+-    void resetAfterRewind();
+-    void handleExplosion(const Vec3 &pos, const PhysicalObject *mp,
+-                         bool secondary_hits=true);
+-    bool castRay(const btVector3 &from,
+-                 const btVector3 &to, btVector3 *hit_point,
+-                 const Material **material, btVector3 *normal = NULL,
+-                 bool interpolate_normal = false) const;
+-
+-    void insertObject(TrackObject* object);
+-    void insertDriveableObject(TrackObject* object);
+-    void removeObject(TrackObject* who);
+-    void removeDriveableObject(TrackObject* obj) { m_driveable_objects.remove(obj); }
+-    TrackObject* getTrackObject(const std::string& libraryInstance, const std::string& name);
+-
+-          PtrVector<TrackObject>& getObjects()       { return m_all_objects; }
+-    const PtrVector<TrackObject>& getObjects() const { return m_all_objects; }
+-
+-};   // class TrackObjectManager
+-
+-#endif
++//
++//  SuperTuxKart - a fun racing game with go-kart
++//  Copyright (C) 2009-2015  Joerg Henrichs
++//
++//  This program is free software; you can redistribute it and/or
++//  modify it under the terms of the GNU General Public License
++//  as published by the Free Software Foundation; either version 3
++//  of the License, or (at your option) any later version.
++//
++//  This program is distributed in the hope that it will be useful,
++//  but WITHOUT ANY WARRANTY; without even the implied warranty of
++//  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++//  GNU General Public License for more details.
++//
++//  You should have received a copy of the GNU General Public License
++//  along with this program; if not, write to the Free Software
++//  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
++
++#ifndef HEADER_TRACK_OBJECT_MANAGER_HPP
++#define HEADER_TRACK_OBJECT_MANAGER_HPP
++
++#include "physics/physical_object.hpp"
++#include "tracks/track_object.hpp"
++#include "utils/ptr_vector.hpp"
++
++class Track;
++class Vec3;
++class XMLNode;
++class LODNode;
++
++#include <map>
++#include <memory>
++#include <vector>
++#include <string>
++
++/**
++  * \ingroup tracks
++  */
++class TrackObjectManager
++{
++protected:
++    /**
++      * The different type of track objects: physical objects, graphical
++      * objects (without a physical representation) - the latter might be
++      * eye candy (to reduce work for physics), ...
++      */
++    enum TrackObjectType {TO_PHYSICAL, TO_GRAPHICAL};
++
++    /** The list of all track objects. */
++    PtrVector<TrackObject> m_all_objects;
++
++    /** A second list which holds all objects that karts can drive on. */
++    PtrVector<TrackObject, REF> m_driveable_objects;
++#ifdef __EMSCRIPTEN__
++    // Hidden partial meshes belong to this race, including during a reset.
++    std::map<std::string, std::vector<std::unique_ptr<TrackObject>>> m_web_parts;
++#endif
++
++public:
++         TrackObjectManager();
++        ~TrackObjectManager();
++    void reset();
++    void init();
++    void add(const XMLNode &xml_node, scene::ISceneNode* parent,
++             ModelDefinitionLoader& model_def_loader,
++             TrackObject* parent_library);
++    void updateGraphics(float dt);
++    void update(float dt);
++    void resetAfterRewind();
++    void handleExplosion(const Vec3 &pos, const PhysicalObject *mp,
++                         bool secondary_hits=true);
++    bool castRay(const btVector3 &from,
++                 const btVector3 &to, btVector3 *hit_point,
++                 const Material **material, btVector3 *normal = NULL,
++                 bool interpolate_normal = false) const;
++
++    void insertObject(TrackObject* object);
++#ifdef __EMSCRIPTEN__
++    int stageWebPart(const std::string& name, unsigned index);
++    bool revealWebParts(const std::string& name, unsigned count);
++#endif
++    void insertDriveableObject(TrackObject* object);
++    void removeObject(TrackObject* who);
++    void removeDriveableObject(TrackObject* obj) { m_driveable_objects.remove(obj); }
++    TrackObject* getTrackObject(const std::string& libraryInstance, const std::string& name);
++
++          PtrVector<TrackObject>& getObjects()       { return m_all_objects; }
++    const PtrVector<TrackObject>& getObjects() const { return m_all_objects; }
++
++};   // class TrackObjectManager
++
++#endif
 diff --git a/src/karts/classic_handling.hpp b/src/karts/classic_handling.hpp
 new file mode 100644
-index 0000000..841171b
+index 0000000..5d1e196
 --- /dev/null
 +++ b/src/karts/classic_handling.hpp
 @@ -0,0 +1,11 @@
@@ -1479,117 +1948,3 @@ index 0000000..841171b
 +    constexpr float BOOST_SPEED_GAIN = 15.0f;
 +}
 +#endif
-diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 3a23c26..c80bb8d 100644
---- a/CMakeLists.txt
-+++ b/CMakeLists.txt
-@@ -95,7 +95,7 @@ if(EMSCRIPTEN)
-     set(WEB_FLAGS "-sUSE_SDL=2 -fwasm-exceptions -sSUPPORT_LONGJMP=wasm")
-     set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} ${WEB_FLAGS}")
-     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${WEB_FLAGS}")
--    set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} ${WEB_FLAGS} -L${P}/lib -lopenal -sENVIRONMENT=web -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2 -sFULL_ES3 -sALLOW_MEMORY_GROWTH -sINITIAL_MEMORY=512MB -sMAXIMUM_MEMORY=4GB -sSTACK_SIZE=8MB -sINVOKE_RUN=0 -sEXIT_RUNTIME=0 -sEXPORTED_RUNTIME_METHODS=FS,callMain,ccall,cwrap,UTF8ToString -sEXPORTED_FUNCTIONS=_main -sWASM_BIGINT -sMODULARIZE=0")
-+    set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} ${WEB_FLAGS} -L${P}/lib -lopenal -sENVIRONMENT=web -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2 -sFULL_ES3 -sALLOW_MEMORY_GROWTH -sINITIAL_MEMORY=512MB -sMAXIMUM_MEMORY=4GB -sSTACK_SIZE=8MB -sINVOKE_RUN=0 -sEXIT_RUNTIME=0 -sEXPORTED_RUNTIME_METHODS=FS,ENV,callMain,ccall,cwrap,UTF8ToString -sEXPORTED_FUNCTIONS=_main -sWASM_BIGINT -sMODULARIZE=0")
- endif()
- 
- if(APPLE AND NOT IOS)
-diff --git a/src/karts/controller/local_player_controller.cpp b/src/karts/controller/local_player_controller.cpp
-index cc0bda8..36f9f0e 100644
---- a/src/karts/controller/local_player_controller.cpp
-+++ b/src/karts/controller/local_player_controller.cpp
-@@ -45,6 +45,7 @@
- #include "network/rewind_manager.hpp"
- #include "race/history.hpp"
- #include "states_screens/race_gui_base.hpp"
-+#include "tracks/graph.hpp"
- #include "tracks/track.hpp"
- #include "utils/constants.hpp"
- #include "utils/log.hpp"
-@@ -70,6 +71,11 @@ LocalPlayerController::LocalPlayerController(AbstractKart *kart,
-                      : PlayerController(kart)
- {
-     m_last_crash = 0;
-+    const std::string& course = Track::getCurrentTrack()->getIdent();
-+    m_use_course_rescue = !NetworkConfig::get()->isNetworking() &&
-+        (course == "gwanak-loop" || course == "addon_gwanak-loop");
-+    m_course_sector = Graph::UNKNOWN_SECTOR;
-+    m_off_course_ticks = 0;
-     m_has_started = false;
-     m_handicap = h;
-     m_player = StateManager::get()->getActivePlayer(local_player_id);
-@@ -136,6 +142,8 @@ void LocalPlayerController::initParticleEmitter()
- void LocalPlayerController::reset()
- {
-     PlayerController::reset();
-+    m_off_course_ticks = 0;
-+    m_course_sector = Graph::UNKNOWN_SECTOR;
-     m_last_crash = 0;
-     m_sound_schedule = false;
-     m_has_started = false;
-@@ -254,6 +262,8 @@ void LocalPlayerController::update(int ticks)
-         Log::debug("LocalPlayerController", "irr_driver", "-------------------------------------");
-     }
- 
-+    if (m_use_course_rescue)
-+        checkCourseRescue(ticks);
-     PlayerController::update(ticks);
- 
-     // look backward when the player requests or
-@@ -303,6 +313,36 @@ void LocalPlayerController::update(int ticks)
-     }
- }   // update
- 
-+//-----------------------------------------------------------------------------
-+void LocalPlayerController::checkCourseRescue(int ticks)
-+{
-+    if (!World::getWorld()->isActiveRacePhase() || m_kart->hasFinishedRace() ||
-+        m_kart->isEliminated() || m_kart->getKartAnimation())
-+    {
-+        m_off_course_ticks = 0;
-+        return;
-+    }
-+
-+    // This course's driveline quads span the full width of its asphalt.
-+    // Use the kart centre so swinging a wheel over the curb is harmless.
-+    int sector = m_course_sector;
-+    Graph::get()->findRoadSector(m_kart->getXYZ(), &sector);
-+    if (sector != Graph::UNKNOWN_SECTOR)
-+    {
-+        m_course_sector = sector;
-+        m_off_course_ticks = 0;
-+        return;
-+    }
-+    m_off_course_ticks += ticks;
-+    if (m_off_course_ticks >= stk_config->time2Ticks(0.45f))
-+    {
-+        // PlayerController consumes this exactly like the driver's R input.
-+        m_controls->setRescue(true);
-+        m_off_course_ticks = 0;
-+        Log::info("CourseRescue", "Returning kart to the Gwanak loop.");
-+    }
-+}
-+
- //-----------------------------------------------------------------------------
- void LocalPlayerController::setParticleEmitterPosition(const btTransform& t)
- {
-diff --git a/src/karts/controller/local_player_controller.hpp b/src/karts/controller/local_player_controller.hpp
-index ea34604..b015b0f 100644
---- a/src/karts/controller/local_player_controller.hpp
-+++ b/src/karts/controller/local_player_controller.hpp
-@@ -58,6 +58,9 @@ private:
-     int  m_camera_index;
- 
-     int m_last_crash;
-+    bool m_use_course_rescue;
-+    int m_course_sector;
-+    int m_off_course_ticks;
- 
-     HandicapLevel m_handicap;
- 
-@@ -74,6 +77,7 @@ private:
-     void         nitroNotFullSound();
- 
-     void doCrashHaptics();
-+    void checkCourseRescue(int ticks);
-     void setParticleEmitterPosition(const btTransform& t);
- 
- public:
