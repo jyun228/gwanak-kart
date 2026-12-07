@@ -1,0 +1,47 @@
+:root {
+  color-scheme: dark;
+  font-family: "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
+  background: #10201c;
+  color: #f0f4ef;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { max-width: 1296px; padding: clamp(16px, 3vw, 38px); margin: 0 auto; }
+header, .controls { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+header { margin-bottom: 1.25rem; }
+h1 { font-size: clamp(24px, 3.2vw, 38px); margin: 0; letter-spacing: -.065em; }
+header p { color: #b4c9bd; font-size: .9rem; margin: .35rem 0 0; }
+header p span { margin: 0 .2rem; color: #687e73; }
+.byline { font-size: .85rem; color: #b4c9bd; white-space: nowrap; }
+.byline strong { color: #edf4ef; }
+#stage {
+  position: relative; width: 100%; aspect-ratio: 16 / 10; max-height: 73vh;
+  min-height: 160px; background: #0a1110; overflow: hidden; border-radius: 6px;
+}
+#stage:fullscreen { max-height: none; height: 100%; border-radius: 0; }
+canvas { display: block; width: 100% !important; height: 100% !important; }
+canvas:focus { outline: 0; }
+canvas:focus-visible { outline: 2px solid #c8f178; outline-offset: -2px; }
+#curtain { position: absolute; inset: 0; display: grid; align-items: end; background: linear-gradient(0deg, rgba(7,17,13,.98), rgba(9,19,16,.12) 72%), url("./gwanak-grid.jpg") center / cover; }
+#load-info { margin: clamp(16px, 3.2vw, 42px); width: min(30rem, 85%); }
+#activity { font-weight: 700; margin: 0 0 .6rem; font-size: clamp(1rem, 2vw, 1.45rem); text-wrap: balance; }
+#detail { display: block; margin-top: .45rem; color: #e4ece6; overflow-wrap: anywhere; }
+progress { width: 100%; height: 6px; border: 0; border-radius: 9px; background: #718176; color: #c8f178; accent-color: #c8f178; }
+progress::-webkit-progress-bar { background: #718176; border-radius: 9px; }
+progress::-webkit-progress-value { background: #c8f178; border-radius: 9px; }
+progress::-moz-progress-bar { background: #c8f178; border-radius: 9px; }
+button { background: #294035; color: #f3f7ed; border: 1px solid #597065; border-radius: 5px; padding: .5rem .78rem; cursor: pointer; font: inherit; font-size: .83rem; white-space: nowrap; }
+button:hover { background: #385344; }
+button:focus-visible { outline: 2px solid #c8f178; outline-offset: 3px; }
+#retry { margin-top: .75rem; }
+.controls { margin-top: 1rem; }
+.controls ul { display: flex; flex-wrap: wrap; gap: .65rem 1.1rem; padding: 0; margin: 0; list-style: none; }
+.controls li { white-space: nowrap; font-size: .85rem; }
+kbd { display: inline-block; font: inherit; font-size: .78rem; color: #edf5ee; background: #283a32; border: 1px solid #4e6458; border-bottom-width: 2px; padding: .1rem .3rem; border-radius: 4px; }
+.tip, .keyboard-hint, noscript { font-size: .83rem; line-height: 1.6; color: #b5c8bd; }
+.keyboard-hint { display: none; }
+footer a { font-size: .78rem; color: #b5c8bd; }
+[hidden] { display: none !important; }
+@media (hover: none) { .keyboard-hint { display: block; } }
+@media (max-width: 580px) { .controls { align-items: flex-start; } .controls ul { gap: .45rem .7rem; } header { margin-bottom: .85rem; } }
+@media (max-height: 550px) and (orientation: landscape) { main { padding: 8px; } header { margin: 0 0 6px; } header p { display: none; } #stage { max-height: 82vh; } }

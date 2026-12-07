@@ -1,0 +1,21 @@
+# 서울대학교 관악 순환도로
+
+정문 광장, 건물과 교통시설의 바탕은 참고 프로젝트 3d-School_Crash에서 가져왔다. 서울대학교의 건물 사진과 기존 프로젝트에 보관한 거리 사진을 참고해 정문, 301동과 303동 연결통로, 풍산마당, 관정관, 규장각의 외관을 다듬었다. 건물 외장재와 도로 포장의 무늬는 게임용으로 만들었다. [서울대학교 캠퍼스맵](https://map.snu.ac.kr/) [풍산마당 안내](https://map.snu.ac.kr/web/campus_tour_detail.action?divid=1&tour_seq=17) [관정관 남동쪽 거리뷰](https://kko.to/31Rtajq3u8) [규장각 진입로 거리뷰](https://kko.to/bnuCB94ZGS)
+
+셔틀과 버스 및 승용차는 같은 프로젝트의 차량 형상을 바탕으로 만들었다. 버스에는 노선별 앞뒤 행선판, 후면 유리와 등화류를 추가했다. 노선별 정차 지점은 campus-transit.json을 참고했고 차선과 운행 간격은 게임용으로 조정했다.
+
+도로와 지도 형상은 © OpenStreetMap contributors의 자료를 사용했다. Open Database License 1.0이 적용된다. [OpenStreetMap 저작권 안내](https://www.openstreetmap.org/copyright)
+
+지형은 기존 캠퍼스 프로젝트에서 다듬은 높이 자료와 AWS Terrain Tiles를 사용했다. Global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey. 지형에는 도로 접속과 주행을 위한 높이 보정이 있다. [지형 데이터 출처](https://registry.opendata.aws/terrain-tiles/)
+
+fir_tree.png, tree_b.png, tree_c.png, tree_d.png는 SuperTuxKart Black Forest의 수목 텍스처를 축소했다. oak.png는 tree_c.png의 수관 색을 바꿨다. Copyright 2018 Sven Andreas Belting. [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)
+
+여름 지표색과 식생 분포에는 2025년 7월 10일 Sentinel-2 영상을 사용하고 구름과 그림자로 가려진 곳은 같은 해 6월, 7월, 9월의 관측으로 보완했다. 10m 격자를 게임 좌표에 맞춰 변환한 다음 도로, 계단, 운동장, 주차장과 연못을 지도 외곽선에 맞춰 그렸다. Contains modified Copernicus Sentinel data 2025. [Copernicus Sentinel 자료](https://dataspace.copernicus.eu/data-collections/copernicus-sentinel-data) [Earth Search 자료 설명](https://github.com/Element84/earth-search/blob/main/docs/collections/sentinel-2-l2a.md)
+
+수목 위치와 높이는 WRI와 Meta의 수관 높이 추정 자료를 2m 격자로 변환해 배치했다. 나무의 종류, 줄기와 가지 모양은 게임용으로 만들었다. Version 2 High Resolution Canopy Height Maps by WRI and Meta, 2026. Source imagery for CHM © 2016 Vantor. 2026년 12월 2일 조회. [자료와 이용 조건](https://registry.opendata.aws/dataforgood-fb-forestsv2/) [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+생활관과 외곽 건물에는 기존 지도에 더해 Overture Maps의 2026년 11월 18일 건물 자료를 대조했다. 추가한 Overture 도형의 원천과 라이선스는 건물 외곽선 파일의 upstream 항목에서 확인할 수 있다. 지도에 외곽선이 없는 소규모 시설은 서울대학교 공식 좌표와 외관 사진을 기준으로 크기를 추정했다. 149동 본부석의 계단과 지붕, 151동 미술관의 비스듬한 하부와 유리 외벽은 사진과 건축 설명을 참고해 만들었다. [건물 외곽선과 자료 출처](campus-footprints.geojson) [Overture Maps 건물 자료](https://docs.overturemaps.org/guides/buildings/) [서울대학교 캠퍼스맵](https://map.snu.ac.kr/) [149동 본부석](https://map.snu.ac.kr/web/facility_detail.action?convinType=N&inst_seq=168) [151동 미술관 건축 설명](https://en.snu.ac.kr/snunow/snu_media/news?bbsidx=71578&md=v)
+
+48-1동 전파천문대의 접시와 지지대는 서울대학교 자연과학대학 연구시설 사진을 참고해 모델링했다. 접시의 지름은 학교가 공개한 6m이고, 기울기와 받침대 크기는 사진에서 추정했다. [서울대학교 자연과학대학 연구시설](https://science.snu.ac.kr/research/institute/facility)
+
+하늘은 SuperTuxKart의 blue_sky 큐브맵 색을 조정했다. DR04(2009), Hohum(2010), Marianne Gagnon(2014). 음악과 자하연 분수의 물보라 입자는 설치된 SuperTuxKart 1.5의 공용 리소스를 사용한다. [하늘 사진 원본](https://commons.wikimedia.org/wiki/File:02162008_Interstate80NWUtah.JPG) [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) [에셋 라이선스 안내](https://supertuxkart.net/Licensing)

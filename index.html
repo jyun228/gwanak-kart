@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10201c">
+  <meta name="description" content="서울대 정문에서 출발해 관악캠퍼스를 한 바퀴 도는 키보드 카트 레이싱 게임. 제작 권정윤.">
+  <title>관악 순환도로 | 권정윤</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./race.css">
+</head>
+<body>
+  <main>
+    <header>
+      <div><h1>관악 순환도로</h1><p>서울대학교 관악캠퍼스 <span aria-hidden="true">/</span> 5.5 km 타임어택</p></div>
+      <span class="byline">제작 <strong>권정윤</strong></span>
+    </header>
+    <section id="stage" aria-label="서울대학교 관악 순환도로 게임">
+      <canvas id="canvas" width="1024" height="640" tabindex="0" aria-label="게임 화면. 방향키로 주행하고 왼쪽 Shift로 드리프트합니다."></canvas>
+      <div id="curtain">
+        <div id="load-info">
+          <p id="activity" role="status">게임을 여는 중</p>
+          <progress id="progress" aria-label="게임 데이터 다운로드"></progress>
+          <small id="detail"></small>
+          <button id="retry" type="button" hidden>다시 열기</button>
+        </div>
+      </div>
+    </section>
+    <section class="controls" aria-label="조작 안내">
+      <ul>
+        <li><kbd>↑</kbd> <kbd>↓</kbd> 가속 / 브레이크</li>
+        <li><kbd>←</kbd> <kbd>→</kbd> 조향</li>
+        <li><kbd>왼쪽 Shift</kbd> 드리프트</li>
+        <li><kbd>왼쪽 Ctrl</kbd> 부스터 / 아이템</li>
+        <li><kbd>R</kbd> 트랙 복귀</li>
+      </ul>
+      <button id="fullscreen" type="button" hidden>전체 화면</button>
+    </section>
+    <p class="tip">드리프트를 끝내고 0.45초 안에 ↑를 떼었다 다시 누르면 순간 부스터가 나갑니다.</p>
+    <p class="keyboard-hint">주행하려면 물리 키보드가 필요합니다.</p>
+    <footer><a href="./packs/CREDITS.txt">게임 자료 출처</a></footer>
+    <noscript><p>JavaScript를 켜고 페이지를 다시 열어 주세요.</p></noscript>
+  </main>
+  <script type="module" src="./race.js"></script>
+</body>
+</html>
