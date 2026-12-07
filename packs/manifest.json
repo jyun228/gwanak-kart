@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "track": "gwanak-loop",
+  "kart": "konqi",
+  "vfsBytes": 328647924,
+  "packs": [
+    {
+      "file": "base-000-47e5f630ef0e.zip",
+      "bytes": 19883103,
+      "sha256": "47e5f630ef0e260d6e8a00171a1077a02a54f047bd5d85ed6e0aa699e679f9d9"
+    },
+    {
+      "file": "base-001-302ada40c03e.zip",
+      "bytes": 20035711,
+      "sha256": "302ada40c03e6cd2a62e867c828368ced7691c2d49d970395b74580943413f29"
+    },
+    {
+      "file": "base-002-199f40262876.zip",
+      "bytes": 12674578,
+      "sha256": "199f402628761d1c43216c46858fe847e5aa91ea1b9bcce1d16111b7d85bbf8a"
+    },
+    {
+      "file": "campus-000-e7e00f966821.zip",
+      "bytes": 9339321,
+      "sha256": "e7e00f9668218514c8769022d48774c24e51c4cdc60f22a412d350a7359ae28d"
+    },
+    {
+      "file": "campus-001-43e4406e8ce1.zip",
+      "bytes": 7186362,
+      "sha256": "43e4406e8ce1c0918fd24354830281bda2a35460339bf1523fed2ca4c4512d51"
+    },
+    {
+      "file": "campus-002-725aa67c69bd.zip",
+      "bytes": 7639823,
+      "sha256": "725aa67c69bd75bc165c5ade7a9fbba45b656b8da925b78390cd81acc1c9f086"
+    },
+    {
+      "file": "campus-003-7f0c5c86c82d.zip",
+      "bytes": 10654725,
+      "sha256": "7f0c5c86c82d2d73dcd427796290822d9eaba6c14062c33bbb4decce36782a95"
+    },
+    {
+      "file": "campus-004-d6d671d04387.zip",
+      "bytes": 12236138,
+      "sha256": "d6d671d043878de9e87e3b4a9a2a30191660e63024d999dce4002ea5ae49fc1d"
+    },
+    {
+      "file": "campus-005-2761019d8bcf.zip",
+      "bytes": 12207840,
+      "sha256": "2761019d8bcf883c34b2d6830ebe8fd6f00140b0d19fd7cdab4a7f73fa580cc6"
+    },
+    {
+      "file": "campus-006-9f823bc9fa87.zip",
+      "bytes": 10700668,
+      "sha256": "9f823bc9fa87b8a9abd3d3f3cc46f9907303b40f7d81651c81aeea30a1984e05"
+    },
+    {
+      "file": "campus-007-1239a5591447.zip",
+      "bytes": 19610523,
+      "sha256": "1239a559144720f77e998d2209f7c6847a2b2eca43527960451e0e23a413e299"
+    },
+    {
+      "file": "campus-008-42433b4b9263.zip",
+      "bytes": 19713603,
+      "sha256": "42433b4b9263291f8eaf8eaafac6d084e198c88e79dba5e98429cbb13020bf2a"
+    },
+    {
+      "file": "campus-009-5f8f428e51e2.zip",
+      "bytes": 14254832,
+      "sha256": "5f8f428e51e221086b4f69c167b9009f0c99ca4e5f1eb0e9bf1e9fc91adfd8a5"
+    }
+  ]
+}
