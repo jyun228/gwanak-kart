@@ -18,4 +18,8 @@ fir_tree.png, tree_b.png, tree_c.png, tree_d.png는 SuperTuxKart Black Forest의
 
 48-1동 전파천문대의 접시와 지지대는 서울대학교 자연과학대학 연구시설 사진을 참고해 모델링했다. 접시의 지름은 학교가 공개한 6m이고, 기울기와 받침대 크기는 사진에서 추정했다. [서울대학교 자연과학대학 연구시설](https://science.snu.ac.kr/research/institute/facility)
 
-하늘은 SuperTuxKart의 blue_sky 큐브맵 색을 조정했다. DR04(2009), Hohum(2010), Marianne Gagnon(2014). 음악과 자하연 분수의 물보라 입자는 설치된 SuperTuxKart 1.5의 공용 리소스를 사용한다. [하늘 사진 원본](https://commons.wikimedia.org/wiki/File:02162008_Interstate80NWUtah.JPG) [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) [에셋 라이선스 안내](https://supertuxkart.net/Licensing)
+구름은 Greg Zaal의 파노라마에서 하늘 부분을 사용했다. 화면에 보이는 산은 관악산 일대의 고도 자료로 만들었다. [하늘 사진 원본](https://polyhaven.com/a/kloofendal_48d_partly_cloudy) [CC0](https://polyhaven.com/license)
+
+도로 양쪽의 가로수, 주차 구간과 차선은 카카오맵 로드뷰에서 확인한 모습을 바탕으로 모델링했다. [서울대학교 정문 로드뷰](https://map.kakao.com/link/roadview/37.46676,126.94809)
+
+음악과 자하연 분수의 물보라 입자는 SuperTuxKart 1.5의 공용 리소스를 사용한다. [에셋 라이선스 안내](https://supertuxkart.net/Licensing)

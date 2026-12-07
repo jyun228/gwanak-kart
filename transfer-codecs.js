@@ -1,3 +1,5 @@
+import { restoreFields } from "./fields-decoder.mjs";
+
 // Restore the generated course assets under the names the native game opens.
 function restoreSector(encoded) {
   const view = new DataView(encoded.buffer, encoded.byteOffset, encoded.byteLength);
@@ -44,14 +46,31 @@ function restoreSector(encoded) {
   return restored;
 }
 
-async function terrainPng(encoded) {
+function restoreRoadGrain(context, width, height, seed) {
+  const image = context.getImageData(0, 0, width, height);
+  const pixels = image.data;
+  for (let i = 0, p = 0; p < pixels.length; i++, p += 4) {
+    let h = (i + seed) >>> 0;
+    h = Math.imul(h ^ (h >>> 16), 0x7feb352d);
+    h = Math.imul(h ^ (h >>> 15), 0x846ca68b);
+    h ^= h >>> 16;
+    const sum = (h & 255) + ((h >>> 8) & 255) + ((h >>> 16) & 255) + (h >>> 24);
+    const grain = Math.floor((sum - 510 + 25) / 50);
+    for (let c = p; c < p + 3; c++) pixels[c] = (pixels[c] + grain) & 255;
+  }
+  context.putImageData(image, 0, 0);
+}
+
+async function terrainPng(encoded, seed) {
   const bitmap = await createImageBitmap(new Blob([encoded], { type: "image/webp" }),
     { colorSpaceConversion: "none", premultiplyAlpha: "none" });
   try {
     const canvas = document.createElement("canvas");
     canvas.width = bitmap.width;
     canvas.height = bitmap.height;
-    canvas.getContext("2d", { alpha: false }).drawImage(bitmap, 0, 0);
+    const ctx = canvas.getContext("2d", { alpha: false, willReadFrequently: seed !== undefined });
+    ctx.drawImage(bitmap, 0, 0);
+    if (seed !== undefined) restoreRoadGrain(ctx, bitmap.width, bitmap.height, seed);
     return await new Promise((resolve, reject) => {
       canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("지형 이미지를 열 수 없습니다.")), "image/png");
     });
@@ -62,17 +81,29 @@ async function terrainPng(encoded) {
 
 let terrainCache;
 
-async function loadTerrainPng(path, encoded) {
-  // Only the 1024² tiles justify a disk lookup. The 128² tiles decode in milliseconds.
-  if (encoded.length < 65536) return terrainPng(encoded);
+async function loadTerrainPng(path, source) {
+  const seeded = path.endsWith(".grit");
+  if (seeded && source.length < 34) throw new Error("도로 이미지를 읽을 수 없습니다.");
+  const seed = seeded ? new DataView(source.buffer, source.byteOffset, 4).getUint32(0, true) : undefined;
+  const encoded = seeded ? source.subarray(4) : source;
+  // Q85 terrain can be small on the wire even when it contains over a million pixels.
+  const header = new DataView(encoded.buffer, encoded.byteOffset, encoded.byteLength);
+  let width = 0;
+  if (encoded.length >= 30) {
+    const kind = header.getUint32(12);
+    if (kind === 0x56503820) width = header.getUint16(26, true) & 0x3fff;
+    else if (kind === 0x5650384c) width = 1 + (header.getUint16(21, true) & 0x3fff);
+    else if (kind === 0x56503858) width = 1 + (header.getUint32(24, true) & 0xffffff);
+  }
+  if (width < 512 && !seeded) return terrainPng(encoded, seed);
   terrainCache ??= Promise.resolve().then(() => globalThis.caches?.open("gwanak-kart-terrain-png-v1"))
     .catch(() => null);
   const cache = await terrainCache;
-  if (!cache) return terrainPng(encoded);
+  if (!cache) return terrainPng(encoded, seed);
 
   // Reuse one record per tile across releases; a changed pixel source replaces that record.
   const key = new URL("./decoded-terrain/" + path.slice(path.lastIndexOf("/") + 1), import.meta.url);
-  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", encoded));
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", source));
   const hash = Array.from(digest, byte => byte.toString(16).padStart(2, "0")).join("");
   try {
     const saved = await cache.match(key);
@@ -80,14 +111,17 @@ async function loadTerrainPng(path, encoded) {
   } catch {
     // A full or unavailable browser cache must not prevent driving.
   }
-  const png = await terrainPng(encoded);
+  const png = await terrainPng(encoded, seed);
   cache.put(key, new Response(png, { headers: { "X-Source-Hash": hash } })).catch(() => {});
   return png;
 }
 
 export async function decodeAsset(path, bytes) {
-  if (path.endsWith(".spm.lanes")) return { path: path.slice(0, -6), bytes: restoreSector(bytes) };
-  if (path.endsWith(".png.webp")) {
+  if (path.endsWith(".spm.fields")) return { path: path.slice(0, -7), bytes: restoreFields(bytes) };
+  if (path.endsWith(".spm.lanes") || path.endsWith(".b3d.lanes")) {
+    return { path: path.slice(0, -6), bytes: restoreSector(bytes) };
+  }
+  if (path.endsWith(".png.webp") || path.endsWith(".png.grit")) {
     const png = await loadTerrainPng(path, bytes);
     return { path: path.slice(0, -5), bytes: new Uint8Array(await png.arrayBuffer()) };
   }

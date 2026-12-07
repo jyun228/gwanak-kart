@@ -1,20 +1,23 @@
-import { decodeAsset } from "./transfer-codecs.js?v=2";
+import { decodeAsset } from "./transfer-codecs.js?v=3";
+import { decompress } from "./fzstd.mjs";
 
 const utf8 = new TextDecoder("utf-8", { fatal: true });
 
-export async function getManifest() {
-  const response = await fetch(new URL("./packs/manifest-v2.json", import.meta.url), { cache: "no-cache" });
+export async function getManifest(version = 2) {
+  const response = await fetch(new URL(`./packs/manifest-v${version}.json`, import.meta.url), { cache: "no-cache" });
+  if (version === 3 && response.status === 404) return getManifest(2);
   if (!response.ok) throw new Error("코스 파일 목록을 받지 못했습니다. HTTP " + response.status);
   const manifest = await response.json();
   const names = new Set();
-  if (manifest.version !== 2 || manifest.track !== "gwanak-loop" ||
+  if (manifest.version !== version || manifest.track !== "gwanak-loop" ||
       !/^[a-z0-9_-]+$/i.test(manifest.kart ?? "") || !Array.isArray(manifest.packs) || !manifest.packs.length ||
       !Array.isArray(manifest.deferredPacks) || !Array.isArray(manifest.deferredMusic) ||
       manifest.deferredMusic.some(name => !/^music\/[a-z_]+\.ogg$/.test(name) || name === "music/garden.ogg")) {
     throw new Error("서울대 코스 파일 목록이 올바르지 않습니다.");
   }
   for (const pack of [...manifest.packs, ...manifest.deferredPacks]) {
-    if (!/^[a-zA-Z0-9_-]+\.zip$/.test(pack.file) || names.has(pack.file) ||
+    const namePattern = version === 3 ? /^(base|campus|music)-\d{3}-[a-f0-9]{16}\.zst$/ : /^[a-zA-Z0-9_-]+\.zip$/;
+    if (!namePattern.test(pack.file) || names.has(pack.file) ||
         !Number.isSafeInteger(pack.bytes) || pack.bytes <= 0 || !/^[a-f0-9]{64}$/.test(pack.sha256)) {
       throw new Error("코스 파일 목록에 잘못된 항목이 있습니다.");
     }
@@ -51,6 +54,9 @@ async function fetchPack(pack, onBytes, cache, signal) {
 // The build generates regular, comment-free ZIP archives containing UTF-8 paths.
 // Read one entry at a time so a whole uncompressed track is never duplicated in JS memory.
 export async function unpackIntoGame(bytes, fs, directories, deferredFiles) {
+  if (bytes[0] === 0x28 && bytes[1] === 0xb5 && bytes[2] === 0x2f && bytes[3] === 0xfd) {
+    bytes = decompress(bytes);
+  }
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const footer = view.byteLength - 22;
   if (footer < 0 || view.getUint32(footer, true) !== 0x06054b50 || view.getUint16(footer + 20, true) !== 0) {
@@ -96,7 +102,8 @@ export async function unpackIntoGame(bytes, fs, directories, deferredFiles) {
         fs.writeFile(path + ".pending", content, { canOwn: method === 8 });
         fs.rename(path + ".pending", path);
         deferredFiles.delete(path);
-      } else if (path.endsWith(".spm.lanes") || path.endsWith(".png.webp")) {
+      } else if (path.endsWith(".spm.lanes") || path.endsWith(".spm.fields") ||
+                 path.endsWith(".b3d.lanes") || path.endsWith(".png.webp") || path.endsWith(".png.grit")) {
         const restored = await decodeAsset(path, content);
         fs.writeFile(restored.path, restored.bytes, { canOwn: true });
       } else {
