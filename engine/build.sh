@@ -32,13 +32,21 @@ import sys
 source = pathlib.Path(sys.argv[1]).read_text()
 start = source.index("# Emscripten fetches SDL")
 end = source.index("# The game.", start)
-pathlib.Path(sys.argv[2]).write_text(source[start:end])
+recipes = source[start:end]
+old_guard = 'if [ ! -f "$prefix/lib/libharfbuzz.a" ]; then'
+assert recipes.count(old_guard) == 1
+recipes = recipes.replace(old_guard, 'if [ ! -f "$prefix/include/harfbuzz/hb-ft.h" ] || [ ! -f "$prefix/lib/libharfbuzz.a" ]; then')
+pathlib.Path(sys.argv[2]).write_text(recipes)
 PY
 export JOBS="${JOBS:-$(nproc)}"
+# emconfigure overwrites PKG_CONFIG_PATH with EM_PKG_CONFIG_PATH.
+# HarfBuzz must see the FreeType built in the first pass to compile hb-ft.
+export EM_PKG_CONFIG_PATH="$work/deps/lib/pkgconfig"
 (
     here="$engine/wasmgame"
     source "$work/dependencies.sh"
 )
+test -f "$work/deps/include/harfbuzz/hb-ft.h"
 export CFLAGS='-O2 -fwasm-exceptions -sSUPPORT_LONGJMP=wasm'
 export CXXFLAGS="$CFLAGS"
 export LDFLAGS='-fwasm-exceptions -sSUPPORT_LONGJMP=wasm'
