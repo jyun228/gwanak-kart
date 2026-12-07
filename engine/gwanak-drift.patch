@@ -1,0 +1,1494 @@
+diff --git a/data/gui/screens/tracks_and_gp.stkgui b/data/gui/screens/tracks_and_gp.stkgui
+index b298f05..e3662da 100644
+--- a/data/gui/screens/tracks_and_gp.stkgui
++++ b/data/gui/screens/tracks_and_gp.stkgui
+@@ -1,72 +1,9 @@
+ <?xml version="1.0" encoding="UTF-8"?>
+ <stkgui>
+     <icon-button id="back" x="1%" y="0" height="9%" icon="gui/icons/back.png"/>
+-
+-    <div x="1%" y="0" width="98%" height="98%" layout="vertical-row" >
+-        <div width="100%" proportion="5" layout="horizontal-row">
+-            <div width="82%" height="100%" layout="vertical-row">
+-                <header height="21%" I18N="In the track and grand prix selection screen" text="Grand Prix"
+-                        align="center" text_align="center" />
+-
+-                <spacer width="100%" height="1%" />
+-
+-                <box width="100%" height="61%" layout="vertical-row" padding="0">
+-                    <scrollable_toolbar id="gps" x="1%" y="1%" width="98%" height="98%" align="center" label_location="each"
+-                                        square_items="true" child_width="165" child_height="120" />
+-                </box>
+-
+-                <spacer width="100%" height="1%" />
+-
+-                <div width="100%" height="16%" layout="horizontal-row" >
+-                    <small-header width="35%" height="100%" I18N="In the track and grand prix selection screen" text="All Tracks"
+-                            align="center" text_align="center" />
+-                    <textbox width="22%" align="center" id="search"/>
+-
+-                    <spacer width="2%"/>
+-
+-                    <checkbox id="favorite" align="center"/>
+-                    <spacer width="1%"/>
+-                    <tiny-header width="36%" height="100%" I18N="In the track and grand prix selection screen" text="Edit favorite tracks"/>
+-                </div>
+-            </div>
+-
+-            <spacer width="1%" height="20" />
+-
+-            <div width="17%" height="100%" layout="vertical-row">
+-                <spacer width="20" height="2%" />
+-                <box width="100%" height="48%" layout="vertical-row" padding="0">
+-                    <spacer width="20" height="2%" />
+-                    <!-- The icon-button doesn't properly reserve space for the label, so we use a separate label -->
+-                    <icon-button id="rand-gp" width="100%" height="66%" icon="gui/icons/gp_new.png" align="center">
+-                    <spacer width="20" height="2%" />
+-                    <label width="96%" height="25%" I18N="In the track and grand prix selection screen"
+-                                text="Random Grand Prix" word_wrap="true" align="center" text_align="center"/>
+-                    <spacer width="20" height="5%" />
+-                </box>
+-                <spacer width="20" height="2%" />
+-                <box width="100%" height="48%" layout="vertical-row" padding="0">
+-                    <spacer width="20" height="2%" />
+-                    <icon-button id="random_track" width="100%" height="66%" icon="gui/icons/track_random.png"/>
+-                    <spacer width="20" height="2%" />
+-                    <label width="96%" height="25%" I18N="In the track and grand prix selection screen"
+-                                text="Random Track" word_wrap="true" align="center" text_align="center"/>
+-                    <spacer width="20" height="5%" />
+-                </box>
+-            </div>
+-        </div>
+-
+-        <spacer width="100%" height="1%" />
+-
+-        <box width="100%" proportion="8" layout="vertical-row" padding="1">
+-            <ribbon_grid id="tracks" proportion="1" width="100%" square_items="true"
+-                label_location="bottom" align="center"
+-                child_width="176" child_height="132" />
+-            <spacer width="20" height="5%" />
+-        </box>
+-
+-        <!-- Populated dynamically at runtime -->
+-        <tabs width="100%" height="1f" id="trackgroups"> </tabs>
+-
+-        
+-    </div>
++    <header id="course-name" x="10%" y="3%" width="80%" height="10%" text_align="center"/>
++    <box x="10%" y="16%" width="80%" height="66%" padding="0">
++        <icon-button id="campus-preview" icon_align="center" x="1%" y="1%" width="98%" height="98%"/>
++    </box>
++    <button id="select-course" x="33%" y="86%" width="34%" height="8%"/>
+ </stkgui>
+diff --git a/src/graphics/camera/camera_normal.cpp b/src/graphics/camera/camera_normal.cpp
+index 7b0fe09..48571cb 100644
+--- a/src/graphics/camera/camera_normal.cpp
++++ b/src/graphics/camera/camera_normal.cpp
+@@ -95,10 +95,8 @@ void CameraNormal::moveCamera(float dt, bool smooth, float cam_angle, float dist
+     float max_speed_without_zipper = kp->getEngineMaxSpeed();
+     float current_speed = m_kart->getSpeed();
+ 
+-    const Skidding *ks = m_kart->getSkidding();
+-    float skid_factor = ks->getVisualSkidRotation();
+-
+-    float skid_angle = asinf(skid_factor);
++    // The kart's visual yaw is already in radians, including values beyond +/-1.
++    const float skid_angle = m_kart->getSkidding()->getVisualSkidRotation();
+     float ratio = current_speed / max_speed_without_zipper;
+ 
+     ratio = ratio > -0.12f ? ratio : -0.12f;
+@@ -449,4 +447,4 @@ void CameraNormal::positionCamera(float dt, float above_kart, float cam_angle,
+         btMatrix3x3 m(q);
+         m_camera->setUpVector(((Vec3)m.getColumn(1)).toIrrVector());
+     }
+-}   // positionCamera
+\ No newline at end of file
++}   // positionCamera
+diff --git a/src/input/device_manager.cpp b/src/input/device_manager.cpp
+index 189172c..d50e547 100644
+--- a/src/input/device_manager.cpp
++++ b/src/input/device_manager.cpp
+@@ -500,6 +500,8 @@ bool DeviceManager::load()
+         return false;
+     }
+ 
++    int pc_style_defaults = 0;
++    input->get("pc-style-defaults", &pc_style_defaults);
+     for(unsigned int i=0; i<input->getNumNodes(); i++)
+     {
+         const XMLNode *config = input->getNode(i);
+@@ -514,6 +516,8 @@ bool DeviceManager::load()
+         if (config->getName() == "keyboard")
+         {
+             KeyboardConfig *kc = static_cast<KeyboardConfig*>(device_config);
++            if (!pc_style_defaults)
++                kc->migrateLegacyDefaults();
+             m_keyboard_configs.push_back(kc);
+         }
+         else if (config->getName() == "gamepad")
+@@ -540,6 +544,8 @@ bool DeviceManager::load()
+     */
+ 
+     delete input;
++    if (!pc_style_defaults)
++        save();
+ 
+     return true;
+ }   // load
+@@ -562,7 +568,8 @@ void DeviceManager::save()
+ 
+     try
+     {
+-        configfile << "<input version=\"" << INPUT_FILE_VERSION << "\">\n\n";
++        configfile << "<input version=\"" << INPUT_FILE_VERSION
++                   << "\" pc-style-defaults=\"1\">\n\n";
+ 
+         configfile << "<!--\n"
+             << "Event 1 : Keyboard button press\n"
+diff --git a/src/input/keyboard_config.cpp b/src/input/keyboard_config.cpp
+index d975ea4..5c9b5b4 100644
+--- a/src/input/keyboard_config.cpp
++++ b/src/input/keyboard_config.cpp
+@@ -29,6 +29,22 @@
+ using namespace irr;
+ 
+ 
++namespace
++{
++struct RevisedBinding
++{
++    PlayerAction action;
++    int old_key;
++    int new_key;
++};
++
++constexpr RevisedBinding revised_bindings[] = {
++    { PA_DRIFT, irr::IRR_KEY_V, irr::IRR_KEY_LSHIFT },
++    { PA_RESCUE, irr::IRR_KEY_BACK, irr::IRR_KEY_R },
++    { PA_FIRE, irr::IRR_KEY_SPACE, irr::IRR_KEY_LCONTROL }
++};
++}
++
+ KeyboardConfig::KeyboardConfig() 
+               : DeviceConfig()
+ {
+@@ -58,9 +74,8 @@ void KeyboardConfig::setDefaultBinds()
+     setBinding(PA_BRAKE,       Input::IT_KEYBOARD, IRR_KEY_DOWN);
+     setBinding(PA_STEER_LEFT,  Input::IT_KEYBOARD, IRR_KEY_LEFT);
+     setBinding(PA_STEER_RIGHT, Input::IT_KEYBOARD, IRR_KEY_RIGHT);
+-    setBinding(PA_DRIFT,       Input::IT_KEYBOARD, IRR_KEY_V);
+-    setBinding(PA_RESCUE,      Input::IT_KEYBOARD, IRR_KEY_BACK);
+-    setBinding(PA_FIRE,        Input::IT_KEYBOARD, IRR_KEY_SPACE);
++    for (const RevisedBinding& binding : revised_bindings)
++        setBinding(binding.action, Input::IT_KEYBOARD, binding.new_key);
+     setBinding(PA_LOOK_BACK,   Input::IT_KEYBOARD, IRR_KEY_B);
+     setBinding(PA_PAUSE_RACE,  Input::IT_KEYBOARD, IRR_KEY_ESCAPE);
+ 
+@@ -72,4 +87,18 @@ void KeyboardConfig::setDefaultBinds()
+     setBinding(PA_MENU_CANCEL, Input::IT_KEYBOARD, IRR_KEY_ESCAPE);
+ }
+ 
++void KeyboardConfig::migrateLegacyDefaults()
++{
++    for (const RevisedBinding& binding : revised_bindings)
++    {
++        const Binding& current = getBinding(binding.action);
++        if (current.getType() == Input::IT_KEYBOARD &&
++            current.getId() == binding.old_key &&
++            !hasBindingFor(binding.new_key))
++        {
++            setBinding(binding.action, Input::IT_KEYBOARD, binding.new_key);
++        }
++    }
++}
++
+ //------------------------------------------------------------------------------
+diff --git a/src/input/keyboard_config.hpp b/src/input/keyboard_config.hpp
+index 5a8abb8..0a5a432 100644
+--- a/src/input/keyboard_config.hpp
++++ b/src/input/keyboard_config.hpp
+@@ -40,6 +40,7 @@ public:
+     virtual    ~KeyboardConfig() {}
+ 
+     virtual void setDefaultBinds();
++    void migrateLegacyDefaults();
+     virtual void save(std::ofstream& stream);
+ 
+     // ------------------------------------------------------------------------
+diff --git a/src/items/powerup.cpp b/src/items/powerup.cpp
+index 161aa8f..26be9e3 100644
+--- a/src/items/powerup.cpp
++++ b/src/items/powerup.cpp
+@@ -29,6 +29,7 @@
+ #include "karts/abstract_kart.hpp"
+ #include "karts/controller/controller.hpp"
+ #include "karts/kart_properties.hpp"
++#include "karts/skidding.hpp"
+ #include "modes/world.hpp"
+ #include "network/network_config.hpp"
+ #include "network/network_string.hpp"
+@@ -70,6 +71,9 @@ void Powerup::reset()
+         return;
+     int type, number;
+     World::getWorld()->getDefaultCollectibles( &type, &number );
++    if (type == PowerupManager::POWERUP_ZIPPER && m_kart->getSkidding() &&
++        m_kart->getSkidding()->usesClassicDrifting())
++        return;
+     set( (PowerupManager::PowerupType)type, number );
+ }   // reset
+ 
+diff --git a/src/karts/kart.cpp b/src/karts/kart.cpp
+index 338b95d..0e9d8d0 100644
+--- a/src/karts/kart.cpp
++++ b/src/karts/kart.cpp
+@@ -97,6 +97,8 @@
+ #include <algorithm> // for min and max
+ #include <iostream>
+ #include <limits>
++#include <cstdlib>
++#include "karts/classic_handling.hpp"
+ #include <cmath>
+ 
+ 
+@@ -356,6 +358,7 @@ void Kart::reset()
+     m_attachment->reset();
+     m_kart_gfx->reset();
+     m_skidding->reset();
++    m_skidding->resetBoostStock();
+ 
+     m_weight = 0.0f;
+     updateWeight();
+@@ -376,6 +379,7 @@ void Kart::reset()
+     m_bubblegum_torque_sign = true;
+     m_invulnerable_ticks   = 0;
+     m_min_nitro_ticks      = 0;
++    m_charged_nitro_ticks  = 0;
+     m_energy_to_min_ratio  = 0;
+     m_collected_energy     = 0;
+     m_bounce_back_ticks    = 0;
+@@ -920,7 +924,14 @@ float Kart::getMaxSteerAngle(float speed) const
+         turn_angle_at_speed.setY(i, sinf( 1.0f / turn_angle_at_speed.getY(i))
+                                     * m_kart_properties->getWheelBase());
+ 
+-    return turn_angle_at_speed.get(speed);
++    float angle = turn_angle_at_speed.get(speed);
++    if (m_skidding && m_skidding->usesClassicDrifting())
++    {
++        // A brief digital tap at racing speed should make a lane correction.
++        const float blend = std::min(1.0f, std::max(0.0f, (speed - 12.0f) / 28.0f));
++        angle *= 1.0f - 0.42f * blend;
++    }
++    return angle;
+ }   // getMaxSteerAngle
+ 
+ //-----------------------------------------------------------------------------
+@@ -1217,6 +1228,27 @@ float Kart::getActualWheelForce()
+ {
+     float add_force = m_max_speed->getCurrentAdditionalEngineForce();
+     assert(!std::isnan(add_force));
++    if (m_controls.getAccel() && m_skidding && m_skidding->usesClassicDrifting())
++    {
++        const float speed = std::max(0.0f, m_speed);
++        const float cruise = ClassicHandling::CRUISE_SPEED +
++            (m_charged_nitro_ticks > 0 ? ClassicHandling::BOOST_SPEED_GAIN : 0.0f);
++        const float ratio = speed / cruise;
++        float accel = 22.6f * std::max(0.0f, 1.0f - ratio * ratio);
++        if (m_skidding->isClassicDrifting())
++        {
++            // As the kart turns broadside the tyres scrub off longitudinal speed.
++            const float direction = m_skidding->getSkidState() == Skidding::SKID_ACCUMULATE_RIGHT
++                ? 1.0f : -1.0f;
++            const float steer_into_slide = direction * m_controls.getSteer();
++            const float angle = std::min(1.0f, std::abs(m_skidding->getVisualSkidRotation()));
++            accel -= speed * angle * (0.16f + 0.19f * std::max(0.0f, steer_into_slide));
++        }
++        // Two axles share each side's force. Cancel the base air drag here
++        // because the measured acceleration curve already includes it.
++        return 0.5f * m_kart_properties->getMass() * accel
++             + 5.0f * speed * std::sqrt(speed) + add_force;
++    }
+     const std::vector<float>& gear_ratio=m_kart_properties->getGearSwitchRatio();
+     for(unsigned int i=0; i<gear_ratio.size(); i++)
+     {
+@@ -1644,14 +1676,28 @@ void Kart::update(int ticks)
+ 
+     if(m_controls.getFire() && !m_fire_clicked && !m_kart_animation)
+     {
+-        if (m_powerup->getType() != PowerupManager::POWERUP_NOTHING)
+-        {
+-            setLastUsedPowerup(m_powerup->getType());
+-        }
+         // use() needs to be called even if there currently is no collecteable
+         // since use() can test if something needs to be switched on/off.
+         if (!World::getWorld()->isStartPhase())
+-            m_powerup->use();
++        {
++            if (m_skidding->usesClassicDrifting() && m_skidding->spendBoost())
++            {
++                m_min_nitro_ticks = 0;
++                m_charged_nitro_ticks = stk_config->time2Ticks(2.6f);
++                const float speed = ClassicHandling::BOOST_SPEED_GAIN;
++                m_max_speed->instantSpeedIncrease(MaxSpeed::MS_INCREASE_NITRO,
++                    speed, speed * 0.62f, m_kart_properties->getNitroEngineForce(),
++                    m_charged_nitro_ticks, stk_config->time2Ticks(0.4f));
++                if (m_nitro_sound->getStatus() != SFXBase::SFX_PLAYING)
++                    m_nitro_sound->play();
++            }
++            else
++            {
++                if (m_powerup->getType() != PowerupManager::POWERUP_NOTHING)
++                    setLastUsedPowerup(m_powerup->getType());
++                m_powerup->use();
++            }
++        }
+         else
+         {
+             if(!getKartAnimation())
+@@ -2243,6 +2289,12 @@ void Kart::handleZipper(const Material *material, bool play_sound)
+  */
+ void Kart::updateNitro(int ticks)
+ {
++    if (m_charged_nitro_ticks > 0)
++    {
++        m_charged_nitro_ticks = std::max(0, m_charged_nitro_ticks - ticks);
++        return;
++    }
++
+     if (m_collected_energy == 0)
+         m_min_nitro_ticks = 0;
+ 
+@@ -2646,6 +2698,15 @@ void Kart::updatePhysics(int ticks)
+         m_skid_sound->stop();
+     }
+ 
++    static const bool trace_driving = std::getenv("STK_PC_DRIVE_TRACE") != nullptr;
++    const int tick = World::getWorld()->getTicksSinceStart();
++    if (trace_driving && tick > 0 && tick % 6 == 0 && m_skidding->usesClassicDrifting())
++        Log::info("DriveTrace", "%d %.3f %.4f %.3f %.3f %d %d %.3f %.2f %.2f %.2f %d %u %d %.4f",
++            tick, m_speed * 3.6f, getHeading(), m_controls.getAccel(), m_controls.getSteer(),
++            int(m_controls.getSkidControl()), getSpeedIncreaseTicksLeft(MaxSpeed::MS_INCREASE_SKIDDING),
++            m_skidding->getDriftCharge(), getXYZ().getX(), getXYZ().getY(), getXYZ().getZ(),
++            m_charged_nitro_ticks, m_skidding->getBoostStock(), int(m_skidding->isClassicDrifting()),
++            m_skidding->getSlideAmount());
+     float steering = getMaxSteerAngle() * m_skidding->getSteeringFraction();
+     m_vehicle->setSteeringValue(steering, 0);
+     m_vehicle->setSteeringValue(steering, 1);
+@@ -2910,7 +2971,8 @@ void Kart::updateSliding()
+     // We don't have per-wheel material, so the test for special material
+     // with high adhesion is done per kart (not per wheel).
+     const Material * material = getMaterial();
+-    if (material && material->highTireAdhesion())
++    const bool high_adhesion = material && material->highTireAdhesion();
++    if (high_adhesion)
+     {
+         for (int i = 0; i < m_vehicle->getNumWheels(); i++)
+         {
+@@ -2923,7 +2985,8 @@ void Kart::updateSliding()
+ 
+     // Now test for each wheel if it should be sliding
+     // -----------------------------------------------
+-    bool enable_sliding = false;
++    const bool drifting = !high_adhesion && m_skidding->isClassicDrifting();
++    bool enable_sliding = drifting;
+ 
+     // We need the 'up' vector, which can be affected by material
+     // with gravity. So use the body's gravity to determine up:
+@@ -2951,7 +3014,10 @@ void Kart::updateSliding()
+             friction = (distanceFromUp - 0.85f) / 0.5f;
+             enable_sliding = true;
+         }
+-        m_vehicle->getWheelInfo(i).m_frictionSlip = friction * m_kart_properties->getFrictionSlip();
++        if (drifting)
++            friction *= wheel.m_bIsFrontWheel ? 0.95f : 0.72f;
++        m_vehicle->getWheelInfo(i).m_frictionSlip =
++            friction * m_kart_properties->getFrictionSlip();
+     }   // for i < numWheels
+ 
+     m_vehicle->setSliding(enable_sliding);
+@@ -3303,8 +3369,8 @@ void Kart::updateGraphics(float dt)
+ 
+     // --------------------------------------------------------
+     float nitro_frac = 0;
+-    if ( (m_controls.getNitro() || m_min_nitro_ticks > 0) &&
+-         m_collected_energy > 0                               )
++    if (m_charged_nitro_ticks > 0 ||
++        ((m_controls.getNitro() || m_min_nitro_ticks > 0) && m_collected_energy > 0))
+     {
+         // fabs(speed) is important, otherwise the negative number will
+         // become a huge unsigned number in the particle scene node!
+diff --git a/src/karts/kart.hpp b/src/karts/kart.hpp
+index 0fe118c..4e1716f 100644
+--- a/src/karts/kart.hpp
++++ b/src/karts/kart.hpp
+@@ -216,6 +216,7 @@ protected:
+ 
+     /** To prevent using nitro in too short bursts */
+     int8_t        m_min_nitro_ticks;
++    int           m_charged_nitro_ticks = 0;
+ 
+     /** True if fire button was pushed and not released */
+     bool         m_fire_clicked;
+diff --git a/src/karts/max_speed.cpp b/src/karts/max_speed.cpp
+index 34a3fc1..c7279f6 100644
+--- a/src/karts/max_speed.cpp
++++ b/src/karts/max_speed.cpp
+@@ -20,6 +20,8 @@
+ 
+ #include "config/stk_config.hpp"
+ #include "karts/abstract_kart.hpp"
++#include "karts/classic_handling.hpp"
++#include "karts/skidding.hpp"
+ #include "karts/kart_properties.hpp"
+ #include "network/network_string.hpp"
+ #include "physics/btKart.hpp"
+@@ -74,6 +76,9 @@ void MaxSpeed::reset()
+         m_speed_decrease[i] = sd;
+     }
+ 
++    if (m_kart->getSkidding() && m_kart->getSkidding()->usesClassicDrifting())
++        m_current_max_speed = ClassicHandling::CRUISE_SPEED;
++
+     // Then add the speed increase from each category
+     // ----------------------------------------------
+     for(unsigned int i=MS_INCREASE_MIN; i<MS_INCREASE_MAX; i++)
+@@ -415,6 +420,9 @@ void MaxSpeed::update(int ticks)
+     m_add_engine_force  = 0;
+     m_current_max_speed = m_kart->getKartProperties()->getEngineMaxSpeed();
+ 
++    if (m_kart->getSkidding() && m_kart->getSkidding()->usesClassicDrifting())
++        m_current_max_speed = ClassicHandling::CRUISE_SPEED;
++
+     // Then add the speed increase from each category
+     // ----------------------------------------------
+     for(unsigned int i=MS_INCREASE_MIN; i<MS_INCREASE_MAX; i++)
+diff --git a/src/karts/skidding.cpp b/src/karts/skidding.cpp
+index d022bf5..8741524 100644
+--- a/src/karts/skidding.cpp
++++ b/src/karts/skidding.cpp
+@@ -22,6 +22,7 @@
+ #  include "graphics/show_curve.hpp"
+ #endif
+ #include "achievements/achievements_status.hpp"
++#include "audio/sfx_manager.hpp"
+ #include "config/player_manager.hpp"
+ #include "karts/kart.hpp"
+ #include "karts/kart_gfx.hpp"
+@@ -32,9 +33,18 @@
+ #include "network/network_string.hpp"
+ #include "network/rewind_manager.hpp"
+ #include "physics/btKart.hpp"
++#include "race/race_manager.hpp"
+ #include "tracks/track.hpp"
+ #include "utils/log.hpp"
++#include <cstdlib>
+ 
++namespace
++{
++constexpr float DRIFT_CHARGE_SECONDS = 1.65f;
++constexpr float MIN_EXIT_BOOST_DRIFT_SECONDS = 0.25f;
++constexpr float EXIT_BOOST_WINDOW_SECONDS = 0.45f;
++constexpr float EXIT_BOOST_DURATION_SECONDS = 0.32f;
++}
+ /** Constructor of the skidding object.
+  */
+ Skidding::Skidding(Kart *kart)
+@@ -83,6 +93,11 @@ void Skidding::reset()
+     m_smoothing_time = 0.0f;
+     m_smoothing_dt = -1.0f;
+     m_skid_bonus_end_ticks = -1;
++    m_exit_boost_window_ticks = 0;
++    m_grounded_drift_ticks = 0;
++    m_was_accelerating = false;
++    m_shift_held = false;
++    m_slide = 0.0f;
+ 
+     btVector3 rot(0, 0, 0);
+     // Only access the vehicle if the kart is not a ghost
+@@ -119,6 +134,33 @@ void Skidding::rewindTo(BareNetworkString *buffer)
+     m_visual_rotation = buffer->getFloat();
+ }   // rewindTo
+ 
++// ----------------------------------------------------------------------------
++bool Skidding::usesClassicDrifting() const
++{
++    const World* world = World::getWorld();
++    const RaceManager* race = RaceManager::get();
++    const Controller* controller = m_kart->getController();
++    return world && race && !world->isNetworkWorld() &&
++           controller && controller->isLocalPlayerController() &&
++           (race->isLinearRaceMode() || race->isLapTrialMode()) &&
++           race->getCoinTarget() == 0;
++}
++
++// Called on a race start or restart. A rescue only resets the current slide.
++void Skidding::resetBoostStock()
++{
++    const Track* track = Track::getCurrentTrack();
++    const World* world = World::getWorld();
++    const bool offline = track && world && !world->isNetworkWorld();
++    const bool traffic = offline && track->getIdent() == "addon_gwanak-pass-practice";
++    m_campus_practice = traffic ||
++        (offline && track->getIdent() == "addon_gwanak-drift-practice");
++    const char* preset = m_campus_practice ? std::getenv("STK_GWANAK_HANDLING") : nullptr;
++    m_countersteer_decay = preset && std::string(preset) == "B" ? 2.6f : 3.8f;
++    m_drift_charge = 0.0f;
++    m_boost_stock = traffic ? 1 : 0;
++}
++
+ // ----------------------------------------------------------------------------
+ void Skidding::prepareSmoothing()
+ {
+@@ -153,6 +195,21 @@ float Skidding::updateSteering(float steer, int ticks)
+ 
+     const KartProperties *kp = m_kart->getKartProperties();
+ 
++    if (isClassicDrifting())
++    {
++        const float direction = m_skid_state == SKID_ACCUMULATE_RIGHT ? 1.0f : -1.0f;
++        const float input = direction * steer;
++        // Keep turning with neutral input and let countersteering unwind the slide.
++        const float turn = direction * (0.36f * m_slide +
++            (input >= 0.0f ? 0.64f : 0.37f) * input);
++        const float target = direction * kp->getSkidVisual() * m_slide;
++        const float response = std::max(0.05f, kp->getSkidVisualTime() *
++            (input < 0.0f ? 0.32f : 1.0f));
++        const float step = dt * kp->getSkidVisual() / response;
++        m_visual_rotation += std::max(-step, std::min(step, target - m_visual_rotation));
++        return turn;
++    }
++
+     switch(m_skid_state)
+     {
+     case SKID_SHOW_GFX_LEFT:
+@@ -269,6 +326,11 @@ float Skidding::updateGraphics(float dt)
+ 
+     float bonus_time, bonus_speed, bonus_force;
+     unsigned int level = getSkidBonus(&bonus_time, &bonus_speed, &bonus_force);
++    if (usesClassicDrifting())
++    {
++        bonus_time = 0.0f;
++        level = (m_skid_bonus_ready || m_exit_boost_window_ticks > 0) ? 1 : 0;
++    }
+     if (m_kart->m_max_speed
+         ->isSpeedIncreaseActive(MaxSpeed::MS_INCREASE_SKIDDING) &&
+         m_skid_bonus_end_ticks > World::getWorld()->getTicksSinceStart())
+@@ -372,8 +434,32 @@ void Skidding::update(int ticks, bool is_on_ground,
+     m_kart->getKartGFX()->setCreationRateRelative(KartGFX::KGFX_SKIDR, 0.5f);
+ #endif
+ 
++    const bool classic = usesClassicDrifting();
++    const bool accelerating = m_kart->getControls().getAccel() > 0.0f;
++    const bool braking = m_kart->getControls().getBrake();
++    const bool moving = m_kart->getSpeed() >= kp->getSkidMinSpeed();
++    const bool shift_held = skidding != KartControl::SC_NONE;
++    if (classic)
++    {
++        m_exit_boost_window_ticks = std::max(0, m_exit_boost_window_ticks - ticks);
++        if (!moving || braking || !is_on_ground)
++            m_exit_boost_window_ticks = 0;
++
++        // Accept the next directional Shift while the previous slide is unwinding.
++        // Its throttle re-tap may also spend the previous slide's one-shot bonus.
++        const bool unwinding = m_skid_state == SKID_SHOW_GFX_LEFT ||
++                               m_skid_state == SKID_SHOW_GFX_RIGHT;
++        const bool starting = skidding == KartControl::SC_LEFT ||
++                              skidding == KartControl::SC_RIGHT;
++        if (unwinding && starting && moving && is_on_ground && !braking)
++        {
++            m_kart->getVehicle()->setTimedRotation(0, 0);
++            m_skid_state = SKID_NONE;
++        }
++    }
++
+     // No skidding backwards or while stopped
+-    if(m_kart->getSpeed() < kp->getSkidMinSpeed() &&
++    if ((!moving || (classic && (braking || !is_on_ground))) &&
+        m_skid_state != SKID_NONE && m_skid_state != SKID_BREAK)
+     {
+         m_skid_state = SKID_BREAK;
+@@ -422,10 +508,7 @@ void Skidding::update(int ticks, bool is_on_ground,
+     //    independently handled in the kart physics).
+     // SKID_SHOW_GFX_{LEFT,RIGHT}
+     //    Shows the skidding gfx while the bonus is available.
+-    // FIXME: what should we do if skid key is pressed while still in
+-    //   SKID_SHOW_GFX??? Adjusting the body rotation is difficult.
+-    //   For now skidding will only start again once SKID_SHOW_GFX
+-    //   is changed to SKID_NONE.
++    // The standard handling waits for the visual return before starting another skid.
+     switch(m_skid_state)
+     {
+     case SKID_NONE:
+@@ -435,13 +518,22 @@ void Skidding::update(int ticks, bool is_on_ground,
+                 break;
+             // Don't allow skidding while the kart is (apparently)
+             // still in the air, or when the kart is too slow
+-            if (m_remaining_jump_time > 0 ||
+-                m_kart->getSpeed() < kp->getSkidMinSpeed())
++            if (m_remaining_jump_time > 0 || !moving ||
++                (classic && (!is_on_ground || braking)))
+                 break;
+ 
+             m_skid_state = skidding==KartControl::SC_RIGHT
+                          ? SKID_ACCUMULATE_RIGHT
+                          : SKID_ACCUMULATE_LEFT;
++            m_skid_time = 0;
++            if (classic)
++            {
++                // Slide into the corner with the wheels on the road.
++                m_grounded_drift_ticks = 0;
++                m_slide = 0.28f;
++                break;
++            }
++
+             // Add a little jump to the kart. Determine the vertical speed
+             // necessary for the kart to go 0.5*jump_time up (then it needs
+             // the same time to come down again), based on v = gravity * t.
+@@ -496,7 +588,7 @@ void Skidding::update(int ticks, bool is_on_ground,
+             }
+ 
+ #endif
+-            m_skid_time  = 0;   // fallthrough
++            break;
+         }
+     case SKID_BREAK:
+         {
+@@ -522,18 +614,66 @@ void Skidding::update(int ticks, bool is_on_ground,
+                 m_real_steering, m_kart->getSpeed(),
+                 m_kart->getMaxSteerAngle(m_kart->getSpeed()));
+ #endif
+-            m_skid_time += ticks;
++            if (classic)
++            {
++                const int max_drift_ticks = stk_config->time2Ticks(10.0f);
++                m_skid_time = std::min<int>(m_skid_time + ticks, max_drift_ticks);
++                const float side = m_skid_state == SKID_ACCUMULATE_RIGHT ? 1.f : -1.f;
++                const float input = side * steering;
++                // A short Shift sets the tail out. Steering into the corner
++                // carries the slide; opposite lock and lifting let it settle.
++                const float target = shift_held ? 0.61f + 0.39f * input
++                    : (accelerating ? std::max(0.0f, input) * 0.74f : 0.0f);
++                const float rate = target > m_slide ? 2.6f :
++                    (input < -0.2f ? m_countersteer_decay : 1.25f);
++                const float step = dt * rate;
++                m_slide += std::max(-step, std::min(step, target - m_slide));
++                if (is_on_ground && m_slide > 0.08f)
++                {
++                    m_grounded_drift_ticks = std::min(m_grounded_drift_ticks + ticks,
++                                                      max_drift_ticks);
++                    const float speed_factor = std::min(1.25f, m_kart->getSpeed() / 43.0f);
++                    if (m_boost_stock < BOOST_SLOTS)
++                    {
++                        const btVector3& velocity = m_kart->getVelocityLC();
++                        const float slip_angle = std::atan2(std::abs(velocity.getX()),
++                            std::max(1.0f, velocity.getZ()));
++                        const float slip = std::min(1.0f, slip_angle / 0.45f);
++                        m_drift_charge += dt * speed_factor * (0.78f * m_slide + 0.22f * slip)
++                            / DRIFT_CHARGE_SECONDS;
++                        if (m_drift_charge >= 1.0f)
++                        {
++                            ++m_boost_stock;
++                            m_drift_charge -= 1.0f;
++                        }
++                    }
++                }
++            }
++            else
++            {
++                m_skid_time += ticks;
++            }
+             float bonus_time, bonus_speed, bonus_force;
+             unsigned int level = getSkidBonus(&bonus_time, &bonus_speed,
+                                               &bonus_force);
+ 
+-            if (level >= 1 && !(level == 0 && m_remaining_jump_time <= 0.0f))
++            const bool qualified = classic
++                ? m_grounded_drift_ticks >= stk_config->time2Ticks(MIN_EXIT_BOOST_DRIFT_SECONDS)
++                : level >= 1;
++            if (qualified)
+             {
+                 m_skid_bonus_ready = true;
+             }
+             // If player stops skidding, trigger bonus, and change state to
+             // SKID_SHOW_GFX_*
+-            if(skidding == KartControl::SC_NONE)
++            if (classic && qualified && m_shift_held && !shift_held)
++                m_exit_boost_window_ticks = stk_config->time2Ticks(EXIT_BOOST_WINDOW_SECONDS);
++
++            const bool opposite_tap = classic && !m_shift_held && shift_held &&
++                ((m_skid_state == SKID_ACCUMULATE_LEFT && skidding == KartControl::SC_RIGHT) ||
++                 (m_skid_state == SKID_ACCUMULATE_RIGHT && skidding == KartControl::SC_LEFT));
++            if (opposite_tap || (!shift_held && (!classic || m_slide < 0.10f ||
++                (accelerating && !m_was_accelerating && m_exit_boost_window_ticks > 0))))
+             {
+                 m_skid_state = m_skid_state == SKID_ACCUMULATE_LEFT
+                              ? SKID_SHOW_GFX_LEFT
+@@ -544,10 +684,10 @@ void Skidding::update(int ticks, bool is_on_ground,
+ 
+                 m_kart->getVehicle()->setTimedRotation(
+                     (uint16_t)stk_config->time2Ticks(t),
+-                    m_visual_rotation * kp->getSkidPostSkidRotateFactor());
++                    m_visual_rotation * (classic ? 0.23f : kp->getSkidPostSkidRotateFactor()));
+                 // skid_time is used to count backwards for the GFX
+                 m_skid_time = stk_config->time2Ticks(t);
+-                if(bonus_time>0)
++                if (!classic && bonus_time > 0)
+                 {
+                     unsigned int bonus_cat = (level == 1) ? MaxSpeed::MS_INCREASE_SKIDDING :
+                                                             MaxSpeed::MS_INCREASE_RED_SKIDDING;
+@@ -561,20 +701,9 @@ void Skidding::update(int ticks, bool is_on_ground,
+                     m_skid_bonus_end_ticks = World::getWorld()->getTicksSinceStart() +
+                         stk_config->time2Ticks(1.0f);
+ 
+-                    if (m_kart->getController()->canGetAchievements())
+-                    {
+-                        if (RaceManager::get()->isLinearRaceMode())
+-                        {
+-                            PlayerManager::increaseAchievement(
+-                                    AchievementsStatus::SKIDDING_1LAP, 1);
+-                            PlayerManager::increaseAchievement(
+-                                    AchievementsStatus::SKIDDING_1RACE, 1);
+-                        }
+-                        PlayerManager::increaseAchievement(
+-                                AchievementsStatus::SKIDDING, 1);
+-                    }
++                    recordSkidBoost();
+                 }
+-                else
++                else if (!classic)
+                 {
+                     m_skid_bonus_end_ticks = -1;
+                 }
+@@ -583,17 +712,68 @@ void Skidding::update(int ticks, bool is_on_ground,
+         }   // case
+     case SKID_SHOW_GFX_LEFT:
+     case SKID_SHOW_GFX_RIGHT:
+-        if (m_skid_time > 0)
+-            m_skid_time -= ticks;
++        m_skid_time = std::max(0, m_skid_time - ticks);
+         if (m_skid_time == 0)
+         {
+             m_skid_state = SKID_NONE;
+         }
+     }   // switch
+ 
++    if (classic)
++    {
++        if (m_exit_boost_window_ticks > 0 && is_on_ground &&
++            accelerating && !m_was_accelerating)
++        {
++            const auto& speed = kp->getSkidBonusSpeed();
++            const auto& force = kp->getSkidBonusForce();
++            if (!speed.empty() && !force.empty())
++            {
++                m_kart->m_max_speed->instantSpeedIncrease(
++                    MaxSpeed::MS_INCREASE_SKIDDING,
++                    speed.front(), speed.front() * 0.5f, force.front(),
++                    stk_config->time2Ticks(EXIT_BOOST_DURATION_SECONDS),
++                    stk_config->time2Ticks(0.25f));
++                m_skid_bonus_end_ticks = World::getWorld()->getTicksSinceStart() +
++                    stk_config->time2Ticks(EXIT_BOOST_DURATION_SECONDS);
++                if (m_campus_practice)
++                {
++                    // Use the exhaust emitter's natural decay for a short pulse.
++                    m_kart->getKartGFX()->setCreationRateAbsolute(KartGFX::KGFX_ZIPPER, 240.0f);
++                    SFXManager::get()->quickSound("wee");
++                }
++                recordSkidBoost();
++            }
++            m_exit_boost_window_ticks = 0;
++        }
++        m_was_accelerating = accelerating;
++        m_shift_held = shift_held;
++    }
++
+     m_real_steering = updateSteering(steering, ticks);
+ }   // update
+ 
++bool Skidding::spendBoost()
++{
++    if (m_boost_stock == 0)
++        return false;
++    --m_boost_stock;
++    return true;
++}
++
++// ----------------------------------------------------------------------------
++void Skidding::recordSkidBoost() const
++{
++    if (!m_kart->getController()->canGetAchievements())
++        return;
++
++    if (RaceManager::get()->isLinearRaceMode())
++    {
++        PlayerManager::increaseAchievement(AchievementsStatus::SKIDDING_1LAP, 1);
++        PlayerManager::increaseAchievement(AchievementsStatus::SKIDDING_1RACE, 1);
++    }
++    PlayerManager::increaseAchievement(AchievementsStatus::SKIDDING, 1);
++}
++
+ // ----------------------------------------------------------------------------
+ /** Determines the bonus time and speed given the currently accumulated
+  *  m_skid_time.
+diff --git a/src/karts/skidding.hpp b/src/karts/skidding.hpp
+index c54ca14..f583ce1 100644
+--- a/src/karts/skidding.hpp
++++ b/src/karts/skidding.hpp
+@@ -77,6 +77,16 @@ private:
+ 
+     int m_skid_bonus_end_ticks;
+ 
++    int m_exit_boost_window_ticks;
++    int m_grounded_drift_ticks;
++    bool m_was_accelerating;
++    bool m_shift_held = false;
++    float m_slide = 0.0f;
++    float m_countersteer_decay = 3.8f;
++    bool m_campus_practice = false;
++    float m_drift_charge = 0.0f;
++    unsigned m_boost_stock = 0;
++
+ public:
+     /** SKID_NONE: Kart is currently not skidding.
+      *  SKID_ACCUMULATE_LEFT: Kart is skidding to the left and accumulating
+@@ -104,10 +114,23 @@ private:
+     unsigned int getSkidBonus(float *bonus_time, float *bonus_speed,
+                               float *bonus_force) const;
+     float updateSteering(float steer, int ticks);
++    void recordSkidBoost() const;
+ public:
+          Skidding(Kart *kart);
+         ~Skidding();
+     void reset();
++    static constexpr unsigned BOOST_SLOTS = 2;
++    void resetBoostStock();
++    float getSlideAmount() const { return m_slide; }
++    unsigned getBoostStock() const { return m_boost_stock; }
++    float getDriftCharge() const { return m_drift_charge; }
++    bool spendBoost();
++    bool usesClassicDrifting() const;
++    bool isClassicDrifting() const
++    {
++        return (m_skid_state == SKID_ACCUMULATE_LEFT ||
++                m_skid_state == SKID_ACCUMULATE_RIGHT) && usesClassicDrifting();
++    }
+     float updateGraphics(float dt);
+     void update(int dt, bool is_on_ground, float steer,
+                 KartControl::SkidControl skidding);
+diff --git a/src/main.cpp b/src/main.cpp
+index 5bd1979..c739f48 100644
+--- a/src/main.cpp
++++ b/src/main.cpp
+@@ -271,6 +271,7 @@ extern "C" {
+ #include "replay/replay_play.hpp"
+ #include "replay/replay_recorder.hpp"
+ #include "states_screens/main_menu_screen.hpp"
++#include "states_screens/tracks_and_gp_screen.hpp"
+ #include "states_screens/online/networking_lobby.hpp"
+ #include "states_screens/online/register_screen.hpp"
+ #include "states_screens/state_manager.hpp"
+@@ -297,6 +298,7 @@ extern "C" {
+ 
+ static void cleanSuperTuxKart();
+ static void cleanUserConfig();
++static bool open_track_selector = false;
+ void runUnitTests();
+ 
+ // ============================================================================
+@@ -577,6 +579,7 @@ void cmdLineHelp()
+     "Run SuperTuxKart, a go-kart racing game that features "
+     "Tux and friends.\n\n"
+     "Options:\n"
++    "       --select-track     Open the offline track selector for one player.\n"
+     "  -N,  --no-start-screen  Immediately start race without showing a "
+                               "menu.\n"
+     "  -R,  --race-now         Same as -N but also skip the ready-set-go phase"
+@@ -1695,6 +1698,7 @@ int handleCmdLine(bool has_server_config, bool has_parent_process)
+                      (int)UserConfigParams::m_default_num_karts);
+     }   // --numkarts
+ 
++    open_track_selector = CommandLine::has("--select-track");
+     if(CommandLine::has( "--no-start-screen") ||
+         CommandLine::has("-N")                   )
+         UserConfigParams::m_no_start_screen = true;
+@@ -2527,6 +2531,14 @@ int main(int argc, char *argv[])
+             if (!GUIEngine::isNoGraphics())
+                 NetworkingLobby::getInstance()->push();
+         }
++        else if (open_track_selector && !UserConfigParams::m_no_start_screen &&
++                 !GUIEngine::isNoGraphics())
++        {
++            PlayerManager::get()->enforceCurrentPlayer();
++            MainMenuScreen::getInstance()->push();
++            setupRaceStart();
++            TracksAndGPScreen::getInstance()->push();
++        }
+         else if (!UserConfigParams::m_no_start_screen)
+         {
+             if (UserConfigParams::m_enforce_current_player)
+diff --git a/src/states_screens/race_gui.cpp b/src/states_screens/race_gui.cpp
+index bf437a1..1ee5888 100644
+--- a/src/states_screens/race_gui.cpp
++++ b/src/states_screens/race_gui.cpp
+@@ -47,6 +47,7 @@ using namespace irr;
+ #include "karts/controller/controller.hpp"
+ #include "karts/controller/spare_tire_ai.hpp"
+ #include "karts/kart_properties.hpp"
++#include "karts/skidding.hpp"
+ #include "karts/kart_properties_manager.hpp"
+ #include "modes/capture_the_flag.hpp"
+ #include "modes/follow_the_leader.hpp"
+@@ -802,6 +803,33 @@ void RaceGUI::drawEnergyMeter(int x, int y, const AbstractKart *kart,
+     int gauge_width        = (int)(GAUGEWIDTH*min_ratio);
+     int gauge_height       = (int)(GAUGEWIDTH*min_ratio);
+ 
++    const Skidding* skid = kart->getSkidding();
++    if (skid && skid->usesClassicDrifting())
++    {
++        const int width = int(176 * min_ratio);
++        const int height = std::max(12, int(24 * min_ratio));
++        const int left = viewport.getCenter().X - width / 2;
++        const int bottom = y - int(12 * min_ratio);
++        const int bar = std::max(4, height / 3);
++        const int top = bottom - bar - height - 3;
++        const video::SColor dark(215, 21, 32, 43);
++        const video::SColor blue(255, 42, 181, 245);
++        gui::ScalableFont* font = GUIEngine::getFont();
++        for (unsigned i = 0; i < Skidding::BOOST_SLOTS; ++i)
++        {
++            core::recti slot(left + i * width / 2, top,
++                             left + (i + 1) * width / 2 - 2, top + height);
++            const bool ready = i < skid->getBoostStock();
++            GL32_draw2DRectangle(ready ? blue : dark, slot, &viewport);
++            font->draw(L"BOOST", slot, ready ? video::SColor(255, 6, 27, 43) :
++                       video::SColor(255, 166, 184, 195), true, true, &viewport);
++        }
++        GL32_draw2DRectangle(dark, core::recti(left, bottom-bar, left+width, bottom), &viewport);
++        const int fill = int(width * skid->getDriftCharge());
++        if (fill > 0)
++            GL32_draw2DRectangle(blue, core::recti(left, bottom-bar, left+fill, bottom), &viewport);
++    }
++
+     float state = (float)(kart->getEnergy())
+                 / kart->getKartProperties()->getNitroMax();
+     if (state < 0.0f) state = 0.0f;
+diff --git a/src/states_screens/tracks_and_gp_screen.cpp b/src/states_screens/tracks_and_gp_screen.cpp
+index bd996d7..1222b16 100644
+--- a/src/states_screens/tracks_and_gp_screen.cpp
++++ b/src/states_screens/tracks_and_gp_screen.cpp
+@@ -17,384 +17,58 @@
+ 
+ #include "states_screens/tracks_and_gp_screen.hpp"
+ 
+-#include "challenges/unlock_manager.hpp"
+-#include "config/favorite_status.hpp"
+-#include "config/player_manager.hpp"
+ #include "config/user_config.hpp"
+-#include "graphics/stk_tex_manager.hpp"
+-#include "guiengine/widget.hpp"
+-#include "guiengine/widgets/check_box_widget.hpp"
+-#include "guiengine/widgets/dynamic_ribbon_widget.hpp"
++#include "guiengine/widgets/button_widget.hpp"
+ #include "guiengine/widgets/icon_button_widget.hpp"
+-#include "io/file_manager.hpp"
+-#include "race/grand_prix_data.hpp"
+-#include "race/grand_prix_manager.hpp"
++#include "guiengine/widgets/label_widget.hpp"
+ #include "states_screens/state_manager.hpp"
+ #include "states_screens/track_info_screen.hpp"
+-#include "states_screens/gp_info_screen.hpp"
+-#include "states_screens/dialogs/message_dialog.hpp"
+ #include "tracks/track.hpp"
+ #include "tracks/track_manager.hpp"
+-#include "utils/string_utils.hpp"
+-#include "utils/translation.hpp"
+-
+-#include <iostream>
+ 
+ using namespace GUIEngine;
+-using namespace irr::core;
+-using namespace irr::video;
+-
+-static const char ALL_TRACK_GROUPS_ID[] = "all";
+ 
+-// -----------------------------------------------------------------------------
+-
+-void TracksAndGPScreen::eventCallback(Widget* widget, const std::string& name,
+-                                 const int playerID)
++static Track* getCampusTrack()
+ {
+-    // random track button
+-    if (name == "random_track")
+-    {
+-        if (m_random_track_list.empty()) return;
+-
+-        std::string selection = m_random_track_list.front();
+-        m_random_track_list.pop_front();
+-        m_random_track_list.push_back(selection);
+-
+-        TrackInfoScreen::getInstance()->setTrack(track_manager->getTrack(selection));
+-        TrackInfoScreen::getInstance()->push();  
+-    }   // name=="random_track"
+-
+-    // -- track selection screen
+-    else if (name == "tracks")
+-    {
+-        std::string selection;
+-        if (name == "tracks")
+-        {
+-            DynamicRibbonWidget* w2 = dynamic_cast<DynamicRibbonWidget*>(widget);
+-            if(!w2) return;
+-
+-            selection = w2->getSelectionIDString(PLAYER_ID_GAME_MASTER);
+-            if (UserConfigParams::logGUI())
+-            {
+-                Log::info("TracksAndGPScreen", "Clicked on track '%s'.",
+-                           selection.c_str());
+-            }
+-
+-            UserConfigParams::m_last_track = selection;
+-            if (selection == "locked" && RaceManager::get()->getNumLocalPlayers() == 1)
+-            {
+-                unlock_manager->playLockSound();
+-                return;
+-            }
+-            else if (selection == RibbonWidget::NO_ITEM_ID)
+-            {
+-                return;
+-            }
+-        }
+-
+-        Track *track = track_manager->getTrack(selection);
+-
+-        if (track)
+-        {
+-            // In favorite edit mode, switch the status of the selected track
+-            if (getWidget<CheckBoxWidget>("favorite")->getState())
+-            {
+-                if(PlayerManager::getCurrentPlayer()->isFavoriteTrack(track->getIdent()))
+-                    PlayerManager::getCurrentPlayer()->removeFavoriteTrack(track->getIdent());
+-                else
+-                    PlayerManager::getCurrentPlayer()->addFavoriteTrack(track->getIdent());
+-
+-                buildTrackList();
+-            }
+-            else // Normal mode
+-            {
+-                TrackInfoScreen::getInstance()->setTrack(track);
+-                TrackInfoScreen::getInstance()->push();             
+-            }
+-        }   // if clicked_track
+-
+-    }   // name=="tracks"
+-    else if (name == "gps")
+-    {
+-        DynamicRibbonWidget* gps_widget = dynamic_cast<DynamicRibbonWidget*>(widget);
+-        const std::string &selection =
+-                       gps_widget->getSelectionIDString(PLAYER_ID_GAME_MASTER);
+-
+-        if (selection == "locked" && RaceManager::get()->getNumLocalPlayers()==1)
+-        {
+-            unlock_manager->playLockSound();
+-        }
+-        else
+-        {
+-            const GrandPrixData* gp_data=grand_prix_manager->getGrandPrix(selection);
+-            if(gp_data->containsUnavailableTracks() && RaceManager::get()->getNumLocalPlayers()==1)
+-            {
+-                new MessageDialog(_("You cannot play this Grand Prix because it contains tracks that aren't unlocked!"));
+-            }
+-            else
+-            {
+-                GPInfoScreen *gpis = GPInfoScreen::getInstance();
+-                gpis->setGP(selection);
+-                gpis->push();
+-            }
+-        }
+-    }
+-    else if (name == "rand-gp")
+-    {
+-        // Random GP
+-        GPInfoScreen::getInstance()->setGP(GrandPrixData::getRandomGPID());
+-        GPInfoScreen::getInstance()->push();
+-    }
+-    else if (name == "trackgroups")
+-    {
+-        RibbonWidget* tabs = this->getWidget<RibbonWidget>("trackgroups");
+-        UserConfigParams::m_last_used_track_group = tabs->getSelectionIDString(0);
+-        buildTrackList();
+-    }
+-    else if (name == "back")
+-    {
+-        StateManager::get()->escapePressed();
+-    }
+-    // The favorite track checkbox does not need any specific additional handling
+-}   // eventCallback
+-
+-// -----------------------------------------------------------------------------
++    Track* track = track_manager->getTrack("addon_gwanak-loop");
++    return track ? track : track_manager->getTrack("gwanak-loop");
++}
+ 
+ void TracksAndGPScreen::beforeAddingWidget()
+ {
+-    Screen::init();
+-    
+-    // Add user-defined group to track groups
+-    track_manager->setFavoriteTrackStatus(PlayerManager::getCurrentPlayer()->getFavoriteTrackStatus());
+-
+-    RibbonWidget* tabs = getWidget<RibbonWidget>("trackgroups");
+-    tabs->clearAllChildren();
+-
+-    CheckBoxWidget* favorite_cb = getWidget<CheckBoxWidget>("favorite");
+-    assert( favorite_cb != NULL );
+-    favorite_cb->setState(false);
+-
+-    const std::vector<std::string>& groups = track_manager->getAllTrackGroups();
+-    const int group_amount = (int)groups.size();
+-
+-    if (group_amount > 1)
+-    {
+-        //I18N: name of the tab that will show tracks from all groups
+-        tabs->addTextChild( _("All"), ALL_TRACK_GROUPS_ID );
+-    }
+-
+-    // Make group names being picked up by gettext
+-#define FOR_GETTEXT_ONLY(x)
+-    //I18N: track group name
+-    FOR_GETTEXT_ONLY( _("All") )
+-    //I18N: track group name
+-    FOR_GETTEXT_ONLY( _("Favorites") )
+-    //I18N: track group name
+-    FOR_GETTEXT_ONLY( _("Standard") )
+-    //I18N: track group name
+-    FOR_GETTEXT_ONLY( _("Add-Ons") )
+-
+-    // Add other groups after
+-    for (int n=0; n<group_amount; n++)
+-    {
+-        if (groups[n] == "standard") // Fix capitalization (#4622)
+-            tabs->addTextChild( _("Standard") , groups[n]);
+-        else // Try to translate group names
+-            tabs->addTextChild( _(groups[n].c_str()) , groups[n]);
+-    } // for n<group_amount
+-
+-    // Don't give a hint as to how many tracks should be displayed and trust the ribbon logic
+-}   // beforeAddingWidget
+-
+-// -----------------------------------------------------------------------------
++    Track* track = getCampusTrack();
++    auto* preview = getWidget<IconButtonWidget>("campus-preview");
++    if (track)
++        preview->setImage(track->getScreenshotFile(), IconButtonWidget::ICON_PATH_TYPE_ABSOLUTE);
++}
+ 
+ void TracksAndGPScreen::init()
+ {
+-    DynamicRibbonWidget* gps_widget    = getWidget<DynamicRibbonWidget>("gps");
+-    DynamicRibbonWidget* tracks_widget = getWidget<DynamicRibbonWidget>("tracks");
+-    assert(tracks_widget != NULL);
+-
+-    m_search_box = getWidget<TextBoxWidget>("search");
+-    m_search_box->clearListeners();
+-    m_search_box->addListener(this);
+-
+-    // Reset GP list everytime (accounts for locking changes, etc.)
+-    gps_widget->clearItems();
+-    gps_widget->setMaxLabelLength(30);
+-
+-    // Ensure that no GP and no track is NULL
+-    grand_prix_manager->checkConsistency();
+-
+-    // Build GP list
+-    const int gpAmount = grand_prix_manager->getNumberOfGrandPrix();
+-    for (int n=0; n<gpAmount; n++)
+-    {
+-        const GrandPrixData* gp = grand_prix_manager->getGrandPrix(n);
+-        const std::vector<std::string> tracks = gp->getTrackNames(true);
+-
+-        //Skip empty GPs
+-        if (gp->getNumberOfTracks()==0)
+-            continue;
+-
+-        std::vector<std::string> screenshots;
+-        for (unsigned int t=0; t<tracks.size(); t++)
+-        {
+-            const Track* curr = track_manager->getTrack(tracks[t]);
+-            screenshots.push_back(curr->getScreenshotFile());
+-        }
+-        assert(screenshots.size() > 0);
+-
+-        if (PlayerManager::getCurrentPlayer()->isLocked(gp->getId()) &&
+-            RaceManager::get()->getNumLocalPlayers() == 1)
+-        {
+-            gps_widget->addAnimatedItem(_("Locked!"), "locked",
+-                                        screenshots, 1.5f,
+-                                        LOCKED_BADGE | TROPHY_BADGE,
+-                                        IconButtonWidget::ICON_PATH_TYPE_ABSOLUTE);
+-        }
+-        else
+-        {
+-            gps_widget->addAnimatedItem(gp->getName(),
+-                                        gp->getId(), screenshots, 1.5f,
+-                                        TROPHY_BADGE,
+-                                        IconButtonWidget::ICON_PATH_TYPE_ABSOLUTE);
+-        }
+-    }
+-
+-    gps_widget->updateItemDisplay();
+-
+-    RibbonWidget* tabs = getWidget<RibbonWidget>("trackgroups");
+-    tabs->select(UserConfigParams::m_last_used_track_group, PLAYER_ID_GAME_MASTER);
+-
+-    buildTrackList();
+-
+-    // select old track for the game master (if found)
+-    STKTexManager::getInstance()->setTextureErrorMessage(
+-              "While loading screenshot in track screen for last track '%s':",
+-              UserConfigParams::m_last_track);
+-    if (!tracks_widget->setSelection(UserConfigParams::m_last_track,
+-                                     PLAYER_ID_GAME_MASTER, true))
+-    {
+-        tracks_widget->setSelection(0, PLAYER_ID_GAME_MASTER, true);
+-    }
+-    STKTexManager::getInstance()->unsetTextureErrorMessage();
+-}   // init
+-
+-// -----------------------------------------------------------------------------
+-/** Rebuild the list of tracks and GPs. This need to be recomputed to
+- *  take unlocked tracks into account, when changing the current track group, etc.
+- */
+-void TracksAndGPScreen::buildTrackList()
+-{
+-    // Add user-defined group to track groups
+-    track_manager->setFavoriteTrackStatus(PlayerManager::getCurrentPlayer()->getFavoriteTrackStatus());
+-
+-    DynamicRibbonWidget* tracks_widget = this->getWidget<DynamicRibbonWidget>("tracks");
+-    RibbonWidget* tabs = this->getWidget<RibbonWidget>("trackgroups");
+-
+-    // Reset track list everytime (accounts for locking changes, etc.)
+-    tracks_widget->clearItems();
+-    m_random_track_list.clear();
+-
+-    const std::string& curr_group_name = tabs->getSelectionIDString(0);
+-
+-    // First build a list of all tracks to be displayed
+-    // (e.g. exclude arenas, ...)
+-    PtrVector<Track, REF> tracks;
+-    if (curr_group_name == ALL_TRACK_GROUPS_ID)
+-    {
+-        const int track_amount = (int)track_manager->getNumberOfTracks();
+-        for (int n = 0; n < track_amount; n++)
+-        {
+-            Track* curr = track_manager->getTrack(n);
+-            if (curr->isArena() || curr->isSoccer() || curr->isInternal()) continue;
+-            if (RaceManager::get()->getMinorMode() == RaceManager::MINOR_MODE_EASTER_EGG
+-                && !curr->hasEasterEggs())
+-                continue;
+-            core::stringw search_text = m_search_box->getText();
+-            search_text.make_lower();
+-            if (!search_text.empty() &&
+-                curr->getName().make_lower().find(search_text.c_str()) == -1)
+-                continue;
+-
+-            tracks.push_back(curr);
+-        }   // for n<track_amount
+-    }
++    Screen::init();
++    Track* track = getCampusTrack();
++    getWidget<LabelWidget>("course-name")->setText(
++        track ? track->getName() : irr::core::stringw(L"관악 순환도로 코스 파일을 찾을 수 없습니다."), false);
++    getWidget<IconButtonWidget>("campus-preview")->setVisible(track != nullptr);
++    auto* select = getWidget<ButtonWidget>("select-course");
++    select->setText(L"코스 선택");
++    select->setVisible(track != nullptr);
++    if (track)
++        select->setFocusForPlayer(PLAYER_ID_GAME_MASTER);
+     else
+-    {
+-        const std::vector<int>& curr_tracks = track_manager->getTracksInGroup(curr_group_name);
+-        const int track_amount = (int)curr_tracks.size();
+-
+-        for (int n = 0; n < track_amount; n++)
+-        {
+-            Track* curr = track_manager->getTrack(curr_tracks[n]);
+-            if (curr->isArena() || curr->isSoccer() || curr->isInternal()) continue;
+-            if (RaceManager::get()->getMinorMode() == RaceManager::MINOR_MODE_EASTER_EGG
+-                && !curr->hasEasterEggs())
+-                continue;
+-            core::stringw search_text = m_search_box->getText();
+-            search_text.make_lower();
+-            if (!search_text.empty() &&
+-                curr->getName().make_lower().find(search_text.c_str()) == -1)
+-                continue;
++        getWidget<IconButtonWidget>("back")->setFocusForPlayer(PLAYER_ID_GAME_MASTER);
++}
+ 
+-            tracks.push_back(curr);
+-        }   // for n<track_amount
+-    }
+-
+-    tracks.insertionSort();
+-    for (unsigned int i = 0; i < tracks.size(); i++)
++void TracksAndGPScreen::eventCallback(Widget*, const std::string& name, const int)
++{
++    if (name == "back")
++        StateManager::get()->escapePressed();
++    else if (name == "campus-preview" || name == "select-course")
+     {
+-        Track *curr = tracks.get(i);
+-        if (PlayerManager::getCurrentPlayer()->isLocked(curr->getIdent()) &&
+-            RaceManager::get()->getNumLocalPlayers() == 1)
+-        {
+-            tracks_widget->addItem(
+-                _("Locked: solve active challenges to gain access to more!"),
+-                "locked", curr->getScreenshotFile(), LOCKED_BADGE,
+-                IconButtonWidget::ICON_PATH_TYPE_ABSOLUTE);
+-        }
+-        else if (PlayerManager::getCurrentPlayer()->isFavoriteTrack(curr->getIdent()))
++        if (Track* track = getCampusTrack())
+         {
+-            tracks_widget->addItem(curr->getName(), curr->getIdent(),
+-                curr->getScreenshotFile(), HEART_BADGE,
+-                IconButtonWidget::ICON_PATH_TYPE_ABSOLUTE);
+-            m_random_track_list.push_back(curr->getIdent());
+-        }
+-        else
+-        {
+-            tracks_widget->addItem(curr->getName(), curr->getIdent(),
+-                curr->getScreenshotFile(), 0,
+-                IconButtonWidget::ICON_PATH_TYPE_ABSOLUTE);
+-            m_random_track_list.push_back(curr->getIdent());
++            UserConfigParams::m_last_track = track->getIdent();
++            TrackInfoScreen::getInstance()->setTrack(track);
++            TrackInfoScreen::getInstance()->push();
+         }
+     }
+-
+-    tracks_widget->updateItemDisplay();
+-    std::shuffle( m_random_track_list.begin(), m_random_track_list.end(),
+-                  RandomGenerator::getGenerator());
+-}   // buildTrackList
+-
+-// -----------------------------------------------------------------------------
+-
+-void TracksAndGPScreen::setFocusOnTrack(const std::string& trackName)
+-{
+-    DynamicRibbonWidget* tracks_widget = this->getWidget<DynamicRibbonWidget>("tracks");
+-
+-    // only the game master can select tracks,
+-    // so it's safe to use 'PLAYER_ID_GAME_MASTER'
+-    tracks_widget->setSelection(trackName, PLAYER_ID_GAME_MASTER, true);
+-}   // setFocusOnTrack
+-
+-// -----------------------------------------------------------------------------
+-
+-void TracksAndGPScreen::setFocusOnGP(const std::string& gpName)
+-{
+-    DynamicRibbonWidget* gps_widget = getWidget<DynamicRibbonWidget>("gps");
+-
+-    // only the game master can select tracks/GPs,
+-    // so it's safe to use 'PLAYER_ID_GAME_MASTER'
+-    gps_widget->setSelection(gpName, PLAYER_ID_GAME_MASTER, true);
+-}   // setFocusOnGP
+-
+-// -----------------------------------------------------------------------------
++}
+diff --git a/src/states_screens/tracks_and_gp_screen.hpp b/src/states_screens/tracks_and_gp_screen.hpp
+index 65dfdaa..d805b2e 100644
+--- a/src/states_screens/tracks_and_gp_screen.hpp
++++ b/src/states_screens/tracks_and_gp_screen.hpp
+@@ -19,58 +19,20 @@
+ #define HEADER_TRACKS_AND_GP_SCREEN_HPP
+ 
+ #include "guiengine/screen.hpp"
+-#include "guiengine/widgets/text_box_widget.hpp"
+-#include <deque>
+ 
+-namespace GUIEngine { class Widget; }
+-
+-/**
+-  * \brief screen where the user can select a track or grand prix
+-  * \ingroup states_screens
+-  */
+ class TracksAndGPScreen : public GUIEngine::Screen,
+-                          public GUIEngine::ScreenSingleton<TracksAndGPScreen>,
+-                          public GUIEngine::ITextBoxWidgetListener
++                          public GUIEngine::ScreenSingleton<TracksAndGPScreen>
+ {
+     friend class GUIEngine::ScreenSingleton<TracksAndGPScreen>;
+ 
+-private:
+-    GUIEngine::TextBoxWidget* m_search_box;
+-
+     TracksAndGPScreen() : Screen("tracks_and_gp.stkgui") {}
+ 
+-    /** adds the tracks from the current track group into the tracks ribbon */
+-    void buildTrackList();
+-
+-    std::deque<std::string> m_random_track_list;
+-
+ public:
+-
+-    /** \brief implement callback from parent class GUIEngine::Screen */
+-    virtual void loadedFromFile() OVERRIDE {};
+-
+-    /** \brief implement callback from parent class GUIEngine::Screen */
+-    virtual void eventCallback(GUIEngine::Widget* widget,
+-                               const std::string& name,
+-                               const int playerID) OVERRIDE;
+-
+-    /** \brief implement callback from parent class GUIEngine::Screen */
+-    virtual void init() OVERRIDE;
+-
+-    /** \brief implement callback from parent class GUIEngine::Screen */
+-    virtual void beforeAddingWidget() OVERRIDE;
+-
+-    /** Rebuild the list of tracks based on search text */
+-    virtual void onTextUpdated() OVERRIDE
+-    {
+-        buildTrackList();
+-        // After buildTrackList the m_search_box may be unfocused
+-        m_search_box->focused(0);
+-    }
+-
+-    void setFocusOnTrack(const std::string& trackName);
+-    void setFocusOnGP(const std::string& gpName);
+-
++    void loadedFromFile() override {}
++    void beforeAddingWidget() override;
++    void init() override;
++    void eventCallback(GUIEngine::Widget* widget, const std::string& name,
++                       const int player_id) override;
+ };
+ 
+ #endif
+diff --git a/src/karts/classic_handling.hpp b/src/karts/classic_handling.hpp
+new file mode 100644
+index 0000000..841171b
+--- /dev/null
++++ b/src/karts/classic_handling.hpp
+@@ -0,0 +1,11 @@
++// SPDX-License-Identifier: GPL-3.0-or-later
++#ifndef HEADER_CLASSIC_HANDLING_HPP
++#define HEADER_CLASSIC_HANDLING_HPP
++
++namespace ClassicHandling
++{
++    // Metres per second. Fitted to the first 3.5 seconds of a rolling-free start.
++    constexpr float CRUISE_SPEED = 56.0f;
++    constexpr float BOOST_SPEED_GAIN = 15.0f;
++}
++#endif
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 3a23c26..c80bb8d 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -95,7 +95,7 @@ if(EMSCRIPTEN)
+     set(WEB_FLAGS "-sUSE_SDL=2 -fwasm-exceptions -sSUPPORT_LONGJMP=wasm")
+     set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} ${WEB_FLAGS}")
+     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${WEB_FLAGS}")
+-    set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} ${WEB_FLAGS} -L${P}/lib -lopenal -sENVIRONMENT=web -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2 -sFULL_ES3 -sALLOW_MEMORY_GROWTH -sINITIAL_MEMORY=512MB -sMAXIMUM_MEMORY=4GB -sSTACK_SIZE=8MB -sINVOKE_RUN=0 -sEXIT_RUNTIME=0 -sEXPORTED_RUNTIME_METHODS=FS,callMain,ccall,cwrap,UTF8ToString -sEXPORTED_FUNCTIONS=_main -sWASM_BIGINT -sMODULARIZE=0")
++    set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} ${WEB_FLAGS} -L${P}/lib -lopenal -sENVIRONMENT=web -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2 -sFULL_ES3 -sALLOW_MEMORY_GROWTH -sINITIAL_MEMORY=512MB -sMAXIMUM_MEMORY=4GB -sSTACK_SIZE=8MB -sINVOKE_RUN=0 -sEXIT_RUNTIME=0 -sEXPORTED_RUNTIME_METHODS=FS,ENV,callMain,ccall,cwrap,UTF8ToString -sEXPORTED_FUNCTIONS=_main -sWASM_BIGINT -sMODULARIZE=0")
+ endif()
+ 
+ if(APPLE AND NOT IOS)
