@@ -1,6 +1,3 @@
-서울대학교 관악 순환도로
-게임 모드 제작 권정윤
-
 # 서울대학교 관악 순환도로
 
 정문 광장, 건물과 교통시설의 바탕은 참고 프로젝트 3d-School_Crash에서 가져왔다. 서울대학교의 건물 사진과 기존 프로젝트에 보관한 거리 사진을 참고해 정문, 301동과 303동 연결통로, 풍산마당, 관정관, 규장각의 외관을 다듬었다. 건물 외장재와 도로 포장의 무늬는 게임용으로 만들었다. [서울대학교 캠퍼스맵](https://map.snu.ac.kr/) [풍산마당 안내](https://map.snu.ac.kr/web/campus_tour_detail.action?divid=1&tour_seq=17) [관정관 남동쪽 거리뷰](https://kko.to/31Rtajq3u8) [규장각 진입로 거리뷰](https://kko.to/bnuCB94ZGS)
@@ -21,788 +18,788 @@ fir_tree.png, tree_b.png, tree_c.png, tree_d.png는 SuperTuxKart Black Forest의
 
 48-1동 전파천문대의 접시와 지지대는 서울대학교 자연과학대학 연구시설 사진을 참고해 모델링했다. 접시의 지름은 학교가 공개한 6m이고, 기울기와 받침대 크기는 사진에서 추정했다. [서울대학교 자연과학대학 연구시설](https://science.snu.ac.kr/research/institute/facility)
 
-하늘은 SuperTuxKart의 blue_sky 큐브맵 색을 조정했다. DR04(2009), Hohum(2010), Marianne Gagnon(2014). 음악과 자하연 분수의 물보라 입자는 설치된 SuperTuxKart 1.5의 공용 리소스를 사용한다. [하늘 사진 원본](https://commons.wikimedia.org/wiki/File:02162008_Interstate80NWUtah.JPG) [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) [에셋 라이선스 안내](https://supertuxkart.net/Licensing)
+구름은 Greg Zaal의 파노라마에서 하늘 부분을 사용했다. 화면에 보이는 산은 관악산 일대의 고도 자료로 만들었다. [하늘 사진 원본](https://polyhaven.com/a/kloofendal_48d_partly_cloudy) [CC0](https://polyhaven.com/license)
+
+도로 양쪽의 가로수, 주차 구간과 차선은 카카오맵 로드뷰에서 확인한 모습을 바탕으로 모델링했다. [서울대학교 정문 로드뷰](https://map.kakao.com/link/roadview/37.46676,126.94809)
+
+음악과 자하연 분수의 물보라 입자는 SuperTuxKart 1.5의 공용 리소스를 사용한다. [에셋 라이선스 안내](https://supertuxkart.net/Licensing)
 
 SuperTuxKart 1.5: https://github.com/supertuxkart/stk-code/tree/1.5
-Asset licenses: https://supertuxkart.net/Licensing
 WebAssembly port: https://github.com/wasmga-me/stk-code-wasm
-Shared stock textures were resized for the browser. Stock materials referenced only by omitted tracks use thumbnails.
-Two positional sounds (car_revup.ogg and WilhelmScream.ogg) were downmixed to mono for Web Audio.
-Campus scenery sectors use reversible byte-plane encoding for transfer. Terrain tiles use lossless WebP for transfer.
-The browser restores the original model bytes and terrain pixels before the engine loads the course.
+Shared font and audio files are tailored to this web release. Terrain uses full-resolution WebP Q85. Road textures use lossless transfer. Visual scenery uses 10 mm vertex positions. Decorative triangles more than 100 m from the road may be simplified. Zstandard decoding uses fzstd (MIT), see ../fzstd-LICENSE.txt.
 
 CREDITS
 
-= SuperTuxKart =
-A Kart Racing Game Featuring Tux & Friends
-- Version $STKVERSION$
-- Visit us at supertuxkart.net
-- SuperTuxKart is released under GPL 3.0
-- Assets are released under Creative Commons and other licenses
-
-= Joerg Henrichs (hiker) =
-
-Former project leader
-- Project leader and lead programmer up to STK 1.0
-- Among too many things to list:
--   Work on physics, AI, networking
--   A lot of bugfixes and enhancements
--   Windows packaging
-
-= Benau =
-
-Lead developer, modeller & animator
-- Soccer and battle mode AI, Shader, graphics
-- SPM file format definition, importer and exporter
-- A lot of networking code
-- Other graphical improvements to karts and tracks
-
-= Marianne Gagnon (Auria) =
-
-Developer
-- Former lead programmer
-- Mac OS X Packager
-- Among too many things to list:
--   GUI engine and user interface
--   A lot of bugfixes and enhancements
-
-= Jean-Manuel Clémençon (Samuncle) =
-
-Former lead graphical artist
-- Art work:
--   Cocoa temple, Grand Paradiso Island, Old Mine
--   Ravenbridge Mansion, Hacienda, Fort Magma, XR591
--   Snow Peak, Zen Garden, Ligthouse, Sara
-- Thanks to my family and especially my father
-- Jean Claude Clemençon
-
-= Alayan =
-
-Lead developer
-- Story mode and gameplay improvements
-- AI improvements
-- General improvements and bugfixes
-
-= Dawid Gan (deveee) =
-
-Developer
-- Android port
-- General improvements and many many bugfixes
-
-= CodingJellyfish =
-
-Developer
-- Many UI tweaks and improvements
-- Shader fixes and improvements
-
-= Online =
-Add-ons website
-- Daniel Butum (leyyin)
-- Stephen Just
-
-= Additional Programming =
-
-Significant bug fixes & misc. contributions for 1.4 and 1.5
-- QwertyChouskie
-- Kimden
-- Nyllet
-- Semphriss
-- Wilmaster734
-
-Significant bug fixes & misc. contributions for 1.2 and 1.3
-- QwertyChouskie
-- Mary
-- Luffah
-- CodedOre
-- Riso
-- mrkubax10
-
-Significant bug fixes & misc. contributions for 1.0 and 1.1
-- Ben Krajancic
-- QwertyChouskie
-- Mrxx99
-- Pelya
-- Riso
-
-= Visual art =
-
-Tracks
-- Sven Andreas Belting : 'Black Forest' & Overworld improvements
-- Mac_DMH : 'Minigolf'
-- Rubberduck : 'STK Enterprise'
-- Ponzino : 'Volcan Island'
-
-Tracks
-- Canis Lupus : Original 'Northern Resort' & 'Scotland'
-- Ivar ten Cate (Varivar) : Original 'Old Mine' & 'Snow Peaks' Improvements
-- MacIO : Cave X
-- Steve and Oliver Baker : Original 'Oliver's Math Class'
-
-Tracks
-- Typhon306 : 'Ancient Colosseum Labyrinth', updated 'Battle Island' & 'Cave X'
-- CrystalDaEvee: 'Oasis', 'Hole Drop' and 'XR-4R3N4' soccer fields
-
-Karts
-- JunglePenguin : Xue
-- Minibjorn : Puffy
-- Cheleb : Nolok, Pidgin
-- Néd J. Édoire : Wilber, Hexley, Beastie
-- Typhon306 and ZAQraven99 : Kiki
-
-Karts
-- Cédric Archambault : Suzanne
-- Julian Schönbächler : Amanda and Gavroche
-- Kinsu : Emule
-- ZAQraven99 : GNU, Pepper, Sara, Adiumy, Konqi, Godette
-
-Objects
-- GeekPenguinBR, TuxKartDriver : Models from Las Dunas Stadium
-
-Semphris
-- Item respawn animations,
-- Improved spawn animations for the bubble gum shields and parachutes
-
-Jymis
-- Karts and icons
-
-Minibjorn
-- Powerups and baddies (models + icons)
-- Explosion and smoke particles
-- Several textures
-- 'Feature Unlocked' chest
-
-Rudy85
-- Character animations
-
-Icons
-- Anthony Carré (yeKcim)
-- betharatux1
-
-Thomas Oppl
-- New banana model
-- Winter sky cube
-
-GUI Icons and Other Art
-- onyum.com, commissioned by OpenGameArt.org/Bart Kelsey
-- Andreas Bilng, Enrico Billing, Dakal
-- The Tango icon project, the Gnome icon set
-- Dakal : textures
-- Andy (Needer)
-
-GUI Icons and Other Art
-- Paul Elms (scifly)
-- Elisee : Checker background
-- Mariam Lamrani (may-panda): wallpaper and poster
-- Thomas Fournet (Totoplus62): Trailer and icons
-
-Photographs & Textures
-- Frank Vincentz, Pascalou Petit, KENPEI's photo
-- Luis Miguel Bugallo Sánchez, Wilfredo R Rodriguez H
-- Krzysztof P. Jasiutowiczs, Ben Clough, Found5dollar
-- Benjamint444, Christoph Egger
-- The Celestia project, NASA, Moser Juan José
-- Gregory Schick, Julius Krischan Makowka
-
-Other media sources
-- BurningWell : public domain photos
-- http://www.publicdomainpictures.net/
-- http://pdphoto.org/
-- Wikimedia Commons
-- Extreme Tux Racer
-- The Glest Jungle Set (http://www.titusgames.de)
-
-= Audio Art =
-
-Music
-- 0zone0ne
-- Krobonil
-- Claude Werner (Bollen)
-
-Misc songs
-- DJ Helium : 'Secret Garden' and 'Greenvalley'
-- The Dead Rocks
-- Magne Djupvik : 'Penguin Party'
-- Dundersylt : last lap, race start songs
-- GeekPenguinBR and Heuchi1 : 'Jumping to the stars'
-- Heuchi1 : 'Alien Signal'
-
-Misc songs
-- Keith Baylis aka Vim : 'Boom-boom-boom song'
-- Weirwood : 'Kart grand prix'
-- Speedsound : 'Sky Vibe Hi Frequency'
-- Kalsan : 'Lava'
-
-Voice acting
-- Viktor Aurelius: Nolok
-
-Sound effects
-- Mike Koening and soundbible.com
-- The Audio Monkey ( http://www.theaudiomonkey.co.uk )
-- Battle For Wesnoth
-- Iwan 'qubodup' Gabovitch
-- The Trigger-Rally project
-- pdsounds.org
-
-
-= Misc =
-
-Website
-- Skin : Jean-Manuel Clémençon, Konstin
-- Tom Jenkins (formerly): skin and layout
-- Remy le Guen (Vivelefrat)
-- Sebastian Rode
-
-Packaging
-- Auria: MacOS package
-- hiker: Windows
-- Dawid Gan: Linux and Android packages
-
-Testing for 1.0 to 1.5
-- Alayan
-- deveee
-- Wuzzy
-- The speedrunners who found many exploits
-- Everyone else who made good issues report!
-
-Development Babies
-- Florian
-
-
-= Software =
-
-Software used
-- Irrlicht
-- Bullet
-- SDL2
-- Blender
-- enet
-- curl
-
-
-Software used
-- OpenAL
-- ogg
-- vorbis
-- SheenBidi
-- freetype2
-- wiiuse
-
-Software used
-- harfbuzz
-- sqlite
-- openssl
-- mcpp
-- MojoAL
-
-
-= Previous contributors =
-
-Magne Djupvik (Arthur)
-- Public relations and faithful follower
-- SuperTuxKart Blog
-- Play testing
-- Pun master
-
-Google Summer of Code Students
-- Robin Nicollet
-- Glenn de Jonghe
-- Lauri Kasanen
-- Daniel Butum
-- Bart Cools
-
-
-Google Summer of Code Students
-- Csaba Molnar
-- Sachith Seneviratne
-- Akshay Singhvi
-
-No longer active
-- Marc Coll : Grand Prix editor
-- Flakebi
-- Konstin
-- math07
-- Elderme : Work on graphical engine
-- Ward Muylaert
-
-No longer active
-- Divya Kukar (divvy81)
-- Fabien Sanglard : normal map shader
-- Damien
-- David (Work on flying items)
-- Stephen Dunn (Work on audio)
-- Patrick Ammann
-
-No longer active
-- Vincent Lejeune (vlj) : 3D engine
-- Eduardo Hernandez Munoz (Coz) : Former Admin
-- Constantin Pelikan (conso) : Former Admin
-- Sam Clarke : Windows Installer
-- Hans "the farmer" Dzaack : Physics tuning
-- Maik Semder (Ikework) : Bug fixes
-
-No longer active
-- Xapantu : add-ons website
-- Lionel Fuentes (Funto) : Soccer mode and other contributions
-- Mohammad Al-Ghannam (Yasin) : Soccer mode
-- Johannesr1 : Bubble gum shield
-- Glenn De Jonghe (Unitraxx) : Grand Prix progress saving
-- MCMic : reverse mode
-
-No longer active
-- Yann Leprince (sciyann)
-- Xenux : Add-Ons filtering
-- jmimu
-- Paul Elms (scifly)
-- Robert Schuster
-
-
-Game of the Month (STK version 0.0)
-- Craig Keogh, Ingo Ruhnke, Jacob Persson
-- James Gregory, Pascal Giard
-- Matthias Braun, Oliver Jeeves
-- Paul Carley, Ricardo Cruz, Caleb Sawtell
-- Willian Padovani Germano, James Gregory
-
-Original Tuxkart
-- Steve Baker (http://www.sjbaker.org/)
-- Oliver Baker
-
-
-= Donations =
-
-Donations
-- ANTON KARMANOV, Matthew Boyd, Michal Jusyk, Nicholas Masters
-- Nicolay Chichota, S Tsekhmistro, Matias Baglivo, Don K Finney
-- Y M MOYSIADIS, TOLSTOV OLEG, Cory Rash, ARTEM BELOUSOV
-
-Donations
-- Максим Мурин, John Clark, Wing On Cheung, Jan
-- ANNOP CHAWALITSITTHIKUN, ARTYOM DEMAKOV, Rio Marco Rathje
-- Tibor Dikó, Luca TEDESCHI, Merle Nicolaou, Michael ISSARTEL
-- ALEKSANDR ZHEMCHUGOV, Tobias Brohl, Dzianis Kim
-- Joshua Miller, Brenda Punzel, Peter M Estes, Benedikt Kleinmeier
-
-
-Donations
-- Trevor Hass, Thomas Belvin, Simona-A.-Petronela Crefelean
-- Schmidt Christian, Roberto Giuliani, Robert A Swearingen
-- Rene Genz, René Schubert, Pazurik Laszlo Adam, Oskar Vigren
-- M J Angove, Florian Lehebel, David E Scourfield, Michael Laube
-- Merlin Juusola, Matthias Wiege, Matthew Toppenberg, Martin Rejman
-- Mark Gannon, Lukas Palme, Lennart Mellqvist, Joshua Dye, Jan Havran
-
-
-Donations
-- Jacqueline Brown, Igor Murzich, Guido Stehr, Gisela Ehresmann
-- Evaldas Granickas, Elisabeth Lambert, Edith Muijsers, DC Jaeger
-- Damian Fajfer, Chase Williamson, Carsten Timm, Baptiste Dagneaux
-- Alexander Olkhovsky, Aleix Casamitjana, Adrián Chaves Fernández
-- Georgi Stoychev, Nuno Ferreira, Steven Anderson, Charalabos Frouzakis
-- Richard Qian, William Nakamura, Maree Glynn, David Carlier
-
-
-Donations
-- Alistair Findlay, James Tobin, Ursula Belting, Stephan van den Akker
-- Ken McCall, Arnaud Maurin, James Tobin, Stefan Kiehne, David Efflandt
-- Gary Shearer, Stuart Gibb, Fran Casal, Piotr Karczemski, Florian Lehébel
-- Dominik Müller, Saverio Brancaccio, Florian Lehébel, Pietro Pizzo
-- Alvaro Castañeda Mendoza, Simón Llinares Riestra, Radu Sofian
-- Yevgeny Slusorenko, Joshua Dye, Chris Lukas, Gary Shearer, Gary Shearer
-
-
-Donations
-- Martin Lankes, Muchlis Polin, Peter Estes, Nuno Ferreira, Duncan Steele
-- Michael Kleinhans, Atomic Monks, Aleksandar Sokolovski, Brandon Hoeksema
-- Victor Gabillon, Tristan Reitter, Lupe Aguilar, Florian Pelz
-- Tanja Wiege, Gabriele Casetti, Andrea De Angelis, Saul Gutierrez
-- Csongor Ballay, Csongor Ballay, William Youstra, Peter Estes
-- Régis Hamann, Régis Hamann, Yuri Sucupira, Lucien Greefkes, Frank Sapone
-
-
-Donations
-- Peter Cundall, Michael Richards, Franz Ernst, Florian Lehébel
-- Jörg Orlowski, Lukasz Szczekocki, Bjarni Kristinsson, David Carlier
-- Kamensky Mikhail, Roland Schoof, Trevor Robertson, Patrik Pomichal
-- Guillaume Pointet, Dennis Holierhoek, Daniel Nelson, David Hibshman
-- Thomas Belvin, Erik Jahn, Susen Skotnik, Dennis McLaughlin, Bert De Mets
-- Jean-Gabriel Kammerer, Stefan Lukits, Martin Steigerwald
-
-
-Donations
-- Adam Williamson, A Anton, Ville Kauppila, Gary Shearer
-- Peter Hausleitner, Philip Pfeifer, Christoph Baldauf, Jane Middlebrooke
-- roundof.org, Roman Marschall, Gary Shearer, Jonathan Banks
-- Nicolas Affolter, Mahendra Tallur, David Behnke, Mark Supper
-- Eric Cheminot, Jason Speechley, Michael Martin, Andrew Gilbert
-- Fabian Schach, michael orosov, Wendell Glick, Eugene Lemaitre
-
-Donations
-
-- Gerald Angus, Andrea De Angelis, Antonio Sala, Joshua Dye, roundof.org
-- Andreas Müller, Jose Miguel Bolorino Manzano, Troy Smith, Bernhard Motel
-- Bernhard Motel, Alexandre Bouhier, Thomas Preissler, Lubomír Saji
-- Eric Pedersen, Fabrice SAILLY-SIRGUE, Simon Dalsgaard, Joshua Dye
-- Detlef Olp, João Pedro de Lima, Christopher Sweeney, Ryan Gervais
-- Laszlo Ast, Robert Yerke, Nuno Ferreira, Lachand Valentin, Arne Bernin
-
-
-Donations
-- Kong Chun Ho, Jonathan Lee, Dominik Rösner, Andreas Frankl
-- Didier Delhaye, Gianluca Bonato, Ferdinand Ihringer, Mark Dougherty
-- Топоров Константин, Georges-Mickael Seguin, Jason Grindlay
-- Gordon Macleod, Anders Jonsson, Peter Estes, Marius Gripsgård,
-- FoosterNET, Daniel Sandman, David Ault, Matt DeVillier, Chris Leutwyler
-- Anthony Waxman, Rémi Verschelde, Alessandro Vitali, Katherine Freeman
-
-
-Donations
-- Roy Akselsen, Ingrid Becke, Jonathan Lee, Christoph Baldauf
-- Victor Gabillon, Yves Fourneau, Rubén Leal Coba, Andreas Müller
-- Santiago Hoyos Zea, Tobias Wenig, Nuno Ferreira, Fran Casal
-- Alexey Горохов, Luka Vievsky, Nathan Dykhuis, David , David Leschinsky
-- Sam Tygier, Алексей Казаков, Matthew Golliher
-- Karl Ove Hufthammer, Richard Stoltenberg, Niklas Anderson, Alfred Turner
-
-
-Donations
-- Adrian Spirgi, Frank Abrignani, Lukasz Korpalski, Andea De Angelis
-- Pedro Freitas Fleck, Lachand Valentin, Cyrille Giquello, FoosterNet
-- Olivier C. Pageau, Bérenger Ossete Gombe, Michael Schönitzer
-- Daniel Martínez García, Joe Westcott, Patrik Nilsson, Will Hennegan
-- Philip Whitfield, Markus Hedetoft, Walt Zwierzycki, Jake Jarrett
-- Kyle Maggio, Richárd Ráthgéber, Gilles Wittezaele, Daniel Sandman
-
-
-Donations
-- Haldor Zaake-Hertling, Elvis Kandler, OPE Beckman Lapre
-- Esteban Monge Marin, Marcos Schnalke, Maximilian Rüdiger, Glenn Geenen
-- Michael Biller, Vincent Bermel, John Cordray, Jannik Heller
-- Vincent Stavleu, Jairo Estefania Vilumbrales, Michal Klaus, Josh Dye
-- Carlos Solís Róger, James Vandermark, Wouter Reckman, Nuno Ferreira
-- Crefelean Nicolae, Mark Saliers, Issa Gorissen, Tom Reynolds
-
-Donations
-- James Dearing, Collin Blatt, Vincent Bermel, Nuno Ferreira
-- Jarl Frode Arntzen, Vladimir Tuboltsev, Attila Cseman
-- Frank Lauterbach, Mahendra Tallur, Matthijs Harmsen, Dietmar Wolf
-- Suwannee Massage, Fabio Molinari, Christian Ritzer
-- Gerard Vaas, Edgar Klenske, Georgi Stoychev, Daniel Reimann
-- Tibor Grasser, Robert Forster, Kelonye Mitchel, Dennis Shewmaker,
-
-Donations
-- ProMission Projects, Inc.,  Ken McCall, Peter Estes, Markus Valkeapää
-- Victor Gabillon, Franz Schmid, Austin Williamson, Artūras Norkus
-- Roland Schoof, Borisenkov Alexey, Edvin Djupvik, Mikel Crespo,
-- Trevor Robertson, Sergej Engbrecht, Dylan Mahoney,
-- Joel Schaerer, Stephanie Theisz, Mokimoke, George Angelopoulos
-- Kharlamov Ivan, Cedric Briand, Christoph Baldauf, Marco Caiazza,
-
-Donations
-- Volkov Alexandr, Evelyne Tenaerts, Thomas Salmhofer, Ralfe Gomes Ecard
-- Carlos Alonso Pena Osorio, Philip Delaney, Giorgio Cantoni,
-- Gabriel Stedtler, Alexander Sauter, Robert Premuž, Antonín Pilát
-- Sylvain St-Amand, Apostolos Apostolidis,  E. Cole, David Ault
-- Vinzenz Vietzke,Edgar Bennet, Ryan Lei, Sergey Spiridonov
-- Carsten Carulli, Jeremy Kenny, Francisco Monteagudo, Marlow Marlow
-
-Donations
-- Michal Sladek, Peter Lebbing, Roland Schoof, Lars Peter Mathiassen
-- Benjamin Gronke, Marc Coll, Peter Estes, John Yewell, Josh Dye
-- Sebastian Rode, OpenGameArt.org, Tux_penguin, Magne Djupvik
-- Markus Liukka, Phelippeau Rudy, Javier Pedros Cholvi, Michael Roessner
-- Ivan Wright, Carl Olsson, Sergey V. Spiridonov
-
-= Thanks for Playing! =
-Do not hesitate to contribute!
-- Give feedback
-- Participate on the community
-- Donate
-- Make art
-- Code a feature
--
--
--
--
+= SuperTuxKart =
+A Kart Racing Game Featuring Tux & Friends
+- Version $STKVERSION$
+- Visit us at supertuxkart.net
+- SuperTuxKart is released under GPL 3.0
+- Assets are released under Creative Commons and other licenses
+
+= Joerg Henrichs (hiker) =
+
+Former project leader
+- Project leader and lead programmer up to STK 1.0
+- Among too many things to list:
+-   Work on physics, AI, networking
+-   A lot of bugfixes and enhancements
+-   Windows packaging
+
+= Benau =
+
+Lead developer, modeller & animator
+- Soccer and battle mode AI, Shader, graphics
+- SPM file format definition, importer and exporter
+- A lot of networking code
+- Other graphical improvements to karts and tracks
+
+= Marianne Gagnon (Auria) =
+
+Developer
+- Former lead programmer
+- Mac OS X Packager
+- Among too many things to list:
+-   GUI engine and user interface
+-   A lot of bugfixes and enhancements
+
+= Jean-Manuel Clémençon (Samuncle) =
+
+Former lead graphical artist
+- Art work:
+-   Cocoa temple, Grand Paradiso Island, Old Mine
+-   Ravenbridge Mansion, Hacienda, Fort Magma, XR591
+-   Snow Peak, Zen Garden, Ligthouse, Sara
+- Thanks to my family and especially my father
+- Jean Claude Clemençon
+
+= Alayan =
+
+Lead developer
+- Story mode and gameplay improvements
+- AI improvements
+- General improvements and bugfixes
+
+= Dawid Gan (deveee) =
+
+Developer
+- Android port
+- General improvements and many many bugfixes
+
+= CodingJellyfish =
+
+Developer
+- Many UI tweaks and improvements
+- Shader fixes and improvements
+
+= Online =
+Add-ons website
+- Daniel Butum (leyyin)
+- Stephen Just
+
+= Additional Programming =
+
+Significant bug fixes & misc. contributions for 1.4 and 1.5
+- QwertyChouskie
+- Kimden
+- Nyllet
+- Semphriss
+- Wilmaster734
+
+Significant bug fixes & misc. contributions for 1.2 and 1.3
+- QwertyChouskie
+- Mary
+- Luffah
+- CodedOre
+- Riso
+- mrkubax10
+
+Significant bug fixes & misc. contributions for 1.0 and 1.1
+- Ben Krajancic
+- QwertyChouskie
+- Mrxx99
+- Pelya
+- Riso
+
+= Visual art =
+
+Tracks
+- Sven Andreas Belting : 'Black Forest' & Overworld improvements
+- Mac_DMH : 'Minigolf'
+- Rubberduck : 'STK Enterprise'
+- Ponzino : 'Volcan Island'
+
+Tracks
+- Canis Lupus : Original 'Northern Resort' & 'Scotland'
+- Ivar ten Cate (Varivar) : Original 'Old Mine' & 'Snow Peaks' Improvements
+- MacIO : Cave X
+- Steve and Oliver Baker : Original 'Oliver's Math Class'
+
+Tracks
+- Typhon306 : 'Ancient Colosseum Labyrinth', updated 'Battle Island' & 'Cave X'
+- CrystalDaEvee: 'Oasis', 'Hole Drop' and 'XR-4R3N4' soccer fields
+
+Karts
+- JunglePenguin : Xue
+- Minibjorn : Puffy
+- Cheleb : Nolok, Pidgin
+- Néd J. Édoire : Wilber, Hexley, Beastie
+- Typhon306 and ZAQraven99 : Kiki
+
+Karts
+- Cédric Archambault : Suzanne
+- Julian Schönbächler : Amanda and Gavroche
+- Kinsu : Emule
+- ZAQraven99 : GNU, Pepper, Sara, Adiumy, Konqi, Godette
+
+Objects
+- GeekPenguinBR, TuxKartDriver : Models from Las Dunas Stadium
+
+Semphris
+- Item respawn animations,
+- Improved spawn animations for the bubble gum shields and parachutes
+
+Jymis
+- Karts and icons
+
+Minibjorn
+- Powerups and baddies (models + icons)
+- Explosion and smoke particles
+- Several textures
+- 'Feature Unlocked' chest
+
+Rudy85
+- Character animations
+
+Icons
+- Anthony Carré (yeKcim)
+- betharatux1
+
+Thomas Oppl
+- New banana model
+- Winter sky cube
+
+GUI Icons and Other Art
+- onyum.com, commissioned by OpenGameArt.org/Bart Kelsey
+- Andreas Bilng, Enrico Billing, Dakal
+- The Tango icon project, the Gnome icon set
+- Dakal : textures
+- Andy (Needer)
+
+GUI Icons and Other Art
+- Paul Elms (scifly)
+- Elisee : Checker background
+- Mariam Lamrani (may-panda): wallpaper and poster
+- Thomas Fournet (Totoplus62): Trailer and icons
+
+Photographs & Textures
+- Frank Vincentz, Pascalou Petit, KENPEI's photo
+- Luis Miguel Bugallo Sánchez, Wilfredo R Rodriguez H
+- Krzysztof P. Jasiutowiczs, Ben Clough, Found5dollar
+- Benjamint444, Christoph Egger
+- The Celestia project, NASA, Moser Juan José
+- Gregory Schick, Julius Krischan Makowka
+
+Other media sources
+- BurningWell : public domain photos
+- http://www.publicdomainpictures.net/
+- http://pdphoto.org/
+- Wikimedia Commons
+- Extreme Tux Racer
+- The Glest Jungle Set (http://www.titusgames.de)
+
+= Audio Art =
+
+Music
+- 0zone0ne
+- Krobonil
+- Claude Werner (Bollen)
+
+Misc songs
+- DJ Helium : 'Secret Garden' and 'Greenvalley'
+- The Dead Rocks
+- Magne Djupvik : 'Penguin Party'
+- Dundersylt : last lap, race start songs
+- GeekPenguinBR and Heuchi1 : 'Jumping to the stars'
+- Heuchi1 : 'Alien Signal'
+
+Misc songs
+- Keith Baylis aka Vim : 'Boom-boom-boom song'
+- Weirwood : 'Kart grand prix'
+- Speedsound : 'Sky Vibe Hi Frequency'
+- Kalsan : 'Lava'
+
+Voice acting
+- Viktor Aurelius: Nolok
+
+Sound effects
+- Mike Koening and soundbible.com
+- The Audio Monkey ( http://www.theaudiomonkey.co.uk )
+- Battle For Wesnoth
+- Iwan 'qubodup' Gabovitch
+- The Trigger-Rally project
+- pdsounds.org
+
+
+= Misc =
+
+Website
+- Skin : Jean-Manuel Clémençon, Konstin
+- Tom Jenkins (formerly): skin and layout
+- Remy le Guen (Vivelefrat)
+- Sebastian Rode
+
+Packaging
+- Auria: MacOS package
+- hiker: Windows
+- Dawid Gan: Linux and Android packages
+
+Testing for 1.0 to 1.5
+- Alayan
+- deveee
+- Wuzzy
+- The speedrunners who found many exploits
+- Everyone else who made good issues report!
+
+Development Babies
+- Florian
+
+
+= Software =
+
+Software used
+- Irrlicht
+- Bullet
+- SDL2
+- Blender
+- enet
+- curl
+
+
+Software used
+- OpenAL
+- ogg
+- vorbis
+- SheenBidi
+- freetype2
+- wiiuse
+
+Software used
+- harfbuzz
+- sqlite
+- openssl
+- mcpp
+- MojoAL
+
+
+= Previous contributors =
+
+Magne Djupvik (Arthur)
+- Public relations and faithful follower
+- SuperTuxKart Blog
+- Play testing
+- Pun master
+
+Google Summer of Code Students
+- Robin Nicollet
+- Glenn de Jonghe
+- Lauri Kasanen
+- Daniel Butum
+- Bart Cools
+
+
+Google Summer of Code Students
+- Csaba Molnar
+- Sachith Seneviratne
+- Akshay Singhvi
+
+No longer active
+- Marc Coll : Grand Prix editor
+- Flakebi
+- Konstin
+- math07
+- Elderme : Work on graphical engine
+- Ward Muylaert
+
+No longer active
+- Divya Kukar (divvy81)
+- Fabien Sanglard : normal map shader
+- Damien
+- David (Work on flying items)
+- Stephen Dunn (Work on audio)
+- Patrick Ammann
+
+No longer active
+- Vincent Lejeune (vlj) : 3D engine
+- Eduardo Hernandez Munoz (Coz) : Former Admin
+- Constantin Pelikan (conso) : Former Admin
+- Sam Clarke : Windows Installer
+- Hans "the farmer" Dzaack : Physics tuning
+- Maik Semder (Ikework) : Bug fixes
+
+No longer active
+- Xapantu : add-ons website
+- Lionel Fuentes (Funto) : Soccer mode and other contributions
+- Mohammad Al-Ghannam (Yasin) : Soccer mode
+- Johannesr1 : Bubble gum shield
+- Glenn De Jonghe (Unitraxx) : Grand Prix progress saving
+- MCMic : reverse mode
+
+No longer active
+- Yann Leprince (sciyann)
+- Xenux : Add-Ons filtering
+- jmimu
+- Paul Elms (scifly)
+- Robert Schuster
+
+
+Game of the Month (STK version 0.0)
+- Craig Keogh, Ingo Ruhnke, Jacob Persson
+- James Gregory, Pascal Giard
+- Matthias Braun, Oliver Jeeves
+- Paul Carley, Ricardo Cruz, Caleb Sawtell
+- Willian Padovani Germano, James Gregory
+
+Original Tuxkart
+- Steve Baker (http://www.sjbaker.org/)
+- Oliver Baker
+
+
+= Donations =
+
+Donations
+- ANTON KARMANOV, Matthew Boyd, Michal Jusyk, Nicholas Masters
+- Nicolay Chichota, S Tsekhmistro, Matias Baglivo, Don K Finney
+- Y M MOYSIADIS, TOLSTOV OLEG, Cory Rash, ARTEM BELOUSOV
+
+Donations
+- Максим Мурин, John Clark, Wing On Cheung, Jan
+- ANNOP CHAWALITSITTHIKUN, ARTYOM DEMAKOV, Rio Marco Rathje
+- Tibor Dikó, Luca TEDESCHI, Merle Nicolaou, Michael ISSARTEL
+- ALEKSANDR ZHEMCHUGOV, Tobias Brohl, Dzianis Kim
+- Joshua Miller, Brenda Punzel, Peter M Estes, Benedikt Kleinmeier
+
+
+Donations
+- Trevor Hass, Thomas Belvin, Simona-A.-Petronela Crefelean
+- Schmidt Christian, Roberto Giuliani, Robert A Swearingen
+- Rene Genz, René Schubert, Pazurik Laszlo Adam, Oskar Vigren
+- M J Angove, Florian Lehebel, David E Scourfield, Michael Laube
+- Merlin Juusola, Matthias Wiege, Matthew Toppenberg, Martin Rejman
+- Mark Gannon, Lukas Palme, Lennart Mellqvist, Joshua Dye, Jan Havran
+
+
+Donations
+- Jacqueline Brown, Igor Murzich, Guido Stehr, Gisela Ehresmann
+- Evaldas Granickas, Elisabeth Lambert, Edith Muijsers, DC Jaeger
+- Damian Fajfer, Chase Williamson, Carsten Timm, Baptiste Dagneaux
+- Alexander Olkhovsky, Aleix Casamitjana, Adrián Chaves Fernández
+- Georgi Stoychev, Nuno Ferreira, Steven Anderson, Charalabos Frouzakis
+- Richard Qian, William Nakamura, Maree Glynn, David Carlier
+
+
+Donations
+- Alistair Findlay, James Tobin, Ursula Belting, Stephan van den Akker
+- Ken McCall, Arnaud Maurin, James Tobin, Stefan Kiehne, David Efflandt
+- Gary Shearer, Stuart Gibb, Fran Casal, Piotr Karczemski, Florian Lehébel
+- Dominik Müller, Saverio Brancaccio, Florian Lehébel, Pietro Pizzo
+- Alvaro Castañeda Mendoza, Simón Llinares Riestra, Radu Sofian
+- Yevgeny Slusorenko, Joshua Dye, Chris Lukas, Gary Shearer, Gary Shearer
+
+
+Donations
+- Martin Lankes, Muchlis Polin, Peter Estes, Nuno Ferreira, Duncan Steele
+- Michael Kleinhans, Atomic Monks, Aleksandar Sokolovski, Brandon Hoeksema
+- Victor Gabillon, Tristan Reitter, Lupe Aguilar, Florian Pelz
+- Tanja Wiege, Gabriele Casetti, Andrea De Angelis, Saul Gutierrez
+- Csongor Ballay, Csongor Ballay, William Youstra, Peter Estes
+- Régis Hamann, Régis Hamann, Yuri Sucupira, Lucien Greefkes, Frank Sapone
+
+
+Donations
+- Peter Cundall, Michael Richards, Franz Ernst, Florian Lehébel
+- Jörg Orlowski, Lukasz Szczekocki, Bjarni Kristinsson, David Carlier
+- Kamensky Mikhail, Roland Schoof, Trevor Robertson, Patrik Pomichal
+- Guillaume Pointet, Dennis Holierhoek, Daniel Nelson, David Hibshman
+- Thomas Belvin, Erik Jahn, Susen Skotnik, Dennis McLaughlin, Bert De Mets
+- Jean-Gabriel Kammerer, Stefan Lukits, Martin Steigerwald
+
+
+Donations
+- Adam Williamson, A Anton, Ville Kauppila, Gary Shearer
+- Peter Hausleitner, Philip Pfeifer, Christoph Baldauf, Jane Middlebrooke
+- roundof.org, Roman Marschall, Gary Shearer, Jonathan Banks
+- Nicolas Affolter, Mahendra Tallur, David Behnke, Mark Supper
+- Eric Cheminot, Jason Speechley, Michael Martin, Andrew Gilbert
+- Fabian Schach, michael orosov, Wendell Glick, Eugene Lemaitre
+
+Donations
+
+- Gerald Angus, Andrea De Angelis, Antonio Sala, Joshua Dye, roundof.org
+- Andreas Müller, Jose Miguel Bolorino Manzano, Troy Smith, Bernhard Motel
+- Bernhard Motel, Alexandre Bouhier, Thomas Preissler, Lubomír Saji
+- Eric Pedersen, Fabrice SAILLY-SIRGUE, Simon Dalsgaard, Joshua Dye
+- Detlef Olp, João Pedro de Lima, Christopher Sweeney, Ryan Gervais
+- Laszlo Ast, Robert Yerke, Nuno Ferreira, Lachand Valentin, Arne Bernin
+
+
+Donations
+- Kong Chun Ho, Jonathan Lee, Dominik Rösner, Andreas Frankl
+- Didier Delhaye, Gianluca Bonato, Ferdinand Ihringer, Mark Dougherty
+- Топоров Константин, Georges-Mickael Seguin, Jason Grindlay
+- Gordon Macleod, Anders Jonsson, Peter Estes, Marius Gripsgård,
+- FoosterNET, Daniel Sandman, David Ault, Matt DeVillier, Chris Leutwyler
+- Anthony Waxman, Rémi Verschelde, Alessandro Vitali, Katherine Freeman
+
+
+Donations
+- Roy Akselsen, Ingrid Becke, Jonathan Lee, Christoph Baldauf
+- Victor Gabillon, Yves Fourneau, Rubén Leal Coba, Andreas Müller
+- Santiago Hoyos Zea, Tobias Wenig, Nuno Ferreira, Fran Casal
+- Alexey Горохов, Luka Vievsky, Nathan Dykhuis, David , David Leschinsky
+- Sam Tygier, Алексей Казаков, Matthew Golliher
+- Karl Ove Hufthammer, Richard Stoltenberg, Niklas Anderson, Alfred Turner
+
+
+Donations
+- Adrian Spirgi, Frank Abrignani, Lukasz Korpalski, Andea De Angelis
+- Pedro Freitas Fleck, Lachand Valentin, Cyrille Giquello, FoosterNet
+- Olivier C. Pageau, Bérenger Ossete Gombe, Michael Schönitzer
+- Daniel Martínez García, Joe Westcott, Patrik Nilsson, Will Hennegan
+- Philip Whitfield, Markus Hedetoft, Walt Zwierzycki, Jake Jarrett
+- Kyle Maggio, Richárd Ráthgéber, Gilles Wittezaele, Daniel Sandman
+
+
+Donations
+- Haldor Zaake-Hertling, Elvis Kandler, OPE Beckman Lapre
+- Esteban Monge Marin, Marcos Schnalke, Maximilian Rüdiger, Glenn Geenen
+- Michael Biller, Vincent Bermel, John Cordray, Jannik Heller
+- Vincent Stavleu, Jairo Estefania Vilumbrales, Michal Klaus, Josh Dye
+- Carlos Solís Róger, James Vandermark, Wouter Reckman, Nuno Ferreira
+- Crefelean Nicolae, Mark Saliers, Issa Gorissen, Tom Reynolds
+
+Donations
+- James Dearing, Collin Blatt, Vincent Bermel, Nuno Ferreira
+- Jarl Frode Arntzen, Vladimir Tuboltsev, Attila Cseman
+- Frank Lauterbach, Mahendra Tallur, Matthijs Harmsen, Dietmar Wolf
+- Suwannee Massage, Fabio Molinari, Christian Ritzer
+- Gerard Vaas, Edgar Klenske, Georgi Stoychev, Daniel Reimann
+- Tibor Grasser, Robert Forster, Kelonye Mitchel, Dennis Shewmaker,
+
+Donations
+- ProMission Projects, Inc.,  Ken McCall, Peter Estes, Markus Valkeapää
+- Victor Gabillon, Franz Schmid, Austin Williamson, Artūras Norkus
+- Roland Schoof, Borisenkov Alexey, Edvin Djupvik, Mikel Crespo,
+- Trevor Robertson, Sergej Engbrecht, Dylan Mahoney,
+- Joel Schaerer, Stephanie Theisz, Mokimoke, George Angelopoulos
+- Kharlamov Ivan, Cedric Briand, Christoph Baldauf, Marco Caiazza,
+
+Donations
+- Volkov Alexandr, Evelyne Tenaerts, Thomas Salmhofer, Ralfe Gomes Ecard
+- Carlos Alonso Pena Osorio, Philip Delaney, Giorgio Cantoni,
+- Gabriel Stedtler, Alexander Sauter, Robert Premuž, Antonín Pilát
+- Sylvain St-Amand, Apostolos Apostolidis,  E. Cole, David Ault
+- Vinzenz Vietzke,Edgar Bennet, Ryan Lei, Sergey Spiridonov
+- Carsten Carulli, Jeremy Kenny, Francisco Monteagudo, Marlow Marlow
+
+Donations
+- Michal Sladek, Peter Lebbing, Roland Schoof, Lars Peter Mathiassen
+- Benjamin Gronke, Marc Coll, Peter Estes, John Yewell, Josh Dye
+- Sebastian Rode, OpenGameArt.org, Tux_penguin, Magne Djupvik
+- Markus Liukka, Phelippeau Rudy, Javier Pedros Cholvi, Michael Roessner
+- Ivan Wright, Carl Olsson, Sergey V. Spiridonov
+
+= Thanks for Playing! =
+Do not hesitate to contribute!
+- Give feedback
+- Participate on the community
+- Donate
+- Make art
+- Code a feature
+-
+-
+-
+-
 -
 
 gui/icons/android/licenses.txt
 
-Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
-Upstream-Name: SuperTuxKart
-Upstream-Contact:
- Marianne Gagnon <auria.mg@gmail.com>
- Jean-Manuel Clémençon <sam.un@protonmail.com>
-Source: https://supertuxkart.net
-
-Files:
- blur_bg_button.png
- blur_bg_button_focus.png
- drift.png
- nitro.png
- nitro_empty.png
- pause.png
- steering_wheel.png
- thunderbird_reset.png
- wing_mirror.png
-Copyright: Copyright 2017 Néd J. Édoire
-License: CC BY-SA 4.0
-Comment: Icons originally made for SuperTuxKart UI on Android.
-
-Files:
- accelerator.png
- accelerator_handle.png
- accelerator_icon.png
- gyroscope_icon.png
- steering_wheel_mask_down.png
- steering_wheel_mask_up.png
-Copyright: Copyright 2019 Benau
-License: CC-BY-SA 4.0
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: SuperTuxKart
+Upstream-Contact:
+ Marianne Gagnon <auria.mg@gmail.com>
+ Jean-Manuel Clémençon <sam.un@protonmail.com>
+Source: https://supertuxkart.net
+
+Files:
+ blur_bg_button.png
+ blur_bg_button_focus.png
+ drift.png
+ nitro.png
+ nitro_empty.png
+ pause.png
+ steering_wheel.png
+ thunderbird_reset.png
+ wing_mirror.png
+Copyright: Copyright 2017 Néd J. Édoire
+License: CC BY-SA 4.0
+Comment: Icons originally made for SuperTuxKart UI on Android.
+
+Files:
+ accelerator.png
+ accelerator_handle.png
+ accelerator_icon.png
+ gyroscope_icon.png
+ steering_wheel_mask_down.png
+ steering_wheel_mask_up.png
+Copyright: Copyright 2019 Benau
+License: CC-BY-SA 4.0
 Comment: License clarified/assigned in Jul 2021 via IRC.  accelerator_icon.png was committed in 2020, but is just a copy of accelerator.png with a square aspect ratio.
 
 gui/icons/licenses.txt
 
-Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
-Upstream-Name: Icons for stk-code
-Upstream-Contact:
- Jean-Manuel "samuncle" Clémençon <sam.un@protonmail.com>
-Source: https://supertuxkart.net
-License: Various
-
-Files: materials.xml
-Copyright: SuperTuxKart dev team
-License: CC-BY-SA 3.0
-Comment: Material data
-
-Files:
- *.png
- back.png
- player.png
- mode_3strikes.png
- mode_weapons.png
-Copyright: SuperTuxKart dev team
-License: CC-BY-SA 3.0+
-Comment:
- All icons come from Open Game Art (art by onyum.com, comissionned by Bart Kelsey)
- Released under CC-BY-SA 3+, options_players & random_kart were tweaked by Marianne Gagnon
- Added in commit: https://sourceforge.net/p/supertuxkart/code/4217/
-
-Files:
- blue_plus.png
- down.png
- player_add.png
- remove.png
-Copyright: SuperTuxKart dev team, Marc Coll
-License: CC-BY-SA 3.0
-Comment:
- blue_plus.png, down.png, and remove.png were remixed from back.png, and thus inherit its license.  They were added in https://github.com/supertuxkart/stk-code/commit/2f2547420deb628d8308ef12464b1725ee4160f6
- player_add.png is a simple combination of player.png and blue_plus.png
-
-Files:
- player_view.png
-Copyright: SuperTuxKart dev team, Tango Desktop Project
-License: CC-BY-SA 3.0
-Comment: combination of player.png and search.png
-
-Files:
- addons.png
- main_*.png
- package*.png
-Copyright: yeKcim (Anthony Carré)
-License: CC-BY-SA 3.0
-
-Files:
- main_network_add.png
-Copyright: yeKcim (Anthony Carré), SuperTuxKart dev team
-License: CC-BY-SA 3.0
-Comment: combination of main_network.png and blue_plus.png
-
-Files:
- mode_ftl.png
- mode_ghost.png
- mode_normal.png
- mode_soccer.png
- race_giveup.png
-Copyright: Totoplus62, SuperTuxKart dev team, ???
-License: CC-BY-SA 3.0
-Comment:
- Original backgrounds come from set made by onyum.com (see above)
- Backgrounds edited by Totoplus62
- TODO: Source of ghost icon unknown
- TODO: Check license of gift box model
- TODO: Source of flag icon unknown
-
-Files:
- mode_normal.png
-Copyright: Totoplus62, MiniBjorn, Marianne "Auria" Gagnon, SuperTuxKart dev team
-License: CC-BY-SA 3.0
-Comment:
- Original backgrounds come from set made by onyum.com (see above)
- Backgrounds edited by Totoplus62
- Gift box model by MiniBjorn, with slight modifications by Marianne Gagnon
-
-Files:
- mode_tt.png
-Copyright: Totoplus62, yeKcim, SuperTuxKart dev team
-License: CC-BY-SA 3.0
-Comment:
- Original backgrounds come from set made by onyum.com (see above)
- Backgrounds edited by Totoplus62
- Clock icon from set by yeKcim
-
-Files:
- mode_easter.png
-Copyright: Totoplus62, fraang, SuperTuxKart dev team
-License: CC-BY-SA 3.0
-Comment:
- Original backgrounds come from set made by onyum.com (see above)
- Backgrounds edited by Totoplus62
- Eggs by fraang from https://opengameart.org/content/easter-egg
- Rabbit and other bits by Totoplus62
-
-Files:
- mode_laptrial.png
-Copyright: Totoplus62, yeKcim, Alina Oleynik, SuperTuxKart dev team
-License: CC-BY-SA 3.0
-Comment:
- Original backgrounds come from set made by onyum.com (see above)
- Backgrounds edited by Totoplus62
- Clock icon from set by yeKcim
- Flag is lap_flag.png by Alina Oleynik
-
-Files:
- tutorial.png
-Copyright: Totoplus62
-License: CC-BY-SA 3.0
-
-Files:
- hourglass.png
- tablet.png
- blue_flag.png
- heart.png
- red_flag.png
- tablet.png
-Copyright: Benau
-License: CC0
-
-Files:
- logo*.png
-Copyright: rastapax
-License: CC-BY-SA 3.0+
-
-Files:
- soccer_ball*.png
-Copyright: Néd J. Édoire
-License: CC-BY-SA 3.0
-
-Files:
- difficulty_*.png
-Copyright: Conso (Constantin Pelikan)
-License: CC-BY-SA 3.0
-
-Files:
- screen*.png
- mass.png
- power.png
-Copyright: Marianne Gagnon
-License: CC-BY-SA 3.0
-Comment:
- power.png by Auria, based on https://openclipart.org/detail/193925/check-engine and https://openclipart.org/detail/144799/power-icon, released under CC-0
-
-Files: speed.png
-Copyright: Alayan
-License: CC-BY-SA 3.0
-Comment:
- with elements by Totoplus62
-
-Files:
- menu_addons*
- menu_multi*
- menu_race*
-Copyright: Dakal, SuperTuxKart dev team
-License: CC-BY-SA 3.0
-Comment:
- Background by Dakal, from https://forum.freegamedev.net/viewtopic.php?f=18&t=585
- Statement of license of background: https://forum.freegamedev.net/viewtopic.php?f=18&t=585&start=50#p8792
- Icons come from set made by onyum.com (see above)
-
-Files:
- online/menu_online_player*
-Copyright: Dakal, yeKcim, SuperTuxKart dev team
-License: CC-BY-SA 3.0
-Comment:
- Background by Dakal, from https://forum.freegamedev.net/viewtopic.php?f=18&t=585
- Statement of license of background: https://forum.freegamedev.net/viewtopic.php?f=18&t=585&start=50#p8792
- Player icon from set made by onyum.com (see above)
- Globe icon by yeKcim
-
-Files:
- menu_story*
- menu_online*
-Copyright: tavariz91, Dakal
-License: CC-BY-SA 3.0
-Comment:
- Background by Dakal, from https://forum.freegamedev.net/viewtopic.php?f=18&t=585
- Statement of license of background: https://forum.freegamedev.net/viewtopic.php?f=18&t=585&start=50#p8792
- Earth icon based on https://openclipart.org/detail/3320/earth (CC0), edited by tavariz91
- Story book icon by tavariz91 from https://forum.freegamedev.net/viewtopic.php?f=18&t=4401&start=25#p45564 (CC0)
-
-Files:
- crown.png
-Copyright: glitch
-License: CC0
-Comment:
- from https://openclipart.org/detail/210257/misc-game-crown, released under public domain
-
-Files:
- speed*.png
- gauge*.png
- ghost_plus.png
-Copyright: Alayan
-License: CC0
-
-Files:
- options_language.png
-Copyright: Alayan
-License: CC-BY-SA 3+
-Comment:
- based on http://www.languageicon.org/
-
-Files:
- options_general.png
-Copyright: Alayan
-License: CC-BY-SA 4
-
-Files:
- lap_flag.png
-Copyright: Alina Oleynik
-License: CC BY 3.0
-Comment:
- "racing flag" icon by Alina Oleynik, from thenounproject.com
- Source: https://thenounproject.com/icon/racing-flag-1298802/
-
-Files:
- robot.png
-Copyright: Benau
-License: CC0
-Comment:
- source: https://publicdomainvectors.org/en/free-clipart/Outlined-robot-image/74151.html
-
-Files:
- green_check.png
-Copyright: GNOME Project
-License: GPL-2+
-Comment: From the Gnome icon set. Source: https://github.com/GNOME/adwaita-icon-theme/blob/gnome-2-30/src/emblem-default.svg  License: https://github.com/GNOME/adwaita-icon-theme/blob/gnome-2-30/COPYING
-
-Files:
- news.png
- news_headline.png
- red_dot.png
- red_x.png
- search.png
-Copyright: Tango Desktop Project
-License: CC0
-Comment:
- An error X symbol icon as emblem. A combination of two icons of project Tango. Source: https://commons.wikimedia.org/wiki/File:Dialog-error-round.svg
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: Icons for stk-code
+Upstream-Contact:
+ Jean-Manuel "samuncle" Clémençon <sam.un@protonmail.com>
+Source: https://supertuxkart.net
+License: Various
+
+Files: materials.xml
+Copyright: SuperTuxKart dev team
+License: CC-BY-SA 3.0
+Comment: Material data
+
+Files:
+ *.png
+ back.png
+ player.png
+ mode_3strikes.png
+ mode_weapons.png
+Copyright: SuperTuxKart dev team
+License: CC-BY-SA 3.0+
+Comment:
+ All icons come from Open Game Art (art by onyum.com, comissionned by Bart Kelsey)
+ Released under CC-BY-SA 3+, options_players & random_kart were tweaked by Marianne Gagnon
+ Added in commit: https://sourceforge.net/p/supertuxkart/code/4217/
+
+Files:
+ blue_plus.png
+ down.png
+ player_add.png
+ remove.png
+Copyright: SuperTuxKart dev team, Marc Coll
+License: CC-BY-SA 3.0
+Comment:
+ blue_plus.png, down.png, and remove.png were remixed from back.png, and thus inherit its license.  They were added in https://github.com/supertuxkart/stk-code/commit/2f2547420deb628d8308ef12464b1725ee4160f6
+ player_add.png is a simple combination of player.png and blue_plus.png
+
+Files:
+ player_view.png
+Copyright: SuperTuxKart dev team, Tango Desktop Project
+License: CC-BY-SA 3.0
+Comment: combination of player.png and search.png
+
+Files:
+ addons.png
+ main_*.png
+ package*.png
+Copyright: yeKcim (Anthony Carré)
+License: CC-BY-SA 3.0
+
+Files:
+ main_network_add.png
+Copyright: yeKcim (Anthony Carré), SuperTuxKart dev team
+License: CC-BY-SA 3.0
+Comment: combination of main_network.png and blue_plus.png
+
+Files:
+ mode_ftl.png
+ mode_ghost.png
+ mode_normal.png
+ mode_soccer.png
+ race_giveup.png
+Copyright: Totoplus62, SuperTuxKart dev team, ???
+License: CC-BY-SA 3.0
+Comment:
+ Original backgrounds come from set made by onyum.com (see above)
+ Backgrounds edited by Totoplus62
+ TODO: Source of ghost icon unknown
+ TODO: Check license of gift box model
+ TODO: Source of flag icon unknown
+
+Files:
+ mode_normal.png
+Copyright: Totoplus62, MiniBjorn, Marianne "Auria" Gagnon, SuperTuxKart dev team
+License: CC-BY-SA 3.0
+Comment:
+ Original backgrounds come from set made by onyum.com (see above)
+ Backgrounds edited by Totoplus62
+ Gift box model by MiniBjorn, with slight modifications by Marianne Gagnon
+
+Files:
+ mode_tt.png
+Copyright: Totoplus62, yeKcim, SuperTuxKart dev team
+License: CC-BY-SA 3.0
+Comment:
+ Original backgrounds come from set made by onyum.com (see above)
+ Backgrounds edited by Totoplus62
+ Clock icon from set by yeKcim
+
+Files:
+ mode_easter.png
+Copyright: Totoplus62, fraang, SuperTuxKart dev team
+License: CC-BY-SA 3.0
+Comment:
+ Original backgrounds come from set made by onyum.com (see above)
+ Backgrounds edited by Totoplus62
+ Eggs by fraang from https://opengameart.org/content/easter-egg
+ Rabbit and other bits by Totoplus62
+
+Files:
+ mode_laptrial.png
+Copyright: Totoplus62, yeKcim, Alina Oleynik, SuperTuxKart dev team
+License: CC-BY-SA 3.0
+Comment:
+ Original backgrounds come from set made by onyum.com (see above)
+ Backgrounds edited by Totoplus62
+ Clock icon from set by yeKcim
+ Flag is lap_flag.png by Alina Oleynik
+
+Files:
+ tutorial.png
+Copyright: Totoplus62
+License: CC-BY-SA 3.0
+
+Files:
+ hourglass.png
+ tablet.png
+ blue_flag.png
+ heart.png
+ red_flag.png
+ tablet.png
+Copyright: Benau
+License: CC0
+
+Files:
+ logo*.png
+Copyright: rastapax
+License: CC-BY-SA 3.0+
+
+Files:
+ soccer_ball*.png
+Copyright: Néd J. Édoire
+License: CC-BY-SA 3.0
+
+Files:
+ difficulty_*.png
+Copyright: Conso (Constantin Pelikan)
+License: CC-BY-SA 3.0
+
+Files:
+ screen*.png
+ mass.png
+ power.png
+Copyright: Marianne Gagnon
+License: CC-BY-SA 3.0
+Comment:
+ power.png by Auria, based on https://openclipart.org/detail/193925/check-engine and https://openclipart.org/detail/144799/power-icon, released under CC-0
+
+Files: speed.png
+Copyright: Alayan
+License: CC-BY-SA 3.0
+Comment:
+ with elements by Totoplus62
+
+Files:
+ menu_addons*
+ menu_multi*
+ menu_race*
+Copyright: Dakal, SuperTuxKart dev team
+License: CC-BY-SA 3.0
+Comment:
+ Background by Dakal, from https://forum.freegamedev.net/viewtopic.php?f=18&t=585
+ Statement of license of background: https://forum.freegamedev.net/viewtopic.php?f=18&t=585&start=50#p8792
+ Icons come from set made by onyum.com (see above)
+
+Files:
+ online/menu_online_player*
+Copyright: Dakal, yeKcim, SuperTuxKart dev team
+License: CC-BY-SA 3.0
+Comment:
+ Background by Dakal, from https://forum.freegamedev.net/viewtopic.php?f=18&t=585
+ Statement of license of background: https://forum.freegamedev.net/viewtopic.php?f=18&t=585&start=50#p8792
+ Player icon from set made by onyum.com (see above)
+ Globe icon by yeKcim
+
+Files:
+ menu_story*
+ menu_online*
+Copyright: tavariz91, Dakal
+License: CC-BY-SA 3.0
+Comment:
+ Background by Dakal, from https://forum.freegamedev.net/viewtopic.php?f=18&t=585
+ Statement of license of background: https://forum.freegamedev.net/viewtopic.php?f=18&t=585&start=50#p8792
+ Earth icon based on https://openclipart.org/detail/3320/earth (CC0), edited by tavariz91
+ Story book icon by tavariz91 from https://forum.freegamedev.net/viewtopic.php?f=18&t=4401&start=25#p45564 (CC0)
+
+Files:
+ crown.png
+Copyright: glitch
+License: CC0
+Comment:
+ from https://openclipart.org/detail/210257/misc-game-crown, released under public domain
+
+Files:
+ speed*.png
+ gauge*.png
+ ghost_plus.png
+Copyright: Alayan
+License: CC0
+
+Files:
+ options_language.png
+Copyright: Alayan
+License: CC-BY-SA 3+
+Comment:
+ based on http://www.languageicon.org/
+
+Files:
+ options_general.png
+Copyright: Alayan
+License: CC-BY-SA 4
+
+Files:
+ lap_flag.png
+Copyright: Alina Oleynik
+License: CC BY 3.0
+Comment:
+ "racing flag" icon by Alina Oleynik, from thenounproject.com
+ Source: https://thenounproject.com/icon/racing-flag-1298802/
+
+Files:
+ robot.png
+Copyright: Benau
+License: CC0
+Comment:
+ source: https://publicdomainvectors.org/en/free-clipart/Outlined-robot-image/74151.html
+
+Files:
+ green_check.png
+Copyright: GNOME Project
+License: GPL-2+
+Comment: From the Gnome icon set. Source: https://github.com/GNOME/adwaita-icon-theme/blob/gnome-2-30/src/emblem-default.svg  License: https://github.com/GNOME/adwaita-icon-theme/blob/gnome-2-30/COPYING
+
+Files:
+ news.png
+ news_headline.png
+ red_dot.png
+ red_x.png
+ search.png
+Copyright: Tango Desktop Project
+License: CC0
+Comment:
+ An error X symbol icon as emblem. A combination of two icons of project Tango. Source: https://commons.wikimedia.org/wiki/File:Dialog-error-round.svg
  A magnifying glass icon. Source: https://commons.wikimedia.org/wiki/File:System-search.svg
 
 karts/konqi/licenses.txt
@@ -1917,310 +1914,62 @@ Comment: From http://freesound.org/people/nicStage/sounds/1906/ (modified by sam
 
 shaders/MLAA_COPYING
 
-/**
- * Copyright (C) 2010 Jorge Jimenez (jorge@iryoku.com)
- * Copyright (C) 2010 Belen Masia (bmasia@unizar.es)
- * Copyright (C) 2010 Jose I. Echevarria (joseignacioechevarria@gmail.com)
- * Copyright (C) 2010 Fernando Navarro (fernandn@microsoft.com)
- * Copyright (C) 2010 Diego Gutierrez (diegog@unizar.es)
- * Copyright (C) 2011 Lauri Kasanen (cand@gmx.com)
- * All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- *    1. Redistributions of source code must retain the above copyright notice,
- *       this list of conditions and the following disclaimer.
- *
- *    2. Redistributions in binary form must reproduce the following statement:
- *
- *       "Uses Jimenez's MLAA. Copyright (C) 2010 by Jorge Jimenez, Belen Masia,
- *        Jose I. Echevarria, Fernando Navarro and Diego Gutierrez."
- *
- *       Only for use in the Mesa project, this point 2 is filled by naming the
- *       technique Jimenez's MLAA in the Mesa config options.
- *
- * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS ``AS
- * IS'' AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO,
- * THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
- * PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL COPYRIGHT HOLDERS OR CONTRIBUTORS
- * BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
- * CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
- * SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
- * INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
- * CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
- * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
- * POSSIBILITY OF SUCH DAMAGE.
- *
- * The views and conclusions contained in the software and documentation are
- * those of the authors and should not be interpreted as representing official
- * policies, either expressed or implied, of the copyright holders.
+/**
+ * Copyright (C) 2010 Jorge Jimenez (jorge@iryoku.com)
+ * Copyright (C) 2010 Belen Masia (bmasia@unizar.es)
+ * Copyright (C) 2010 Jose I. Echevarria (joseignacioechevarria@gmail.com)
+ * Copyright (C) 2010 Fernando Navarro (fernandn@microsoft.com)
+ * Copyright (C) 2010 Diego Gutierrez (diegog@unizar.es)
+ * Copyright (C) 2011 Lauri Kasanen (cand@gmx.com)
+ * All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions are met:
+ *
+ *    1. Redistributions of source code must retain the above copyright notice,
+ *       this list of conditions and the following disclaimer.
+ *
+ *    2. Redistributions in binary form must reproduce the following statement:
+ *
+ *       "Uses Jimenez's MLAA. Copyright (C) 2010 by Jorge Jimenez, Belen Masia,
+ *        Jose I. Echevarria, Fernando Navarro and Diego Gutierrez."
+ *
+ *       Only for use in the Mesa project, this point 2 is filled by naming the
+ *       technique Jimenez's MLAA in the Mesa config options.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS ``AS
+ * IS'' AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO,
+ * THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
+ * PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL COPYRIGHT HOLDERS OR CONTRIBUTORS
+ * BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+ * CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+ * SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+ * INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+ * CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+ * POSSIBILITY OF SUCH DAMAGE.
+ *
+ * The views and conclusions contained in the software and documentation are
+ * those of the authors and should not be interpreted as representing official
+ * policies, either expressed or implied, of the copyright holders.
  */
-
-skins/cartoon-coal/licenses.txt
-
-Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
-Upstream-Name: SuperTuxKart
-Upstream-Contact:
- Marianne Gagnon <auria.mg@gmail.com>
- Jean-Manuel Clémençon <sam.un@protonmail.com>
-Source: https://supertuxkart.net
-
-Files:
- glass_iconhighlight_focus.png
- bubble.png
-Copyright: ???
-License: CC-BY-SA 3.0
-Comment: From peach skin
-
-Files:
- src/Inter-UI-Black.ttf
-Copyright: Copyright 2018 The Inter UI project authors
-License: OFL 1.1 (SIL Open Font License, Version 1.1)
-Comment: Specifically using version 2.5 of the font, later versions have a different look
-
-Files:
- src/NotoSans*
-Copyright: Copyright 2015-2016 Google Inc. All Rights Reserved.
-License: This Font Software is licensed under the SIL Open Font License, Version 1.1. This Font Software is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the SIL Open Font License for the specific language, permissions and limitations governing your use of this Font Software.
-Comment: Bold/Black versions of the language-specific fonts used in the other skins
-
-Files: *
-Copyright: Copyright 2018-2020 LCP and QwertyChouskie
-License: CC-BY-SA 4.0
-Comment: Original style, most icons, and some elements by LCP, skin finished by QwertyChouskie
-
-skins/cartoon-desert/licenses.txt
-
-Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
-Upstream-Name: SuperTuxKart
-Upstream-Contact:
- Marianne Gagnon <auria.mg@gmail.com>
- Jean-Manuel Clémençon <sam.un@protonmail.com>
-Source: https://supertuxkart.net
-
-Files:
- glass_iconhighlight_focus.png
- bubble.png
-Copyright: 2010 Dakal and/or Marianne Gagnon (Auria)
-License: CC-BY-SA 3.0
-Comment: From peach skin, first found in commit 5cddb8ffb61001407ce97ee5a8c63faa18a08c2c.  It is unclear which author made these particular files.
-
-Files:
- src/Inter-UI-Black.ttf
-Copyright: Copyright 2018 The Inter UI project authors
-License: OFL 1.1 (SIL Open Font License, Version 1.1)
-Comment: Specifically using version 2.5 of the font, later versions have a different look
-
-Files:
- src/NotoSans*
-Copyright: Copyright 2015-2016 Google Inc. All Rights Reserved.
-License: This Font Software is licensed under the SIL Open Font License, Version 1.1. This Font Software is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the SIL Open Font License for the specific language, permissions and limitations governing your use of this Font Software.
-Comment: Bold/Black versions of the language-specific fonts used in the other skins
-
-Files: *
-Copyright: Copyright 2018-2020 LCP and QwertyChouskie
-License: CC-BY-SA 4.0
-Comment: Original style, most icons, and some elements by LCP, skin finished by QwertyChouskie
-
-skins/cartoon-forest/licenses.txt
-
-Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
-Upstream-Name: SuperTuxKart
-Upstream-Contact:
- Marianne Gagnon <auria.mg@gmail.com>
- Jean-Manuel Clémençon <sam.un@protonmail.com>
-Source: https://supertuxkart.net
-
-Files:
- glass_iconhighlight_focus.png
- bubble.png
-Copyright: 2010 Dakal and/or Marianne Gagnon (Auria)
-License: CC-BY-SA 3.0
-Comment: From peach skin, first found in commit 5cddb8ffb61001407ce97ee5a8c63faa18a08c2c.  It is unclear which author made these particular files.
-
-Files:
- src/Inter-UI-Black.ttf
-Copyright: Copyright 2018 The Inter UI project authors
-License: OFL 1.1 (SIL Open Font License, Version 1.1)
-Comment: Specifically using version 2.5 of the font, later versions have a different look
-
-Files:
- src/NotoSans*
-Copyright: Copyright 2015-2016 Google Inc. All Rights Reserved.
-License: This Font Software is licensed under the SIL Open Font License, Version 1.1. This Font Software is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the SIL Open Font License for the specific language, permissions and limitations governing your use of this Font Software.
-Comment: Bold/Black versions of the language-specific fonts used in the other skins
-
-Files: *
-Copyright: Copyright 2018-2020 LCP and QwertyChouskie
-License: CC-BY-SA 4.0
-Comment: Original style, most icons, and some elements by LCP, skin finished by QwertyChouskie
-
-skins/cartoon-ocean/licenses.txt
-
-Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
-Upstream-Name: SuperTuxKart
-Upstream-Contact:
- Marianne Gagnon <auria.mg@gmail.com>
- Jean-Manuel Clémençon <sam.un@protonmail.com>
-Source: https://supertuxkart.net
-
-Files:
- glass_iconhighlight_focus.png
- bubble.png
-Copyright: 2010 Dakal and/or Marianne Gagnon (Auria)
-License: CC-BY-SA 3.0
-Comment: From peach skin, first found in commit 5cddb8ffb61001407ce97ee5a8c63faa18a08c2c.  It is unclear which author made these particular files.
-
-Files:
- src/Inter-UI-Black.ttf
-Copyright: Copyright 2018 The Inter UI project authors
-License: OFL 1.1 (SIL Open Font License, Version 1.1)
-Comment: Specifically using version 2.5 of the font, later versions have a different look
-
-Files:
- src/NotoSans*
-Copyright: Copyright 2015-2016 Google Inc. All Rights Reserved.
-License: This Font Software is licensed under the SIL Open Font License, Version 1.1. This Font Software is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the SIL Open Font License for the specific language, permissions and limitations governing your use of this Font Software.
-Comment: Bold/Black versions of the language-specific fonts used in the other skins
-
-Files: *
-Copyright: Copyright 2018-2020 LCP and QwertyChouskie
-License: CC-BY-SA 4.0
-Comment: Original style, most icons, and some elements by LCP, skin finished by QwertyChouskie
-
-skins/cartoon-ruby/licenses.txt
-
-Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
-Upstream-Name: SuperTuxKart
-Upstream-Contact:
- Marianne Gagnon <auria.mg@gmail.com>
- Jean-Manuel Clémençon <sam.un@protonmail.com>
-Source: https://supertuxkart.net
-
-Files:
- glass_iconhighlight_focus.png
- bubble.png
-Copyright: 2010 Dakal and/or Marianne Gagnon (Auria)
-License: CC-BY-SA 3.0
-Comment: From peach skin, first found in commit 5cddb8ffb61001407ce97ee5a8c63faa18a08c2c.  It is unclear which author made these particular files.
-
-Files:
- src/Inter-UI-Black.ttf
-Copyright: Copyright 2018 The Inter UI project authors
-License: OFL 1.1 (SIL Open Font License, Version 1.1)
-Comment: Specifically using version 2.5 of the font, later versions have a different look
-
-Files:
- src/NotoSans*
-Copyright: Copyright 2015-2016 Google Inc. All Rights Reserved.
-License: This Font Software is licensed under the SIL Open Font License, Version 1.1. This Font Software is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the SIL Open Font License for the specific language, permissions and limitations governing your use of this Font Software.
-Comment: Bold/Black versions of the language-specific fonts used in the other skins
-
-Files: *
-Copyright: Copyright 2018-2020 LCP and QwertyChouskie
-License: CC-BY-SA 4.0
-Comment: Original style, most icons, and some elements by LCP, skin finished by QwertyChouskie
-
-skins/cartoon/licenses.txt
-
-Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
-Upstream-Name: SuperTuxKart
-Upstream-Contact:
- Marianne Gagnon <auria.mg@gmail.com>
- Jean-Manuel Clémençon <sam.un@protonmail.com>
-Source: https://supertuxkart.net
-
-Files:
- glass_iconhighlight_focus.png
- bubble.png
-Copyright: 2010 Dakal and/or Marianne Gagnon (Auria)
-License: CC-BY-SA 3.0
-Comment: From peach skin, first found in commit 5cddb8ffb61001407ce97ee5a8c63faa18a08c2c.  It is unclear which author made these particular files.
-
-Files:
- src/Inter-UI-Black.ttf
-Copyright: Copyright 2018 The Inter UI project authors
-License: OFL 1.1 (SIL Open Font License, Version 1.1)
-Comment: Specifically using version 2.5 of the font, later versions have a different look
-
-Files:
- src/NotoSans*
-Copyright: Copyright 2015-2016 Google Inc. All Rights Reserved.
-License: This Font Software is licensed under the SIL Open Font License, Version 1.1. This Font Software is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the SIL Open Font License for the specific language, permissions and limitations governing your use of this Font Software.
-Comment: Bold/Black versions of the language-specific fonts used in the other skins
-
-Files: *
-Copyright: Copyright 2018-2020 LCP and QwertyChouskie
-License: CC-BY-SA 4.0
-Comment: Original style, most icons, and some elements by LCP, skin finished by QwertyChouskie
-
-skins/classic-coal/License.txt
-
-friend.png, error.png, achievement.png - Licensed under CC-BY-SA 3.0 by Magne Djupvik (notification_backgrounds.xcf), 
-    based on  cup_gold.png licensed under CC-BY-SA 3+ from Open Game Art (art by onyum.com, comissionned by Bart Kelsey)
-    glass_section.png licensed under CC-BY-SA 3.0 Unported and main_about.png licensed under Creative-Commons BY-SA 3, By yeKcim (Anthony Carré)
-
-This work is licensed under the Creative Commons Attribution-Share Alike 3.0 Unported License.
-To view a copy of this license, visit http://creativecommons.org/licenses/by-sa/3.0/ or send
-a letter to Creative Commons, 171 Second Street, Suite 300, San Francisco, California, 94105, USA.
-
-skins/classic-desert/License.txt
-
-friend.png, error.png, achievement.png - Licensed under CC-BY-SA 3.0 by Magne Djupvik (notification_backgrounds.xcf), 
-    based on  cup_gold.png licensed under CC-BY-SA 3+ from Open Game Art (art by onyum.com, comissionned by Bart Kelsey)
-    glass_section.png licensed under CC-BY-SA 3.0 Unported and main_about.png licensed under Creative-Commons BY-SA 3, By yeKcim (Anthony Carré)
-
-This work is licensed under the Creative Commons Attribution-Share Alike 3.0 Unported License.
-To view a copy of this license, visit http://creativecommons.org/licenses/by-sa/3.0/ or send
-a letter to Creative Commons, 171 Second Street, Suite 300, San Francisco, California, 94105, USA.
-
-skins/classic-forest/License.txt
-
-friend.png, error.png, achievement.png - Licensed under CC-BY-SA 3.0 by Magne Djupvik (notification_backgrounds.xcf), 
-    based on  cup_gold.png licensed under CC-BY-SA 3+ from Open Game Art (art by onyum.com, comissionned by Bart Kelsey)
-    glass_section.png licensed under CC-BY-SA 3.0 Unported and main_about.png licensed under Creative-Commons BY-SA 3, By yeKcim (Anthony Carré)
-
-This work is licensed under the Creative Commons Attribution-Share Alike 3.0 Unported License.
-To view a copy of this license, visit http://creativecommons.org/licenses/by-sa/3.0/ or send
-a letter to Creative Commons, 171 Second Street, Suite 300, San Francisco, California, 94105, USA.
-
-skins/classic-ocean/License.txt
-
-friend.png, error.png, achievement.png - Licensed under CC-BY-SA 3.0 by Magne Djupvik (notification_backgrounds.xcf), 
-    based on  cup_gold.png licensed under CC-BY-SA 3+ from Open Game Art (art by onyum.com, comissionned by Bart Kelsey)
-    glass_section.png licensed under CC-BY-SA 3.0 Unported and main_about.png licensed under Creative-Commons BY-SA 3, By yeKcim (Anthony Carré)
-
-This work is licensed under the Creative Commons Attribution-Share Alike 3.0 Unported License.
-To view a copy of this license, visit http://creativecommons.org/licenses/by-sa/3.0/ or send
-a letter to Creative Commons, 171 Second Street, Suite 300, San Francisco, California, 94105, USA.
-
-skins/classic-ruby/License.txt
-
-friend.png, error.png, achievement.png - Licensed under CC-BY-SA 3.0 by Magne Djupvik (notification_backgrounds.xcf), 
-    based on  cup_gold.png licensed under CC-BY-SA 3+ from Open Game Art (art by onyum.com, comissionned by Bart Kelsey)
-    glass_section.png licensed under CC-BY-SA 3.0 Unported and main_about.png licensed under Creative-Commons BY-SA 3, By yeKcim (Anthony Carré)
-
-This work is licensed under the Creative Commons Attribution-Share Alike 3.0 Unported License.
-To view a copy of this license, visit http://creativecommons.org/licenses/by-sa/3.0/ or send
-a letter to Creative Commons, 171 Second Street, Suite 300, San Francisco, California, 94105, USA.
 
 skins/classic/License.txt
 
-friend.png, error.png, achievement.png - Licensed under CC-BY-SA 3.0 by Magne Djupvik (notification_backgrounds.xcf), 
-    based on  cup_gold.png licensed under CC-BY-SA 3+ from Open Game Art (art by onyum.com, comissionned by Bart Kelsey)
-    glass_section.png licensed under CC-BY-SA 3.0 Unported and main_about.png licensed under Creative-Commons BY-SA 3, By yeKcim (Anthony Carré)
-
-This work is licensed under the Creative Commons Attribution-Share Alike 3.0 Unported License.
-To view a copy of this license, visit http://creativecommons.org/licenses/by-sa/3.0/ or send
+friend.png, error.png, achievement.png - Licensed under CC-BY-SA 3.0 by Magne Djupvik (notification_backgrounds.xcf), 
+    based on  cup_gold.png licensed under CC-BY-SA 3+ from Open Game Art (art by onyum.com, comissionned by Bart Kelsey)
+    glass_section.png licensed under CC-BY-SA 3.0 Unported and main_about.png licensed under Creative-Commons BY-SA 3, By yeKcim (Anthony Carré)
+
+This work is licensed under the Creative Commons Attribution-Share Alike 3.0 Unported License.
+To view a copy of this license, visit http://creativecommons.org/licenses/by-sa/3.0/ or send
 a letter to Creative Commons, 171 Second Street, Suite 300, San Francisco, California, 94105, USA.
 
 skins/common/License.txt
 
-glass_section.png licensed under CC-BY-SA 3.0 Unported, By yeKcim (Anthony Carré)
-
-This work is licensed under the Creative Commons Attribution-Share Alike 3.0 Unported License.
-To view a copy of this license, visit http://creativecommons.org/licenses/by-sa/3.0/ or send
+glass_section.png licensed under CC-BY-SA 3.0 Unported, By yeKcim (Anthony Carré)
+
+This work is licensed under the Creative Commons Attribution-Share Alike 3.0 Unported License.
+To view a copy of this license, visit http://creativecommons.org/licenses/by-sa/3.0/ or send
 a letter to Creative Commons, 171 Second Street, Suite 300, San Francisco, California, 94105, USA.
 
 textures/License.txt
@@ -3112,62 +2861,62 @@ Comment: From ravenbridge mansion
 
 ttf/LICENSE
 
-wqyMicroHei is released under the GPLv3 with font embedding exception and Apache-2.0 licenses
-    By Qianqian Fang and The WenQuanYi Project Contributors
-    Copyright (C) 2008-2009  The WenQuanYi Project Board of Trustees
-    Copyright (C) 2007  Google Corporation
-
-Noto Sans Thai, Noto Sans Hebrew, Noto Naskh Arabic UI and Noto Color Emoji are released under SIL open font license 1.1 ( https://www.google.com/get/noto/ )
-
-Noto is a trademark of Google Inc. Noto fonts are open source. All Noto fonts are published under the SIL Open Font License, Version 1.1. Language data and some sample texts are from the Unicode CLDR project.
-
-Cantarell font is released under the SIL open font license 1.1 ( https://gitlab.gnome.org/GNOME/cantarell-fonts )
-
+wqyMicroHei is released under the GPLv3 with font embedding exception and Apache-2.0 licenses
+    By Qianqian Fang and The WenQuanYi Project Contributors
+    Copyright (C) 2008-2009  The WenQuanYi Project Board of Trustees
+    Copyright (C) 2007  Google Corporation
+
+Noto Sans Thai, Noto Sans Hebrew, Noto Naskh Arabic UI and Noto Color Emoji are released under SIL open font license 1.1 ( https://www.google.com/get/noto/ )
+
+Noto is a trademark of Google Inc. Noto fonts are open source. All Noto fonts are published under the SIL Open Font License, Version 1.1. Language data and some sample texts are from the Unicode CLDR project.
+
+Cantarell font is released under the SIL open font license 1.1 ( https://gitlab.gnome.org/GNOME/cantarell-fonts )
+
 SigmarOne is released under the SIL open font license 1.1 ( https://www.google.com/fonts/specimen/Sigmar+One )
 
 ttf/SIL Open Font License.txt
 
-Copyright (c) 2011, Vernon Adams (vern@newtypography.co.uk),
-with Reserved Font Name Sigmar One.
-
-This Font Software is licensed under the SIL Open Font License, Version 1.1.
-This license is copied below, and is also available with a FAQ at: http://scripts.sil.org/OFL
-
------------------------------------------------------------
-SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
------------------------------------------------------------
-
-PREAMBLE
-The goals of the Open Font License (OFL) are to stimulate worldwide development of collaborative font projects, to support the font creation efforts of academic and linguistic communities, and to provide a free and open framework in which fonts may be shared and improved in partnership with others.
-
-The OFL allows the licensed fonts to be used, studied, modified and redistributed freely as long as they are not sold by themselves. The fonts, including any derivative works, can be bundled, embedded, redistributed and/or sold with any software provided that any reserved names are not used by derivative works. The fonts and derivatives, however, cannot be released under any other type of license. The requirement for fonts to remain under this license does not apply to any document created using the fonts or their derivatives.
-
-DEFINITIONS
-"Font Software" refers to the set of files released by the Copyright Holder(s) under this license and clearly marked as such. This may include source files, build scripts and documentation.
-
-"Reserved Font Name" refers to any names specified as such after the copyright statement(s).
-
-"Original Version" refers to the collection of Font Software components as distributed by the Copyright Holder(s).
-
-"Modified Version" refers to any derivative made by adding to, deleting, or substituting -- in part or in whole -- any of the components of the Original Version, by changing formats or by porting the Font Software to a new environment.
-
-"Author" refers to any designer, engineer, programmer, technical writer or other person who contributed to the Font Software.
-
-PERMISSION & CONDITIONS
-Permission is hereby granted, free of charge, to any person obtaining a copy of the Font Software, to use, study, copy, merge, embed, modify, redistribute, and sell modified and unmodified copies of the Font Software, subject to the following conditions:
-
-1) Neither the Font Software nor any of its individual components, in Original or Modified Versions, may be sold by itself.
-
-2) Original or Modified Versions of the Font Software may be bundled, redistributed and/or sold with any software, provided that each copy contains the above copyright notice and this license. These can be included either as stand-alone text files, human-readable headers or in the appropriate machine-readable metadata fields within text or binary files as long as those fields can be easily viewed by the user.
-
-3) No Modified Version of the Font Software may use the Reserved Font Name(s) unless explicit written permission is granted by the corresponding Copyright Holder. This restriction only applies to the primary font name as presented to the users.
-
-4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font Software shall not be used to promote, endorse or advertise any Modified Version, except to acknowledge the contribution(s) of the Copyright Holder(s) and the Author(s) or with their explicit written permission.
-
-5) The Font Software, modified or unmodified, in part or in whole, must be distributed entirely under this license, and must not be distributed under any other license. The requirement for fonts to remain under this license does not apply to any document created using the Font Software.
-
-TERMINATION
-This license becomes null and void if any of the above conditions are not met.
-
-DISCLAIMER
+Copyright (c) 2011, Vernon Adams (vern@newtypography.co.uk),
+with Reserved Font Name Sigmar One.
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at: http://scripts.sil.org/OFL
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide development of collaborative font projects, to support the font creation efforts of academic and linguistic communities, and to provide a free and open framework in which fonts may be shared and improved in partnership with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and redistributed freely as long as they are not sold by themselves. The fonts, including any derivative works, can be bundled, embedded, redistributed and/or sold with any software provided that any reserved names are not used by derivative works. The fonts and derivatives, however, cannot be released under any other type of license. The requirement for fonts to remain under this license does not apply to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright Holder(s) under this license and clearly marked as such. This may include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting, or substituting -- in part or in whole -- any of the components of the Original Version, by changing formats or by porting the Font Software to a new environment.
+
+"Author" refers to any designer, engineer, programmer, technical writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining a copy of the Font Software, to use, study, copy, merge, embed, modify, redistribute, and sell modified and unmodified copies of the Font Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components, in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled, redistributed and/or sold with any software, provided that each copy contains the above copyright notice and this license. These can be included either as stand-alone text files, human-readable headers or in the appropriate machine-readable metadata fields within text or binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font Name(s) unless explicit written permission is granted by the corresponding Copyright Holder. This restriction only applies to the primary font name as presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font Software shall not be used to promote, endorse or advertise any Modified Version, except to acknowledge the contribution(s) of the Copyright Holder(s) and the Author(s) or with their explicit written permission.
+
+5) The Font Software, modified or unmodified, in part or in whole, must be distributed entirely under this license, and must not be distributed under any other license. The requirement for fonts to remain under this license does not apply to any document created using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are not met.
+
+DISCLAIMER
 THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM OTHER DEALINGS IN THE FONT SOFTWARE.

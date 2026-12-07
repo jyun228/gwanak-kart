@@ -1,0 +1,68 @@
+{
+  "version": 3,
+  "track": "gwanak-loop",
+  "kart": "konqi",
+  "vfsBytes": 293055989,
+  "packs": [
+    {
+      "file": "base-000-e72e3e7c0411b5e9.zst",
+      "sha256": "e72e3e7c0411b5e94cec97e21cc0b7057aa4ee163bd3b0c46e6c18e18c76e760",
+      "bytes": 11273880
+    },
+    {
+      "file": "base-001-0bff9a9217ffdfb3.zst",
+      "sha256": "0bff9a9217ffdfb349f8f03a2c959b603836ede76c15d36a337a61011c8569be",
+      "bytes": 7529539
+    },
+    {
+      "file": "campus-000-e6ef80667d20a0b0.zst",
+      "sha256": "e6ef80667d20a0b086c7eb0542e7bdcbad55dc62284bc4a97d14ff74dadb206f",
+      "bytes": 5727689
+    },
+    {
+      "file": "campus-001-3c627dcf771d50a7.zst",
+      "sha256": "3c627dcf771d50a7aa2d2d8bbd3c2223477b210c55f9ba938e4bef34e42d0ef5",
+      "bytes": 7143408
+    },
+    {
+      "file": "campus-002-17054910182c159e.zst",
+      "sha256": "17054910182c159e87c38dd26fa726306a56c5fc6b6f14d7bd804e0ebdcaca0e",
+      "bytes": 6253225
+    },
+    {
+      "file": "campus-003-c7064730e282dcbc.zst",
+      "sha256": "c7064730e282dcbc9bea70c41d5eba5ae6fccb1fe295f8b9090a484a26386862",
+      "bytes": 6345281
+    },
+    {
+      "file": "campus-004-332191ccfd801914.zst",
+      "sha256": "332191ccfd801914cd5e98b2f8f058f878236c872b9e71b63a2e999d91c670bf",
+      "bytes": 5356724
+    },
+    {
+      "file": "campus-005-dea9131f924b27a5.zst",
+      "sha256": "dea9131f924b27a505c1aeb8f19a1bb2b9e446de1f22bafce68872655dd5aea3",
+      "bytes": 2985350
+    },
+    {
+      "file": "campus-006-b414ae648ea70a55.zst",
+      "sha256": "b414ae648ea70a554fa003e62fe12f39e3737e5580b147cad64622cd4f6f825f",
+      "bytes": 3907260
+    }
+  ],
+  "deferredPacks": [
+    {
+      "file": "music-000-1637c659573e3fb1.zst",
+      "sha256": "1637c659573e3fb1fbec92ad972ae8159f12cbcf1e3ae89502c62e79b64f0686",
+      "bytes": 4281237
+    }
+  ],
+  "deferredMusic": [
+    "music/kart_grand_prix.ogg",
+    "music/lose_theme.ogg",
+    "music/menutheme.ogg",
+    "music/race_summary.ogg",
+    "music/race_win_theme.ogg",
+    "music/win_theme.ogg"
+  ]
+}
