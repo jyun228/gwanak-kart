@@ -28,7 +28,8 @@ Asset licenses: https://supertuxkart.net/Licensing
 WebAssembly port: https://github.com/wasmga-me/stk-code-wasm
 Shared stock textures were resized for the browser. Stock materials referenced only by omitted tracks use thumbnails.
 Two positional sounds (car_revup.ogg and WilhelmScream.ogg) were downmixed to mono for Web Audio.
-The included course models, traffic animation, track textures, road and collision data retain their desktop files.
+Campus scenery sectors use reversible byte-plane encoding for transfer. Terrain tiles use lossless WebP for transfer.
+The browser restores the original model bytes and terrain pixels before the engine loads the course.
 
 CREDITS
 
