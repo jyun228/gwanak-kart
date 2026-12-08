@@ -102,7 +102,7 @@ def add_history(previous, track, output):
             shutil.copy2(previous / row["file"], output / row["file"])
     scene = track / "campus-1978.xml"
     models = {item.get("model") for item in ET.parse(scene).findall("object")}
-    files = [scene] + [track / name for name in sorted(models)] + sorted(track.glob("era78-*.png"))
+    files = [scene] + [track / name for name in sorted(models)] + sorted(f for f in track.glob("era78-*.png") if f.name != "era78-impact.png")
     entries = [("tracks/gwanak-loop/" + file.name, file.read_bytes()) for file in files]
     manifest["packs"].append(write_pack(output, "campus-009", zip_bytes(entries)))
     manifest["vfsBytes"] += sum(len(data) for _, data in entries)
@@ -112,10 +112,26 @@ def add_history(previous, track, output):
     print("Historical scenery pack:", manifest["packs"][-1]["bytes"], "bytes")
 
 
+def add_strike(previous, track, output):
+    manifest = json.loads((previous / "manifest-v7.json").read_bytes())
+    output.mkdir(parents=True, exist_ok=True)
+    if previous.resolve() != output.resolve():
+        for row in manifest["packs"] + manifest["deferredPacks"] + manifest["sceneryPacks"]:
+            shutil.copy2(previous / row["file"], output / row["file"])
+        shutil.copy2(previous / "CREDITS.txt", output / "CREDITS.txt")
+    impact = (track / "era78-impact.png").read_bytes()
+    entry = ("tracks/gwanak-loop/era78-impact.png", impact)
+    manifest["packs"].append(write_pack(output, "campus-010", zip_bytes([entry])))
+    manifest["version"] = 8
+    manifest["vfsBytes"] += len(impact)
+    (output / "manifest-v8.json").write_text(json.dumps(manifest, separators=(",", ":")), encoding="utf8")
+
+
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     for key in ("previous","track","output"): parser.add_argument(key,type=Path)
     parser.add_argument("--speedometer", action="store_true", help="Add the digital instrument to a v5 site")
     parser.add_argument("--history", action="store_true", help="Add the 1978 campus to a v6 site")
+    parser.add_argument("--strike", action="store_true", help="Add the lightning impact atlas to a v7 site")
     args=parser.parse_args()
-    (add_history if args.history else add_speedometer if args.speedometer else build)(args.previous,args.track,args.output)
+    (add_strike if args.strike else add_history if args.history else add_speedometer if args.speedometer else build)(args.previous,args.track,args.output)

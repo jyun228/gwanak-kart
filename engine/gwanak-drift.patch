@@ -383,8 +383,33 @@ index ea34604..b015b0f 100644
      void setParticleEmitterPosition(const btTransform& t);
  
  public:
+diff --git a/src/karts/controller/player_controller.cpp b/src/karts/controller/player_controller.cpp
+index 7117d7e..32af3a5 100644
+--- a/src/karts/controller/player_controller.cpp
++++ b/src/karts/controller/player_controller.cpp
+@@ -29,6 +29,8 @@
+ #include "karts/skidding.hpp"
+ #include "karts/rescue_animation.hpp"
+ #include "modes/world.hpp"
++#include "tracks/track.hpp"
++#include "tracks/track_object_manager.hpp"
+ #include "network/game_setup.hpp"
+ #include "network/rewind_manager.hpp"
+ #include "network/network_config.hpp"
+@@ -360,7 +362,10 @@ void PlayerController::update(int ticks)
+     // starting any other animation).
+     if ( m_controls->getRescue() && !m_kart->getKartAnimation() )
+     {
+-        RescueAnimation::create(m_kart);
++        const auto* objects = Track::getCurrentTrack()->getTrackObjectManager();
++        const float age = objects ? objects->campusSlipAge(World::getWorld()->getTicksSinceStart()) : -1.f;
++        if (age < 0 || age >= TrackObjectManager::DRIVE_AGAIN)
++            RescueAnimation::create(m_kart);
+         m_controls->setRescue(false);
+     }
+ }   // update
 diff --git a/src/karts/kart.cpp b/src/karts/kart.cpp
-index 338b95d..57bfff7 100644
+index 338b95d..20bf067 100644
 --- a/src/karts/kart.cpp
 +++ b/src/karts/kart.cpp
 @@ -75,11 +75,14 @@
@@ -688,46 +713,86 @@ index 338b95d..57bfff7 100644
      const std::vector<float>& gear_ratio=m_kart_properties->getGearSwitchRatio();
      for(unsigned int i=0; i<gear_ratio.size(); i++)
      {
-@@ -1596,6 +1834,38 @@ void Kart::update(int ticks)
+@@ -1590,12 +1828,43 @@ void Kart::update(int ticks)
+     // gravity (which atm affects the roll angle).
+ 
+     // To be used later
++    auto* objects = Track::getCurrentTrack()->getTrackObjectManager();
++    const int race_tick = World::getWorld()->getTicksSinceStart();
+     float dist_to_sector = 0.0f;
+     LinearWorld* lw = dynamic_cast<LinearWorld*>(World::getWorld());
+     if (lw && DriveGraph::get())
      {
          const int sector =
              lw->getTrackSector(getWorldKartId())->getCurrentGraphNode();
-+        auto* objects = Track::getCurrentTrack()->getTrackObjectManager();
-+        if (objects && objects->hasCampusHistory() && !objects->inCampusHistory() &&
-+            lw->getNumKarts() == 1 && sector >= 0)
++        if (objects && objects->hasCampusHistory() && lw->getNumKarts() == 1 && sector >= 0)
 +        {
 +            const auto* graph = DriveGraph::get();
 +            const int next = (sector + 1) % graph->getNumNodes();
 +            const Vec3 tangent = graph->getNode(next)->getCenter() - graph->getNode(sector)->getCenter();
 +            const bool forward = getSpeed() > 0 && !m_kart_animation &&
 +                getTrans().getBasis().getColumn(2).dot(tangent) > 0;
-+            // The final climb gradually scrubs speed. A stock boost on the far side
-+            // passes through 142 even with the accelerator held across the summit.
-+            const bool climbing = sector >= 378 && sector <= 429 && m_charged_nitro_ticks == 0;
-+            const bool slipping = objects->campusSlipTick() >= 0 ||
-+                (objects->canPrimeCampusBoost() && sector >= 418 && sector <= 500 &&
-+                 m_charged_nitro_ticks > 0);
-+            if (forward && (climbing || slipping) && isOnGround())
++            if (objects->visitCampusSector(sector, getSpeed()*3.6f, forward,
++                    m_charged_nitro_ticks > 0, race_tick))
 +            {
-+                const float climb_cap = 135.f + std::max(0, 417-sector)*1.85f;
-+                const float cap = (slipping ? 142.0f : climb_cap) / 3.6f;
-+                auto* body = getVehicle()->getRigidBody();
-+                const float speed = body->getLinearVelocity().length();
-+                if (speed > cap)
-+                {
-+                    const float limited = slipping ? cap :
-+                        std::max(cap, speed - 8.0f * stk_config->ticks2Time(ticks));
-+                    body->setLinearVelocity(body->getLinearVelocity() * (limited / speed));
-+                    m_speed = limited;
-+                }
++                const float approach_kmh = getSpeed() * 3.6f;
++                const btVector3 velocity = m_body->getLinearVelocity();
++                if (velocity.length2() > SIMD_EPSILON)
++                    m_body->setLinearVelocity(velocity.normalized() *
++                        (TrackObjectManager::STRIKE_KMH / 3.6f));
++                m_speed = m_body->getLinearVelocity().length();
++                Log::info("Campus1978", "Strike at sector %d, %.2f km/h (approach %.2f), race tick %d",
++                    sector, m_speed*3.6f, approach_kmh, race_tick);
++                m_charged_nitro_ticks = m_min_nitro_ticks = 0;
++                m_max_speed->increaseMaxSpeed(MaxSpeed::MS_INCREASE_NITRO, 0, 0, 0, 1);
++                m_vehicle->setMinSpeed(0.f);
++                m_invulnerable_ticks = std::max<int>(m_invulnerable_ticks,
++                    stk_config->time2Ticks(TrackObjectManager::DRIVE_AGAIN));
++                showStarEffect(TrackObjectManager::BLACK_BEGIN);
++                if (m_nitro_sound) m_nitro_sound->stop();
++                if (m_engine_sound) m_engine_sound->pause();
++                if (SFXManager::get()->sfxAllowed()) SFXManager::get()->quickSound("thunder");
 +            }
-+            objects->visitCampusSector(sector, getSpeed()*3.6f, forward,
-+                m_charged_nitro_ticks > 0, lw->getTicksSinceStart());
 +        }
          dist_to_sector = getXYZ().distance
              (DriveGraph::get()->getNode(sector)->getCenter());
  
-@@ -1644,14 +1914,30 @@ void Kart::update(int ticks)
+@@ -1637,21 +1906,64 @@ void Kart::update(int ticks)
+ 
+         body->setGravity(gravity);
+     }
+-    updatePhysics(ticks);
++    const float slip_age = objects ? objects->campusSlipAge(race_tick) : -1.f;
++    const bool stalled = slip_age >= 0 && slip_age < TrackObjectManager::DRIVE_AGAIN;
++    if (stalled)
++    {
++        // Keep the held keys in the controller so acceleration resumes naturally.
++        const KartControl held = m_controls;
++        m_controls.reset();
++        updatePhysics(ticks);
++        m_controls = held;
++        applyEngineForce(0.f);
++        m_vehicle->setMinSpeed(0.f);
++        const float elapsed = stk_config->ticks2Time(ticks);
++        const float keep = std::max(0.f, 1.f - elapsed / std::max(elapsed, .38f-slip_age));
++        const btVector3 velocity = m_body->getLinearVelocity();
++        m_body->setLinearVelocity(btVector3(velocity.x()*keep, velocity.y(), velocity.z()*keep));
++        m_body->setAngularVelocity(m_body->getAngularVelocity()*keep);
++        m_vehicle->setSteeringValue(0,0);
++        m_vehicle->setSteeringValue(0,1);
++    }
++    else
++    {
++        if (slip_age >= TrackObjectManager::DRIVE_AGAIN &&
++            slip_age - stk_config->ticks2Time(ticks) < TrackObjectManager::DRIVE_AGAIN &&
++            m_engine_sound && m_engine_sound->getStatus() == SFXBase::SFX_PAUSED)
++            m_engine_sound->resume();
++        updatePhysics(ticks);
++    }
+     PROFILER_POP_CPU_MARKER();
+ 
++    if (stalled && m_controls.getFire()) m_fire_clicked = 1;
+     if(!m_controls.getFire()) m_fire_clicked = 0;
  
      if(m_controls.getFire() && !m_fire_clicked && !m_kart_animation)
      {
@@ -763,7 +828,7 @@ index 338b95d..57bfff7 100644
          else
          {
              if(!getKartAnimation())
-@@ -2243,6 +2529,12 @@ void Kart::handleZipper(const Material *material, bool play_sound)
+@@ -2243,6 +2555,12 @@ void Kart::handleZipper(const Material *material, bool play_sound)
   */
  void Kart::updateNitro(int ticks)
  {
@@ -776,7 +841,7 @@ index 338b95d..57bfff7 100644
      if (m_collected_energy == 0)
          m_min_nitro_ticks = 0;
  
-@@ -2626,13 +2918,16 @@ void Kart::updatePhysics(int ticks)
+@@ -2626,13 +2944,16 @@ void Kart::updatePhysics(int ticks)
      if (m_bounce_back_ticks > 0)
          m_bounce_back_ticks -= ticks;
  
@@ -795,7 +860,7 @@ index 338b95d..57bfff7 100644
                         m_controls.getSkidControl());
      if( ( m_skidding->getSkidState() == Skidding::SKID_ACCUMULATE_LEFT ||
            m_skidding->getSkidState() == Skidding::SKID_ACCUMULATE_RIGHT  ) &&
-@@ -2646,6 +2941,15 @@ void Kart::updatePhysics(int ticks)
+@@ -2646,6 +2967,15 @@ void Kart::updatePhysics(int ticks)
          m_skid_sound->stop();
      }
  
@@ -811,7 +876,7 @@ index 338b95d..57bfff7 100644
      float steering = getMaxSteerAngle() * m_skidding->getSteeringFraction();
      m_vehicle->setSteeringValue(steering, 0);
      m_vehicle->setSteeringValue(steering, 1);
-@@ -2657,6 +2961,13 @@ void Kart::updatePhysics(int ticks)
+@@ -2657,6 +2987,13 @@ void Kart::updatePhysics(int ticks)
  
      float min_speed =  m && m->isZipper() ? m->getZipperMinSpeed() : -1.0f;
      m_max_speed->setMinSpeed(min_speed);
@@ -825,7 +890,7 @@ index 338b95d..57bfff7 100644
      m_max_speed->update(ticks);
  
  #ifdef XX
-@@ -2704,7 +3015,7 @@ void Kart::updateEngineSFX(float dt)
+@@ -2704,7 +3041,7 @@ void Kart::updateEngineSFX(float dt)
          // ignoring the gear settings from stk_config, but providing a
          // good enough brrrBRRRbrrrBRRR sound effect. Speed factor makes
          // it a "staired sawtooth", so more acoustically rich.
@@ -834,7 +899,7 @@ index 338b95d..57bfff7 100644
          // Speed at this stage is not yet capped, reduce the amount beyond 1
          if (f> 1.0f) f = 1.0f + (1.0f-1.0f/f);
  
-@@ -2776,10 +3087,23 @@ float Kart::applyAirFriction(float engine_power)
+@@ -2776,10 +3113,23 @@ float Kart::applyAirFriction(float engine_power)
  /** Sets the engine power. It considers the engine specs, items that influence
   *  the available power, and braking/steering.
   */
@@ -859,7 +924,7 @@ index 338b95d..57bfff7 100644
      float engine_power = getActualWheelForce();
  
      // apply nitro boost if relevant
-@@ -2885,7 +3209,7 @@ void Kart::updateEnginePowerAndBrakes(int ticks)
+@@ -2885,7 +3235,7 @@ void Kart::updateEnginePowerAndBrakes(int ticks)
              {
                  // This ensure that parachute and air friction are applied
                  // and that the kart gracefully slows down
@@ -868,7 +933,7 @@ index 338b95d..57bfff7 100644
                  m_vehicle->setAllBrakes(0);
              }
          }   // no braking and no acceleration
-@@ -2910,7 +3234,8 @@ void Kart::updateSliding()
+@@ -2910,7 +3260,8 @@ void Kart::updateSliding()
      // We don't have per-wheel material, so the test for special material
      // with high adhesion is done per kart (not per wheel).
      const Material * material = getMaterial();
@@ -878,7 +943,7 @@ index 338b95d..57bfff7 100644
      {
          for (int i = 0; i < m_vehicle->getNumWheels(); i++)
          {
-@@ -2923,7 +3248,8 @@ void Kart::updateSliding()
+@@ -2923,7 +3274,8 @@ void Kart::updateSliding()
  
      // Now test for each wheel if it should be sliding
      // -----------------------------------------------
@@ -888,7 +953,7 @@ index 338b95d..57bfff7 100644
  
      // We need the 'up' vector, which can be affected by material
      // with gravity. So use the body's gravity to determine up:
-@@ -2951,7 +3277,10 @@ void Kart::updateSliding()
+@@ -2951,7 +3303,10 @@ void Kart::updateSliding()
              friction = (distanceFromUp - 0.85f) / 0.5f;
              enable_sliding = true;
          }
@@ -900,7 +965,7 @@ index 338b95d..57bfff7 100644
      }   // for i < numWheels
  
      m_vehicle->setSliding(enable_sliding);
-@@ -3303,8 +3632,8 @@ void Kart::updateGraphics(float dt)
+@@ -3303,8 +3658,8 @@ void Kart::updateGraphics(float dt)
  
      // --------------------------------------------------------
      float nitro_frac = 0;
@@ -911,7 +976,7 @@ index 338b95d..57bfff7 100644
      {
          // fabs(speed) is important, otherwise the negative number will
          // become a huge unsigned number in the particle scene node!
-@@ -3313,6 +3642,9 @@ void Kart::updateGraphics(float dt)
+@@ -3313,6 +3668,9 @@ void Kart::updateGraphics(float dt)
          // the normal maximum speed of the kart.
          if(nitro_frac>1.0f) nitro_frac = 1.0f;
      }
@@ -2553,7 +2618,7 @@ index ded8a53..0d0526a 100644
              std::string lib_id;
              std::string* lib_id_ptr = NULL;
 diff --git a/src/states_screens/race_gui.cpp b/src/states_screens/race_gui.cpp
-index bf437a1..8a718f3 100644
+index bf437a1..beb8239 100644
 --- a/src/states_screens/race_gui.cpp
 +++ b/src/states_screens/race_gui.cpp
 @@ -23,6 +23,7 @@ using namespace irr;
@@ -2576,7 +2641,16 @@ index bf437a1..8a718f3 100644
  #include "karts/kart_properties_manager.hpp"
  #include "modes/capture_the_flag.hpp"
  #include "modes/follow_the_leader.hpp"
-@@ -148,7 +151,21 @@ RaceGUI::~RaceGUI()
+@@ -65,6 +68,8 @@ using namespace irr;
+ #include <algorithm>
+ 
+ #include <IrrlichtDevice.h>
++#include <ISceneCollisionManager.h>
++#include <ISceneManager.h>
+ 
+ /** The constructor is called before anything is attached to the scene node.
+  *  So rendering to a texture can be done here. But world is not yet fully
+@@ -148,7 +153,21 @@ RaceGUI::~RaceGUI()
  void RaceGUI::init()
  {
      RaceGUIBase::init();
@@ -2590,15 +2664,15 @@ index bf437a1..8a718f3 100644
 +    if (track && file_manager->fileExists(track->getTrackFile("gwanak-speedometer.png")))
 +        m_speed_hud = irr_driver->getTexture(track->getTrackFile("gwanak-speedometer.png"));
  
-+    if (track && file_manager->fileExists(track->getTrackFile("era78-storm.png")))
++    if (track && file_manager->fileExists(track->getTrackFile("era78-impact.png")))
 +    {
-+        m_time_storm = irr_driver->getTexture(track->getTrackFile("era78-storm.png"));
++        m_time_storm = irr_driver->getTexture(track->getTrackFile("era78-impact.png"));
 +        m_time_display = irr_driver->getTexture(track->getTrackFile("era78-display.png"));
 +    }
      m_animation_states.clear();
      m_animation_duration.clear();
      m_last_digit.clear();
-@@ -327,7 +344,7 @@ void RaceGUI::renderGlobal(float dt)
+@@ -327,7 +346,7 @@ void RaceGUI::renderGlobal(float dt)
          if(world->getPhase() == WorldStatus::GO_PHASE ||
             world->getPhase() == WorldStatus::MUSIC_PHASE)
          {
@@ -2607,7 +2681,27 @@ index bf437a1..8a718f3 100644
          }
      }
  
-@@ -802,6 +819,64 @@ void RaceGUI::drawEnergyMeter(int x, int y, const AbstractKart *kart,
+@@ -349,6 +368,19 @@ void RaceGUI::renderGlobal(float dt)
+         }
+     }
+     FontDrawer::endBatching();
++    const auto* objects = Track::getCurrentTrack()->getTrackObjectManager();
++    const float age = objects ? objects->campusSlipAge(world->getTicksSinceStart()) : -1.f;
++    if (age > TrackObjectManager::FADE_BEGIN && age < TrackObjectManager::DRIVE_AGAIN)
++    {
++        const float into = (age-TrackObjectManager::FADE_BEGIN) /
++            (TrackObjectManager::BLACK_BEGIN-TrackObjectManager::FADE_BEGIN);
++        const float out = (TrackObjectManager::DRIVE_AGAIN-age) /
++            (TrackObjectManager::DRIVE_AGAIN-TrackObjectManager::WAKE_BEGIN);
++        const float t = std::min(1.f,std::min(into,out));
++        const auto size = irr_driver->getActualScreenSize();
++        GL32_draw2DRectangle(video::SColor(int(255*t*t*(3.f-2.f*t)),0,0,0),
++                             core::recti(0,0,size.Width,size.Height));
++    }
+ #endif
+ }   // renderGlobal
+ 
+@@ -802,6 +834,64 @@ void RaceGUI::drawEnergyMeter(int x, int y, const AbstractKart *kart,
      int gauge_width        = (int)(GAUGEWIDTH*min_ratio);
      int gauge_height       = (int)(GAUGEWIDTH*min_ratio);
  
@@ -2672,7 +2766,7 @@ index bf437a1..8a718f3 100644
      float state = (float)(kart->getEnergy())
                  / kart->getKartProperties()->getNitroMax();
      if (state < 0.0f) state = 0.0f;
-@@ -1001,6 +1076,52 @@ void RaceGUI::drawRank(const AbstractKart *kart,
+@@ -1001,6 +1091,52 @@ void RaceGUI::drawRank(const AbstractKart *kart,
  }   // drawRank
  
  //-----------------------------------------------------------------------------
@@ -2699,14 +2793,14 @@ index bf437a1..8a718f3 100644
 +        sprite(352, 28, 47, 37, 239, 28);
 +
 +    // Right-align tabular digits. Zero is a single numeral at rest.
-+    const bool mph = elapsed >= .18f && elapsed < 2.35f;
++    const bool mph = elapsed >= .10f && elapsed < TrackObjectManager::FADE_BEGIN;
 +    if (mph && display)
 +    {
 +        core::recti dest(left+int(225*scale),top+int(79*scale),
 +                         left+int(303*scale),top+int(114*scale));
 +        draw2DImage(display,dest,core::recti(0,0,78,35),&viewport,nullptr,true);
 +    }
-+    int value = mph ? 88 : (elapsed >= 0 && elapsed < .18f ? 142 : kmh);
++    int value = mph ? 88 : (elapsed >= 0 && elapsed < .10f ? 142 : kmh);
 +    int x = 144;
 +    do
 +    {
@@ -2725,7 +2819,7 @@ index bf437a1..8a718f3 100644
  /** Draws the speedometer, the display of available nitro, and
   *  the rank of the kart (inside the speedometer).
   *  \param kart The kart for which to show the data.
-@@ -1023,6 +1144,31 @@ void RaceGUI::drawSpeedEnergyRank(const AbstractKart* kart,
+@@ -1023,6 +1159,61 @@ void RaceGUI::drawSpeedEnergyRank(const AbstractKart* kart,
                      (int)(viewport.LowerRightCorner.Y),
                      kart, viewport, scaling);
  
@@ -2733,16 +2827,46 @@ index bf437a1..8a718f3 100644
 +    {
 +        auto* world = World::getWorld();
 +        auto* objects = Track::getCurrentTrack()->getTrackObjectManager();
-+        const float elapsed = objects && objects->campusSlipTick() >= 0 ?
-+            stk_config->ticks2Time(world->getTicksSinceStart() - objects->campusSlipTick()) : -1.0f;
-+        if (elapsed >= .18f && elapsed < 1.1f && m_time_storm)
++        const float elapsed = objects ? objects->campusSlipAge(world->getTicksSinceStart()) : -1.f;
++        if (elapsed >= 0 && elapsed < TrackObjectManager::BLACK_BEGIN && m_time_storm)
 +        {
-+            float fade = 1.0f - (elapsed - .18f) / .92f;
-+            video::SColor tint(int(255*fade*fade),255,255,255);
-+            const video::SColor colors[4] = {tint,tint,tint,tint};
-+            draw2DImage(m_time_storm, viewport, core::recti(0,0,768,432), &viewport, colors, true);
++            auto* camera = Camera::getActiveCamera()->getCameraSceneNode();
++            auto* collision = irr_driver->getSceneManager()->getSceneCollisionManager();
++            auto roof = kart->getSmoothedXYZ().toIrrVector();
++            roof.Y += kart->getKartHeight() * .68f;
++            const auto hit = collision->getScreenCoordinatesFrom3DPosition(roof,camera);
++            const int height = viewport.getHeight();
++            const auto sprite = [&](const core::recti& dest, const core::recti& source, float alpha)
++            {
++                video::SColor tint(int(255*std::max(0.f,std::min(1.f,alpha))),255,255,255);
++                const video::SColor colors[4] = {tint,tint,tint,tint};
++                draw2DImage(m_time_storm,dest,source,&viewport,colors,true);
++            };
++            if (elapsed < .58f)
++            {
++                const float flash = std::min(1.f, (.58f-elapsed)/.38f);
++                const float sky = std::max(0.f, 1.f - elapsed/.31f);
++                GL32_draw2DRectangle(video::SColor(int(87*sky*sky),204,226,255),viewport);
++                const float scale = std::max(.5f,(hit.Y-viewport.UpperLeftCorner.Y+8)/367.f);
++                int x = hit.X-int(288*scale), y = hit.Y-int(367*scale);
++                sprite(core::recti(x,y,x+int(512*scale),y+int(384*scale)),
++                       core::recti(0,0,512,384),flash);
++                int r = int(height*(.065f+.055f*elapsed));
++                sprite(core::recti(hit.X-r,hit.Y-r,hit.X+r,hit.Y+r),
++                       core::recti(128,384,256,512),flash);
++            }
++            for (int i=0; i<5; ++i)
++            {
++                const float age = (elapsed - i*.135f - .08f);
++                if (age < 0 || age > .98f) continue;
++                const int r = int(height*(.018f+.047f*age));
++                const int x = hit.X + int(height*.028f*std::sin(i*2.2f+age)*age);
++                const int y = hit.Y - int(height*(.008f+.115f*age));
++                sprite(core::recti(x-r,y-r,x+r,y+r),core::recti(0,384,128,512),
++                       .87f*(1.f-age));
++            }
 +        }
-+        if (elapsed >= .35f && elapsed < 4.8f && m_time_display)
++        if (elapsed >= TrackObjectManager::WAKE_BEGIN && elapsed < 5.8f && m_time_display)
 +        {
 +            const int w = std::min(viewport.getWidth()/3, int(232*min_ratio));
 +            const int x = viewport.getCenter().X - w/2;
@@ -2757,7 +2881,7 @@ index bf437a1..8a718f3 100644
      // First draw the meter (i.e. the background )
      // -------------------------------------------------------------------------
      core::vector2df offset;
-@@ -1040,12 +1186,12 @@ void RaceGUI::drawSpeedEnergyRank(const AbstractKart* kart,
+@@ -1040,12 +1231,12 @@ void RaceGUI::drawSpeedEnergyRank(const AbstractKart* kart,
      // TODO: temporary workaround, shouldn't have to use
      // draw2DVertexPrimitiveList to render a simple rectangle
  
@@ -11529,7 +11653,7 @@ index fea9ab3..fb3a20c 100644
 +
 +#endif
 diff --git a/src/tracks/track_object_manager.cpp b/src/tracks/track_object_manager.cpp
-index d8cb5e0..30b685e 100644
+index d8cb5e0..ccc7138 100644
 --- a/src/tracks/track_object_manager.cpp
 +++ b/src/tracks/track_object_manager.cpp
 @@ -29,8 +29,147 @@
@@ -11680,7 +11804,17 @@ index d8cb5e0..30b685e 100644
  
  TrackObjectManager::TrackObjectManager()
  {
-@@ -51,7 +190,25 @@ void TrackObjectManager::add(const XMLNode &xml_node, scene::ISceneNode* parent,
+@@ -39,6 +178,9 @@ TrackObjectManager::TrackObjectManager()
+ // ----------------------------------------------------------------------------
+ TrackObjectManager::~TrackObjectManager()
+ {
++#ifdef __EMSCRIPTEN__
++    if (m_world_switched) EM_ASM({ Module.canvas.classList.remove('campus-archive'); });
++#endif
+ }   // ~TrackObjectManager
+ 
+ // ----------------------------------------------------------------------------
+@@ -51,7 +193,25 @@ void TrackObjectManager::add(const XMLNode &xml_node, scene::ISceneNode* parent,
  {
      try
      {
@@ -11707,7 +11841,7 @@ index d8cb5e0..30b685e 100644
          m_all_objects.push_back(obj);
          if(obj->isDriveable())
              m_driveable_objects.push_back(obj);
-@@ -68,12 +225,33 @@ void TrackObjectManager::add(const XMLNode &xml_node, scene::ISceneNode* parent,
+@@ -68,12 +228,33 @@ void TrackObjectManager::add(const XMLNode &xml_node, scene::ISceneNode* parent,
   */
  void TrackObjectManager::init()
  {
@@ -11741,38 +11875,43 @@ index d8cb5e0..30b685e 100644
  
          if (moveable_objects > stk_config->m_max_moveable_objects)
          {
-@@ -105,8 +283,56 @@ void TrackObjectManager::init()
+@@ -105,8 +286,63 @@ void TrackObjectManager::init()
  // ----------------------------------------------------------------------------
  /** Initialises all track objects.
   */
-+void TrackObjectManager::visitCampusSector(int sector, float kmh, bool forward, bool boosting, int tick)
++float TrackObjectManager::campusSlipAge(int tick) const
 +{
-+    if (!m_has_campus_history || inCampusHistory()) return;
++    return m_slip_tick < 0 ? -1.f : stk_config->ticks2Time(tick - m_slip_tick);
++}
++
++bool TrackObjectManager::visitCampusSector(int sector, float kmh, bool forward, bool boosting, int tick)
++{
++    if (!m_has_campus_history || inCampusHistory()) return false;
 +    if (m_slip_tick >= 0)
 +    {
-+        if (tick - m_slip_tick >= stk_config->time2Ticks(.21f)) revealCampusHistory();
-+        return;
++        if (campusSlipAge(tick) >= SWAP_TIME) revealCampusHistory();
++        return false;
 +    }
-+    // An actual crossing of the crest, followed by a fresh stock boost on its descent.
-+    if (!forward || sector < 418 || sector > 500 || std::abs(sector - m_last_sector) > 3)
-+        m_passed_crest = m_descent_boost = false;
-+    else if (m_last_sector < 418)
++
++    // Remember a forward crest crossing for the whole return leg. A boost already
++    // running at the crest or applied above 142 is just as valid as a slow approach.
++    if (sector < CREST_SECTOR) m_passed_crest = false;
++    else if (forward && m_last_sector >= CREST_SECTOR - 4 && m_last_sector < CREST_SECTOR &&
++             sector - m_last_sector <= 4)
 +        m_passed_crest = true;
-+    if (m_passed_crest && boosting && !m_previous_boost) m_descent_boost = true;
-+    if (!boosting) m_descent_boost = false;
-+    const bool crossed = m_descent_boost && m_last_kmh < 141.995f && kmh >= 141.995f;
-+    m_last_kmh = kmh;
 +    m_last_sector = sector;
-+    m_previous_boost = boosting;
-+    if (!crossed) return;
++    if (!m_passed_crest || !forward || !boosting || kmh < STRIKE_KMH) return false;
 +
 +    m_slip_tick = tick;
-+    Log::info("Campus1978", "Arrival at sector %d, %.2f km/h, race tick %d",sector,kmh,tick);
++    return true;
 +}
 +
 +void TrackObjectManager::revealCampusHistory()
 +{
 +    m_world_switched = true;
++#ifdef __EMSCRIPTEN__
++    EM_ASM({ Module.canvas.classList.add('campus-archive'); });
++#endif
 +    Track::getCurrentTrack()->showCampusMainSurface(false);
 +    for (TrackObject* obj : m_all_objects)
 +    {
@@ -11791,14 +11930,16 @@ index d8cb5e0..30b685e 100644
  void TrackObjectManager::reset()
  {
 +    if (inCampusHistory()) Track::getCurrentTrack()->showCampusMainSurface(true);
++#ifdef __EMSCRIPTEN__
++    if (m_world_switched) EM_ASM({ Module.canvas.classList.remove('campus-archive'); });
++#endif
 +    m_world_switched = false;
 +    m_slip_tick = m_last_sector = -1;
-+    m_last_kmh = 0;
-+    m_passed_crest = m_descent_boost = m_previous_boost = false;
++    m_passed_crest = false;
      for (TrackObject* curr : m_all_objects)
      {
          curr->reset();
-@@ -287,6 +513,8 @@ void TrackObjectManager::insertDriveableObject(TrackObject* object)
+@@ -287,6 +523,8 @@ void TrackObjectManager::insertDriveableObject(TrackObject* object)
   */
  void TrackObjectManager::removeObject(TrackObject* obj)
  {
@@ -11808,7 +11949,7 @@ index d8cb5e0..30b685e 100644
      delete obj;
  }   // removeObject
 diff --git a/src/tracks/track_object_manager.hpp b/src/tracks/track_object_manager.hpp
-index b11b204..98e1dad 100644
+index b11b204..7eb94fb 100644
 --- a/src/tracks/track_object_manager.hpp
 +++ b/src/tracks/track_object_manager.hpp
 @@ -29,6 +29,7 @@ class XMLNode;
@@ -11819,7 +11960,7 @@ index b11b204..98e1dad 100644
  #include <vector>
  #include <string>
  
-@@ -37,6 +38,24 @@ class LODNode;
+@@ -37,6 +38,22 @@ class LODNode;
    */
  class TrackObjectManager
  {
@@ -11836,15 +11977,13 @@ index b11b204..98e1dad 100644
 +private:
 +    void revealCampusHistory();
 +    std::vector<TrafficVehicle> m_traffic_vehicles;
-+    bool m_has_campus_history = false, m_passed_crest = false, m_descent_boost = false;
-+    bool m_previous_boost = false, m_world_switched = false;
++    bool m_has_campus_history = false, m_passed_crest = false, m_world_switched = false;
 +    int m_last_sector = -1, m_slip_tick = -1;
-+    float m_last_kmh = 0.0f;
 +
  protected:
      /**
        * The different type of track objects: physical objects, graphical
-@@ -50,10 +69,20 @@ protected:
+@@ -50,10 +67,24 @@ protected:
  
      /** A second list which holds all objects that karts can drive on. */
      PtrVector<TrackObject, REF> m_driveable_objects;
@@ -11859,13 +11998,17 @@ index b11b204..98e1dad 100644
 +    bool hasCampusHistory() const { return m_has_campus_history; }
 +    void enableCampusHistory() { m_has_campus_history = true; }
 +    bool inCampusHistory() const { return m_world_switched; }
-+    bool canPrimeCampusBoost() const { return m_passed_crest && (m_descent_boost || !m_previous_boost) && m_last_kmh < 141.995f; }
-+    int campusSlipTick() const { return m_slip_tick; }
-+    void visitCampusSector(int sector, float kmh, bool forward, bool boosting, int tick);
++    enum { CREST_SECTOR = 418 };
++    // Seconds since the electrical fault. Swap the course while the screen is black.
++    static constexpr float FADE_BEGIN = .85f, BLACK_BEGIN = 1.65f, SWAP_TIME = 1.88f;
++    static constexpr float WAKE_BEGIN = 2.30f, DRIVE_AGAIN = 3.58f;
++    static constexpr float STRIKE_KMH = 142.f;
++    float campusSlipAge(int tick) const;
++    bool visitCampusSector(int sector, float kmh, bool forward, bool boosting, int tick);
      void reset();
      void init();
      void add(const XMLNode &xml_node, scene::ISceneNode* parent,
-@@ -70,6 +99,10 @@ public:
+@@ -70,6 +101,10 @@ public:
                   bool interpolate_normal = false) const;
  
      void insertObject(TrackObject* object);
