@@ -239,6 +239,66 @@ def detail_campus(previous, track, output):
 
 
 
+def refresh_historical_scenery(previous, track, output):
+    """Upgrade a v10 release, keeping the contemporary circuit and its cache keys."""
+    manifest = json.loads((previous / "manifest-v10.json").read_bytes())
+    output.mkdir(parents=True, exist_ok=True)
+    prefix = "tracks/gwanak-loop/"
+    scene = track / "campus-1978.xml"
+    models = sorted({"era78-road.spm"} | {obj.attrib["model"] for obj in ET.parse(scene).findall("object")})
+    history = [(prefix + scene.name, scene.read_bytes())]
+    for name in ("era78-quads.xml", "era78-graph.xml", "era78-checks.xml", "era78-start.xml"):
+        history.append((prefix + name, (track / name).read_bytes()))
+    textures = {"era78-display.png"}
+    raw_size = sum(len(data) for _, data in history)
+    for name in models:
+        raw = (track / name).read_bytes()
+        raw_size += len(raw)
+        if raw[:4] != b"SP\x0a\x03":
+            raise ValueError(f"Expected static campus model: {name}")
+        offset = 30
+        for _ in range(struct.unpack_from("<H",raw,28)[0] * 2):
+            size = raw[offset]
+            texture = raw[offset+1:offset+1+size].decode("utf8")
+            if texture.startswith("era78-"):
+                textures.add(texture)
+            offset += 1+size
+        history.append((prefix + name + ".fields", encode_fields(raw)))
+    for name in sorted(textures):
+        raw = (track / name).read_bytes()
+        history.append((prefix + name,raw))
+        raw_size += len(raw)
+    updated = set()
+    for row in manifest["packs"] + manifest["deferredPacks"] + manifest["sceneryPacks"]:
+        source = previous / row["file"]
+        series = source.stem.rsplit("-",1)[0]
+        if series not in ("campus-009","campus-005"):
+            if previous.resolve() != output.resolve():
+                shutil.copy2(source,output/source.name)
+            continue
+        with ZipFile(BytesIO(zstd.decompress(source.read_bytes()))) as archive:
+            if series == "campus-009":
+                previous_size = sum(struct.unpack_from("<I",archive.read(entry)[:8],4)[0]
+                                    if entry.filename.endswith(".fields") else entry.file_size
+                                    for entry in archive.infolist())
+                manifest["vfsBytes"] += raw_size - previous_size
+                entries = history
+            else:
+                entries = [(k,archive.read(k)) for k in archive.namelist()]
+                key = prefix+"materials.xml"
+                previous_materials = dict(entries)[key]
+                current_materials = (track/"materials.xml").read_bytes()
+                entries = [(k,current_materials if k==key else v) for k,v in entries]
+                manifest["vfsBytes"] += len(current_materials)-len(previous_materials)
+        row.update(write_pack(output,series,zip_bytes(entries)))
+        updated.add(series)
+    if updated != {"campus-005","campus-009"}:
+        raise ValueError("Missing an historical scenery or campus material pack")
+    manifest["version"] = 11
+    (output/"manifest-v11.json").write_text(json.dumps(manifest,separators=(",",":")),encoding="utf8")
+    shutil.copy2(track/"CREDITS.md",output/"CREDITS.txt")
+
+
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     for key in ("previous","track","output"): parser.add_argument(key,type=Path)
@@ -247,5 +307,6 @@ if __name__=="__main__":
     parser.add_argument("--strike", action="store_true", help="Add the lightning impact atlas to a v7 site")
     parser.add_argument("--faculty", action="store_true", help="Open the faculty driveway on a v8 site")
     parser.add_argument("--detail-campus", action="store_true", help="Update the faculty driveway and the historical campus on a v9 site")
+    parser.add_argument("--historical-scenery", action="store_true", help="Update the 1978 reconstruction on a v10 site")
     args=parser.parse_args()
-    (detail_campus if args.detail_campus else add_faculty if args.faculty else add_strike if args.strike else add_history if args.history else add_speedometer if args.speedometer else build)(args.previous,args.track,args.output)
+    (refresh_historical_scenery if args.historical_scenery else detail_campus if args.detail_campus else add_faculty if args.faculty else add_strike if args.strike else add_history if args.history else add_speedometer if args.speedometer else build)(args.previous,args.track,args.output)
