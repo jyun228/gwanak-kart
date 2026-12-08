@@ -26,6 +26,14 @@ fir_tree.png, tree_b.png, tree_c.png, tree_d.png는 SuperTuxKart Black Forest의
 
 ## 1978년 관악캠퍼스
 
+1978년 정문 설치 사진을 보면 삼각형을 이루는 두 기둥 사이로 차도가 지난다. 사진에서 기둥과 차선의 폭을 비교해 정문 크기를 정하고, 게임의 차도가 그 아래를 지나도록 위치를 맞췄다. 중앙도서관 옛 본관은 1972년 도면과 서쪽 입면의 차양 기록을, 행정관은 학교가 공개한 초기 외관을 참고했다. [1978년 정문 사진, 인쇄면 44~45쪽](https://en.snu.ac.kr/webdata/uploads/eng/file/2020/02/SNU_in_Photos_for_Download_2018.pdf#page=23) [중앙도서관 본관 설계와 차양](https://friends.snu.ac.kr/?page_id=25) [행정관의 건축과 변천](https://www.snu.ac.kr/snunow/snu_story?bbsidx=123072&md=v)
+
 1975년 1월 항공사진으로 초기 중앙도서관, 인문관, 사범관, 자연계 강의동과 대운동장의 배치를 대조했다. 3월 등교 사진의 어린 가로수와 통학버스 창틀, 10월 자하연 사진의 산책로와 벤치를 참고해 모델을 만들었다. 정문의 황토색은 1978년 3월 설치 당시 기록을 따랐다. 초기 관악사의 2층 건물과 북동쪽 주거 구역은 종합캠퍼스 건설 기록을 참고했다. 사진 원본은 게임에 넣지 않았다. [서울대학교 70주년 사진집, 인쇄면 28~35쪽](https://en.snu.ac.kr/webdata/uploads/eng/file/2020/02/SNU_in_Photos_for_Download_2018.pdf#page=15) [서울대 정문 기록](https://snu.ac.kr/about/history/history_record?bbsidx=134457&md=v) [관악캠퍼스 조성 기록](https://www.seoul.ac.kr/about/history/history_record?bbsidx=132625&md=v) [서울대학교 60년사](https://www.snu.ac.kr/webdata/uploads/kor/file/2020/02/snu60th.pdf#page=120)
 
-1978년의 정확한 도로 측량도와 건물별 입면도를 확보하지 못한 구간은 오늘의 순환도로 선형을 따라 재구성했다. 공사 부지의 구조물, 외벽 색, 수목의 위치와 버스 도색 및 운행 경로는 게임을 위한 추정이다.
+옛 교수회관의 낮은 지붕과 튀어나온 현관은 관악캠퍼스 조성 당시 사진과 개축 전 사진을 참고했다. 같은 각도의 1978년 사진을 찾지 못해 두 기록에서 공통으로 보이는 건물 형태를 살렸다. [조성 당시 교수회관 방향 사진, 1973년 추정](https://archives.snu.ac.kr/DAS/H/H6/1/H6_1_01_P01.do?p_itidx=29881&p_itnumber=IT-2022-00052) [교수회관 개축 전후 사진](https://www.snu.ac.kr/snunow/snu_story?bbsidx=75745&md=v)
+
+1978년의 정확한 도로 측량도와 건물별 입면도를 확보하지 못한 구간은 오늘의 순환도로 선형을 따라 재구성했다. 수위실, 교사 연결교, 발전소 굴뚝의 세부 형태와 기숙사 배치, 공사장의 구조물, 수목의 위치와 버스의 도색 및 운행 경로는 추정이다.
+
+## 현재의 교수회관 진입로
+
+순환도로 분기점에서 첫 굽이까지의 포장, 보도 턱, 건물과 식재는 카카오맵 로드뷰를 참고했다. 도로 폭과 차선은 사진을 게임 속 주행 위치와 대조해 맞췄다. [교수회관 진입로 로드뷰](https://map.kakao.com/link/roadview/37.455989,126.955211) [서울대학교 교수회관 오시는 길](https://www.snufacultyclub.com/sub01/sub03)

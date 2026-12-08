@@ -84,7 +84,7 @@ async function start() {
   activity.textContent = "주행 엔진 준비 중";
   // Start the first two downloads as soon as the manifest arrives, while WebAssembly initializes.
   const moduleReady = initEngine();
-  const manifestReady = getManifest(9);
+  const manifestReady = getManifest(10);
   const [module, manifest] = await Promise.all([moduleReady, manifestReady, manifestReady.then(
     manifest => loadGameFiles(moduleReady.then(module => module.FS), manifest, showProgress))]);
   if (failure) return;
