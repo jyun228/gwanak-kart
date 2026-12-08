@@ -11,6 +11,8 @@ const retry = document.getElementById("retry");
 const fullscreen = document.getElementById("fullscreen");
 const engineRoot = new URL("./engine/", import.meta.url);
 const title = document.title;
+const courseSummary = document.getElementById("course-summary");
+const modernSummary = courseSummary.textContent;
 let failure;
 let running = false;
 
@@ -42,12 +44,21 @@ function initEngine() {
     function engineMessage(message, log) {
       log("[STK]", message);
       const text = String(message).replace(/\x1b\[[0-9;]*m/g, "");
+      if (text.includes("CampusRoute:")) {
+        const historical = /1978 route active: \d+ sectors, ([\d.]+) m\./.exec(text);
+        if (historical) {
+          const km = (Number(historical[1]) / 1000).toFixed(2);
+          courseSummary.textContent = `1978년 관악캠퍼스 / ${km} km 타임어택`;
+        } else if (text.includes("Modern route active:") || text.includes("1978 route ready:")) {
+          courseSummary.textContent = modernSummary;
+        }
+      }
       if (/\[fatal\s*\]|Aborting SuperTuxKart/i.test(text)) fail(new Error(text));
     }
     const module = {
       canvas,
       noInitialRun: true,
-      locateFile: name => new URL(name === "supertuxkart.wasm" ? "supertuxkart-v12.wasm" : name, engineRoot).href,
+      locateFile: name => new URL(name === "supertuxkart.wasm" ? "supertuxkart-v13.wasm" : name, engineRoot).href,
       wgTrackReady: () => 1,
       print: message => engineMessage(message, console.info),
       printErr: message => engineMessage(message, console.warn),
@@ -59,7 +70,7 @@ function initEngine() {
       },
     };
     window.Module = module;
-    script.src = new URL("supertuxkart-v12.js", engineRoot).href;
+    script.src = new URL("supertuxkart-v13.js", engineRoot).href;
     script.onerror = () => reject(new Error("주행 엔진 파일을 받지 못했습니다. 연결 상태를 확인해 주세요."));
     document.head.appendChild(script);
   });
@@ -84,7 +95,7 @@ async function start() {
   activity.textContent = "주행 엔진 준비 중";
   // Start the first two downloads as soon as the manifest arrives, while WebAssembly initializes.
   const moduleReady = initEngine();
-  const manifestReady = getManifest(10);
+  const manifestReady = getManifest(11);
   const [module, manifest] = await Promise.all([moduleReady, manifestReady, manifestReady.then(
     manifest => loadGameFiles(moduleReady.then(module => module.FS), manifest, showProgress))]);
   if (failure) return;
