@@ -45,3 +45,5 @@ footer a { font-size: .78rem; color: #b5c8bd; }
 @media (hover: none) { .keyboard-hint { display: block; } }
 @media (max-width: 580px) { .controls { align-items: flex-start; } .controls ul { gap: .45rem .7rem; } header { margin-bottom: .85rem; } }
 @media (max-height: 550px) and (orientation: landscape) { main { padding: 8px; } header { margin: 0 0 6px; } header p { display: none; } #stage { max-height: 82vh; } }
+
+#canvas.campus-archive { filter: grayscale(1); }
