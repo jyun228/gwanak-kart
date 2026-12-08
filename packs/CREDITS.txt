@@ -28,11 +28,15 @@ fir_tree.png, tree_b.png, tree_c.png, tree_d.png는 SuperTuxKart Black Forest의
 
 1978년 정문 설치 사진을 보면 삼각형을 이루는 두 기둥 사이로 차도가 지난다. 사진에서 기둥과 차선의 폭을 비교해 정문 크기를 정하고, 게임의 차도가 그 아래를 지나도록 위치를 맞췄다. 중앙도서관 옛 본관은 1972년 도면과 서쪽 입면의 차양 기록을, 행정관은 학교가 공개한 초기 외관을 참고했다. [1978년 정문 사진, 인쇄면 44~45쪽](https://en.snu.ac.kr/webdata/uploads/eng/file/2020/02/SNU_in_Photos_for_Download_2018.pdf#page=23) [중앙도서관 본관 설계와 차양](https://friends.snu.ac.kr/?page_id=25) [행정관의 건축과 변천](https://www.snu.ac.kr/snunow/snu_story?bbsidx=123072&md=v)
 
-1975년 1월 항공사진으로 초기 중앙도서관, 인문관, 사범관, 자연계 강의동과 대운동장의 배치를 대조했다. 3월 등교 사진의 어린 가로수와 통학버스 창틀, 10월 자하연 사진의 산책로와 벤치를 참고해 모델을 만들었다. 정문의 황토색은 1978년 3월 설치 당시 기록을 따랐다. 초기 관악사의 2층 건물과 북동쪽 주거 구역은 종합캠퍼스 건설 기록을 참고했다. 사진 원본은 게임에 넣지 않았다. [서울대학교 70주년 사진집, 인쇄면 28~35쪽](https://en.snu.ac.kr/webdata/uploads/eng/file/2020/02/SNU_in_Photos_for_Download_2018.pdf#page=15) [서울대 정문 기록](https://snu.ac.kr/about/history/history_record?bbsidx=134457&md=v) [관악캠퍼스 조성 기록](https://www.seoul.ac.kr/about/history/history_record?bbsidx=132625&md=v) [서울대학교 60년사](https://www.snu.ac.kr/webdata/uploads/kor/file/2020/02/snu60th.pdf#page=120)
+1975년 1월 항공사진으로 초기 중앙도서관, 인문관, 사범관, 자연계 강의동과 대운동장의 배치를 대조했다. 3월 등교 사진의 어린 가로수와 통학버스 창틀, 10월 자하연 사진의 산책로와 벤치를 참고해 모델을 만들었다. 정문의 색에 관한 학교 기록이 서로 달라, 흑백 사진에서 보이는 철판과 하늘의 명암 차이를 기준으로 삼았다. 초기 관악사의 2층 건물과 북동쪽 주거 구역은 종합캠퍼스 건설 기록을 참고했다. 사진 원본은 게임에 넣지 않았다. [서울대학교 70주년 사진집, 인쇄면 28~35쪽](https://en.snu.ac.kr/webdata/uploads/eng/file/2020/02/SNU_in_Photos_for_Download_2018.pdf#page=15) [서울대 정문 기록](https://snu.ac.kr/about/history/history_record?bbsidx=134457&md=v) [관악캠퍼스 조성 기록](https://www.seoul.ac.kr/about/history/history_record?bbsidx=132625&md=v) [서울대학교 60년사](https://www.snu.ac.kr/webdata/uploads/kor/file/2020/02/snu60th.pdf#page=120)
 
 옛 교수회관의 낮은 지붕과 튀어나온 현관은 관악캠퍼스 조성 당시 사진과 개축 전 사진을 참고했다. 같은 각도의 1978년 사진을 찾지 못해 두 기록에서 공통으로 보이는 건물 형태를 살렸다. [조성 당시 교수회관 방향 사진, 1973년 추정](https://archives.snu.ac.kr/DAS/H/H6/1/H6_1_01_P01.do?p_itidx=29881&p_itnumber=IT-2022-00052) [교수회관 개축 전후 사진](https://www.snu.ac.kr/snunow/snu_story?bbsidx=75745&md=v)
 
-1978년의 정확한 도로 측량도와 건물별 입면도를 확보하지 못한 구간은 오늘의 순환도로 선형을 따라 재구성했다. 수위실, 교사 연결교, 발전소 굴뚝의 세부 형태와 기숙사 배치, 공사장의 구조물, 수목의 위치와 버스의 도색 및 운행 경로는 추정이다.
+서울시 1978년 항공사진에서 대운동장 옆길, 중앙도서관과 행정관 진입로, 공대 공사장 남쪽 도로와 관악사 앞 갈림길을 확인했다. 공사장 남쪽에서 동쪽 길과 만날 때까지 약 420m에 걸쳐 도로 중심을 51개 지점으로 기록했다. 과거의 카트와 통학버스는 이 길로 돌아간다. 길의 폭, 경사와 턱 높이는 게임 지형에 맞춰 추정했다. 버스의 대수와 배차도 게임에서 정했다. [스마트서울맵 1978년 항공사진](https://map.seoul.go.kr/smgis2/short/6NZBs)
+
+1978년 항공사진에서는 공학관 예정지에 이미 여러 동의 윤곽이 보인다. 공대에는 1977년 3월 특별지원이 결정됐고, 실제 이전은 1979년 6월부터 1980년 2월까지 이루어졌다. 이에 따라 건설 중인 동과 빈 작업장을 한 부지에 섞어 배치했다. 1979년 아크로폴리스 사진은 중앙부의 긴 계단, 잔디띠와 외벽의 창을 읽는 데 참고했다. 당시 13동은 가정학관이었다. [서울공대 70년사, 인쇄면 64~65쪽](https://eng.snu.ac.kr/sites/default/files/0229%20%EC%84%9C%EC%9A%B8%EA%B3%B5%EB%8C%80%20%EC%B7%A8%ED%95%A9%EB%B3%B8_%ED%81%AC%EA%B8%B0%EC%B6%95%EC%86%8C.pdf#page=34) [서울대 중앙도서관 소장 아크로폴리스 사진](https://www.snua.or.kr/magazine?md=v&seqidx=11958) [13동 가정학관 기록](https://archives.snu.ac.kr/DAS/H/H6/2/H6_2_02_P01.do?p_aridx=1961&p_arnumber=AR-2022-00054)
+
+관악사와 파워플랜트 인근은 1978년 영상에서 판독한 윤곽을 기준으로 재구성했다. 낮은 직사각형 시설의 용도, 지붕 아래 가려진 외벽, 가로수의 정확한 수종과 나이, 하천 수량과 버스 운행 경로는 확인하지 못했다. 흙, 풀, 바위와 잎의 세부 무늬에는 다른 지역에서 촬영한 CC0 자료를 가공해 썼다. [Poly Haven 지표 자료와 라이선스](https://polyhaven.com/license) [paramecij의 식물 텍스처](https://opengameart.org/content/paramecijs-vegetation-base-texture-pack)
 
 ## 현재의 교수회관 진입로
 
