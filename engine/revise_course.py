@@ -10,7 +10,7 @@ import struct
 import xml.etree.ElementTree as ET
 from zipfile import ZipFile
 
-from compact_codecs import BLOCK, encode_b3d
+from compact_codecs import BLOCK, encode_b3d, encode_fields
 from pack_course import write_pack
 from stream_course import zip_bytes
 
@@ -161,6 +161,84 @@ def add_faculty(previous, track, output):
     (output/"manifest-v9.json").write_text(json.dumps(manifest,separators=(",",":")),encoding="utf8")
 
 
+def detail_campus(previous, track, output):
+    """Replace only changed v9 packs; returning players retain their other cached assets."""
+    manifest = json.loads((previous / "manifest-v9.json").read_bytes())
+    output.mkdir(parents=True, exist_ok=True)
+    prefix = "tracks/gwanak-loop/"
+    faculty = [obj for obj in ET.parse(track / "scene.xml").findall("object")
+               if obj.get("id","").startswith("faculty-")]
+    if not faculty:
+        raise ValueError("Missing faculty driveway scenery")
+    history = track / "campus-1978.xml"
+    models = sorted({obj.attrib["model"] for obj in ET.parse(history).findall("object")})
+    historical_files = [history, *(track / model for model in models)]
+    historical_files.extend(sorted(p for p in track.glob("era78-*.png") if p.name != "era78-impact.png"))
+    modern_files = [*sorted(track.glob("faculty-drive*.png")), track / "faculty-driveway.spm"]
+    def mesh_size(packed):
+        _, count = struct.unpack_from("<4sI", packed)
+        return len(packed)-8-count*BLOCK.size
+
+    def update_scene(raw):
+        scene = ET.fromstring(raw)
+        for node in scene.findall("object"):
+            if node.get("id","").startswith("faculty-"):
+                scene.remove(node)
+        scene.extend(faculty)
+        return ET.tostring(scene, encoding="utf-8", xml_declaration=True)
+
+    changed = set()
+    for row in manifest["packs"] + manifest["deferredPacks"] + manifest["sceneryPacks"]:
+        src = previous / row["file"]
+        series = src.stem.rsplit("-",1)[0]
+        if series not in ("campus-003","campus-005","campus-006","campus-009"):
+            if previous.resolve() != output.resolve(): shutil.copy2(src, output / src.name)
+            continue
+        entries = []
+        difference = 0
+        with ZipFile(BytesIO(zstd.decompress(src.read_bytes()))) as archive:
+            if series == "campus-009":
+                for file in historical_files:
+                    raw = file.read_bytes()
+                    name = prefix + file.name
+                    difference += len(raw)
+                    if file.suffix == ".spm":
+                        name += ".fields"
+                        raw = encode_fields(raw)
+                    entries.append((name,raw))
+                difference -= sum(item.file_size for item in archive.infolist())
+            else:
+                for name in archive.namelist():
+                    old = archive.read(name)
+                    raw = old
+                    filename = name.removeprefix(prefix)
+                    if filename in ("campus.b3d.lanes","roadside-avenue-1--4.b3d.lanes"):
+                        mesh = (track / filename.removesuffix(".lanes")).read_bytes()
+                        difference += len(mesh)-mesh_size(old)
+                        raw = encode_b3d(mesh)
+                        changed.add(filename)
+                    elif filename in ("scene.xml","materials.xml","faculty-branch.xml","faculty-warning.png"):
+                        raw = update_scene(old) if filename == "scene.xml" else (track / filename).read_bytes()
+                        difference += len(raw)-len(old)
+                        changed.add(filename)
+                    entries.append((name,raw))
+                if series == "campus-003":
+                    for file in modern_files:
+                        raw = file.read_bytes()
+                        difference += len(raw)
+                        entries.append((prefix+file.name,raw))
+        row.update(write_pack(output,series,zip_bytes(entries)))
+        manifest["vfsBytes"] += difference
+    if changed != {"campus.b3d.lanes","roadside-avenue-1--4.b3d.lanes","scene.xml","materials.xml",
+                   "faculty-branch.xml","faculty-warning.png"}:
+        raise ValueError(f"Incomplete v9 campus layout: {changed}")
+    manifest["version"] = 10
+    (output/"manifest-v10.json").write_text(json.dumps(manifest,separators=(",",":")),encoding="utf8")
+    shutil.copy2(track/"CREDITS.md",output/"CREDITS.txt")
+
+
+
+
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     for key in ("previous","track","output"): parser.add_argument(key,type=Path)
@@ -168,5 +246,6 @@ if __name__=="__main__":
     parser.add_argument("--history", action="store_true", help="Add the 1978 campus to a v6 site")
     parser.add_argument("--strike", action="store_true", help="Add the lightning impact atlas to a v7 site")
     parser.add_argument("--faculty", action="store_true", help="Open the faculty driveway on a v8 site")
+    parser.add_argument("--detail-campus", action="store_true", help="Update the faculty driveway and the historical campus on a v9 site")
     args=parser.parse_args()
-    (add_faculty if args.faculty else add_strike if args.strike else add_history if args.history else add_speedometer if args.speedometer else build)(args.previous,args.track,args.output)
+    (detail_campus if args.detail_campus else add_faculty if args.faculty else add_strike if args.strike else add_history if args.history else add_speedometer if args.speedometer else build)(args.previous,args.track,args.output)
