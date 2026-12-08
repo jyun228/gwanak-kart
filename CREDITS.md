@@ -23,3 +23,9 @@ fir_tree.png, tree_b.png, tree_c.png, tree_d.png는 SuperTuxKart Black Forest의
 도로 양쪽의 가로수, 주차 구간과 차선은 카카오맵 로드뷰에서 확인한 모습을 바탕으로 모델링했다. [서울대학교 정문 로드뷰](https://map.kakao.com/link/roadview/37.46676,126.94809)
 
 음악과 자하연 분수의 물보라 입자는 SuperTuxKart 1.5의 공용 리소스를 사용한다. [에셋 라이선스 안내](https://supertuxkart.net/Licensing)
+
+## 1978년 관악캠퍼스
+
+1975년 1월 항공사진으로 초기 중앙도서관, 인문관, 사범관, 자연계 강의동과 대운동장의 배치를 대조했다. 3월 등교 사진의 어린 가로수와 통학버스 창틀, 10월 자하연 사진의 산책로와 벤치를 참고해 모델을 만들었다. 정문의 황토색은 1978년 3월 설치 당시 기록을 따랐다. 초기 관악사의 2층 건물과 북동쪽 주거 구역은 종합캠퍼스 건설 기록을 참고했다. 사진 원본은 게임에 넣지 않았다. [서울대학교 70주년 사진집, 인쇄면 28~35쪽](https://en.snu.ac.kr/webdata/uploads/eng/file/2020/02/SNU_in_Photos_for_Download_2018.pdf#page=15) [서울대 정문 기록](https://snu.ac.kr/about/history/history_record?bbsidx=134457&md=v) [관악캠퍼스 조성 기록](https://www.seoul.ac.kr/about/history/history_record?bbsidx=132625&md=v) [서울대학교 60년사](https://www.snu.ac.kr/webdata/uploads/kor/file/2020/02/snu60th.pdf#page=120)
+
+1978년의 정확한 도로 측량도와 건물별 입면도를 확보하지 못한 구간은 오늘의 순환도로 선형을 따라 재구성했다. 공사 부지의 구조물, 외벽 색, 수목의 위치와 버스 도색 및 운행 경로는 게임을 위한 추정이다.
