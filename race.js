@@ -47,7 +47,7 @@ function initEngine() {
     const module = {
       canvas,
       noInitialRun: true,
-      locateFile: name => new URL(name === "supertuxkart.wasm" ? "supertuxkart-v7.wasm" : name, engineRoot).href,
+      locateFile: name => new URL(name === "supertuxkart.wasm" ? "supertuxkart-v8.wasm" : name, engineRoot).href,
       wgTrackReady: () => 1,
       print: message => engineMessage(message, console.info),
       printErr: message => engineMessage(message, console.warn),
@@ -59,7 +59,7 @@ function initEngine() {
       },
     };
     window.Module = module;
-    script.src = new URL("supertuxkart-v7.js", engineRoot).href;
+    script.src = new URL("supertuxkart-v8.js", engineRoot).href;
     script.onerror = () => reject(new Error("주행 엔진 파일을 받지 못했습니다. 연결 상태를 확인해 주세요."));
     document.head.appendChild(script);
   });
