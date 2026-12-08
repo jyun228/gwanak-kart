@@ -94,9 +94,28 @@ def add_speedometer(previous, track, output):
     (output / "manifest-v6.json").write_text(json.dumps(manifest, separators=(",", ":")), encoding="utf8")
 
 
+def add_history(previous, track, output):
+    manifest = json.loads((previous / "manifest-v6.json").read_bytes())
+    output.mkdir(parents=True, exist_ok=True)
+    if previous.resolve() != output.resolve():
+        for row in manifest["packs"] + manifest["deferredPacks"] + manifest["sceneryPacks"]:
+            shutil.copy2(previous / row["file"], output / row["file"])
+    scene = track / "campus-1978.xml"
+    models = {item.get("model") for item in ET.parse(scene).findall("object")}
+    files = [scene] + [track / name for name in sorted(models)] + sorted(track.glob("era78-*.png"))
+    entries = [("tracks/gwanak-loop/" + file.name, file.read_bytes()) for file in files]
+    manifest["packs"].append(write_pack(output, "campus-009", zip_bytes(entries)))
+    manifest["vfsBytes"] += sum(len(data) for _, data in entries)
+    manifest["version"] = 7
+    shutil.copy2(track / "CREDITS.md", output / "CREDITS.txt")
+    (output / "manifest-v7.json").write_text(json.dumps(manifest, separators=(",", ":")), encoding="utf8")
+    print("Historical scenery pack:", manifest["packs"][-1]["bytes"], "bytes")
+
+
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     for key in ("previous","track","output"): parser.add_argument(key,type=Path)
     parser.add_argument("--speedometer", action="store_true", help="Add the digital instrument to a v5 site")
+    parser.add_argument("--history", action="store_true", help="Add the 1978 campus to a v6 site")
     args=parser.parse_args()
-    (add_speedometer if args.speedometer else build)(args.previous,args.track,args.output)
+    (add_history if args.history else add_speedometer if args.speedometer else build)(args.previous,args.track,args.output)
