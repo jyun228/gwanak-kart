@@ -328,6 +328,41 @@ def add_historical_fence(previous, track, output):
         shutil.copy2(previous/"CREDITS.txt",output/"CREDITS.txt")
 
 
+def add_start_divider(previous, track, output):
+    """The web scene omits streamed objects. Preserve it and add only the divider."""
+    manifest=json.loads((previous/"manifest-v13.json").read_bytes())
+    output.mkdir(parents=True,exist_ok=True)
+    prefix="tracks/gwanak-loop/"
+    key=prefix+"scene.xml"
+    obj=ET.parse(track/"scene.xml").find("object[@id='gate-lane-divider']")
+    if obj is None or obj.get("shape")!="exact":
+        raise ValueError("Missing gate lane divider collision")
+    model=obj.attrib["model"]
+    mesh=(track/model).read_bytes()
+    updated=False
+    for row in manifest["packs"]+manifest["deferredPacks"]+manifest["sceneryPacks"]:
+        src=previous/row["file"]
+        if src.name.startswith("campus-006-"):
+            with ZipFile(BytesIO(zstd.decompress(src.read_bytes()))) as z:
+                old=z.read(key)
+                scene=ET.fromstring(old)
+                scene.append(obj)
+                raw=ET.tostring(scene,encoding="utf-8",xml_declaration=True)
+                entries=[(n,raw if n==key else z.read(n)) for n in z.namelist()]
+            entries.append((prefix+model,mesh))
+            manifest["vfsBytes"]+=len(raw)-len(old)+len(mesh)
+            row.update(write_pack(output,"campus-006",zip_bytes(entries)))
+            updated=True
+        elif previous.resolve()!=output.resolve():
+            shutil.copy2(src,output/src.name)
+    if not updated:
+        raise ValueError("Missing modern scene pack")
+    manifest["version"]=14
+    (output/"manifest-v14.json").write_text(json.dumps(manifest,separators=(",",":")),encoding="utf8")
+    if previous.resolve()!=output.resolve():
+        shutil.copy2(previous/"CREDITS.txt",output/"CREDITS.txt")
+
+
 def align_campus_sky(previous, track, output):
     """Replace the top of the shared panorama without invalidating other course packs."""
     manifest = json.loads((previous / "manifest-v11.json").read_bytes())
@@ -365,5 +400,6 @@ if __name__=="__main__":
     parser.add_argument("--historical-scenery", action="store_true", help="Update the 1978 reconstruction on a v10 site")
     parser.add_argument("--align-sky", action="store_true", help="Align the panorama above the 1978 connector on a v11 site")
     parser.add_argument("--historical-fence", action="store_true", help="Fence the historical driving surface on a v12 site")
+    parser.add_argument("--start-divider", action="store_true", help="Separate the gate lanes on a v13 site")
     args=parser.parse_args()
-    (add_historical_fence if args.historical_fence else align_campus_sky if args.align_sky else refresh_historical_scenery if args.historical_scenery else detail_campus if args.detail_campus else add_faculty if args.faculty else add_strike if args.strike else add_history if args.history else add_speedometer if args.speedometer else build)(args.previous,args.track,args.output)
+    (add_start_divider if args.start_divider else add_historical_fence if args.historical_fence else align_campus_sky if args.align_sky else refresh_historical_scenery if args.historical_scenery else detail_campus if args.detail_campus else add_faculty if args.faculty else add_strike if args.strike else add_history if args.history else add_speedometer if args.speedometer else build)(args.previous,args.track,args.output)
