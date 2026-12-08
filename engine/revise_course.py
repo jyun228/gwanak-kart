@@ -299,6 +299,35 @@ def refresh_historical_scenery(previous, track, output):
     shutil.copy2(track/"CREDITS.md",output/"CREDITS.txt")
 
 
+def add_historical_fence(previous, track, output):
+    manifest = json.loads((previous / "manifest-v12.json").read_bytes())
+    output.mkdir(parents=True, exist_ok=True)
+    prefix = "tracks/gwanak-loop/"
+    mesh = (track / "era78-road.spm").read_bytes()
+    panel = (track / "era78-road-fence.png").read_bytes()
+    key = prefix + "era78-road.spm.fields"
+    found = False
+    for row in manifest["packs"] + manifest["deferredPacks"] + manifest["sceneryPacks"]:
+        src = previous / row["file"]
+        if src.name.startswith("campus-009-"):
+            with ZipFile(BytesIO(zstd.decompress(src.read_bytes()))) as archive:
+                old_size = struct.unpack_from("<I", archive.read(key), 4)[0]
+                entries = [(n, encode_fields(mesh) if n == key else archive.read(n))
+                           for n in archive.namelist()]
+            entries.append((prefix + "era78-road-fence.png", panel))
+            manifest["vfsBytes"] += len(mesh) - old_size + len(panel)
+            row.update(write_pack(output, "campus-009", zip_bytes(entries)))
+            found = True
+        elif previous.resolve() != output.resolve():
+            shutil.copy2(src, output / src.name)
+    if not found:
+        raise ValueError("Missing historical road pack")
+    manifest["version"] = 13
+    (output/"manifest-v13.json").write_text(json.dumps(manifest,separators=(",",":")),encoding="utf8")
+    if previous.resolve() != output.resolve():
+        shutil.copy2(previous/"CREDITS.txt",output/"CREDITS.txt")
+
+
 def align_campus_sky(previous, track, output):
     """Replace the top of the shared panorama without invalidating other course packs."""
     manifest = json.loads((previous / "manifest-v11.json").read_bytes())
@@ -335,5 +364,6 @@ if __name__=="__main__":
     parser.add_argument("--detail-campus", action="store_true", help="Update the faculty driveway and the historical campus on a v9 site")
     parser.add_argument("--historical-scenery", action="store_true", help="Update the 1978 reconstruction on a v10 site")
     parser.add_argument("--align-sky", action="store_true", help="Align the panorama above the 1978 connector on a v11 site")
+    parser.add_argument("--historical-fence", action="store_true", help="Fence the historical driving surface on a v12 site")
     args=parser.parse_args()
-    (align_campus_sky if args.align_sky else refresh_historical_scenery if args.historical_scenery else detail_campus if args.detail_campus else add_faculty if args.faculty else add_strike if args.strike else add_history if args.history else add_speedometer if args.speedometer else build)(args.previous,args.track,args.output)
+    (add_historical_fence if args.historical_fence else align_campus_sky if args.align_sky else refresh_historical_scenery if args.historical_scenery else detail_campus if args.detail_campus else add_faculty if args.faculty else add_strike if args.strike else add_history if args.history else add_speedometer if args.speedometer else build)(args.previous,args.track,args.output)
