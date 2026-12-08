@@ -363,30 +363,37 @@ def add_start_divider(previous, track, output):
         shutil.copy2(previous/"CREDITS.txt",output/"CREDITS.txt")
 
 
-def align_campus_sky(previous, track, output):
-    """Replace the top of the shared panorama without invalidating other course packs."""
-    manifest = json.loads((previous / "manifest-v11.json").read_bytes())
+def replace_course_asset(previous, track, output, *, version, series, asset):
+    manifest = json.loads((previous / f"manifest-v{version - 1}.json").read_bytes())
     output.mkdir(parents=True, exist_ok=True)
-    entry = "tracks/gwanak-loop/gwanak-sky-top.jpg"
-    top = (track / "gwanak-sky-top.jpg").read_bytes()
+    entry = "tracks/gwanak-loop/" + asset
+    replacement = (track / asset).read_bytes()
     updated = False
     for row in manifest["packs"] + manifest["sceneryPacks"] + manifest["deferredPacks"]:
         src = previous / row["file"]
-        if not src.name.startswith("campus-004-"):
+        if not src.name.startswith(series + "-"):
             if previous.resolve() != output.resolve():
                 shutil.copy2(src, output / src.name)
             continue
         with ZipFile(BytesIO(zstd.decompress(src.read_bytes()))) as archive:
-            manifest["vfsBytes"] += len(top) - archive.getinfo(entry).file_size
-            entries = [(k, top if k == entry else archive.read(k)) for k in archive.namelist()]
-        row.update(write_pack(output, "campus-004", zip_bytes(entries)))
+            manifest["vfsBytes"] += len(replacement) - archive.getinfo(entry).file_size
+            entries = [(k, replacement if k == entry else archive.read(k)) for k in archive.namelist()]
+        row.update(write_pack(output, series, zip_bytes(entries)))
         updated = True
     if not updated:
-        raise ValueError("Missing campus sky pack")
-    manifest["version"] = 12
-    (output / "manifest-v12.json").write_text(json.dumps(manifest,separators=(",",":")),encoding="utf8")
+        raise ValueError(f"Missing pack for {asset}")
+    manifest["version"] = version
+    (output / f"manifest-v{version}.json").write_text(json.dumps(manifest,separators=(",",":")),encoding="utf8")
     if previous.resolve() != output.resolve():
         shutil.copy2(previous / "CREDITS.txt", output / "CREDITS.txt")
+
+
+def align_campus_sky(previous, track, output):
+    replace_course_asset(previous, track, output, version=12, series="campus-004", asset="gwanak-sky-top.jpg")
+
+
+def trim_gate_verge(previous, track, output):
+    replace_course_asset(previous, track, output, version=15, series="campus-003", asset="course-verge-12.spm")
 
 
 if __name__=="__main__":
@@ -401,5 +408,6 @@ if __name__=="__main__":
     parser.add_argument("--align-sky", action="store_true", help="Align the panorama above the 1978 connector on a v11 site")
     parser.add_argument("--historical-fence", action="store_true", help="Fence the historical driving surface on a v12 site")
     parser.add_argument("--start-divider", action="store_true", help="Separate the gate lanes on a v13 site")
+    parser.add_argument("--gate-verge", action="store_true", help="Trim the verge at the gate fork on a v14 site")
     args=parser.parse_args()
-    (add_start_divider if args.start_divider else add_historical_fence if args.historical_fence else align_campus_sky if args.align_sky else refresh_historical_scenery if args.historical_scenery else detail_campus if args.detail_campus else add_faculty if args.faculty else add_strike if args.strike else add_history if args.history else add_speedometer if args.speedometer else build)(args.previous,args.track,args.output)
+    (trim_gate_verge if args.gate_verge else add_start_divider if args.start_divider else add_historical_fence if args.historical_fence else align_campus_sky if args.align_sky else refresh_historical_scenery if args.historical_scenery else detail_campus if args.detail_campus else add_faculty if args.faculty else add_strike if args.strike else add_history if args.history else add_speedometer if args.speedometer else build)(args.previous,args.track,args.output)
