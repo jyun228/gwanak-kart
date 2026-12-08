@@ -127,11 +127,46 @@ def add_strike(previous, track, output):
     (output / "manifest-v8.json").write_text(json.dumps(manifest, separators=(",", ":")), encoding="utf8")
 
 
+def add_faculty(previous, track, output):
+    manifest = json.loads((previous/"manifest-v8.json").read_bytes())
+    output.mkdir(parents=True, exist_ok=True)
+    prefix = "tracks/gwanak-loop/"
+    found = False
+    for row in manifest["packs"] + manifest["deferredPacks"] + manifest["sceneryPacks"]:
+        src = previous/row["file"]
+        if src.name.startswith("campus-"):
+            with ZipFile(BytesIO(zstd.decompress(src.read_bytes()))) as archive:
+                key = prefix + "campus.b3d.lanes"
+                if key in archive.namelist():
+                    entries = [(n,archive.read(n)) for n in archive.namelist()]
+                    raw = (track/"campus.b3d").read_bytes()
+                    old = dict(entries)[key]
+                    _, blocks = struct.unpack_from("<4sI",old)
+                    manifest["vfsBytes"] += len(raw)-(len(old)-8-blocks*BLOCK.size)
+                    entries = [(n, encode_b3d(raw) if n == key else data) for n,data in entries]
+                    for filename in ("faculty-branch.xml","faculty-warning.png"):
+                        payload = (track/filename).read_bytes()
+                        entries.append((prefix+filename,payload))
+                        manifest["vfsBytes"] += len(payload)
+                    row.update(write_pack(output,src.stem.rsplit("-",1)[0],zip_bytes(entries)))
+                    found = True
+                    continue
+        if previous.resolve() != output.resolve():
+            shutil.copy2(src,output/src.name)
+    if not found:
+        raise ValueError("The campus collision mesh is missing")
+    if previous.resolve() != output.resolve():
+        shutil.copy2(previous/"CREDITS.txt",output/"CREDITS.txt")
+    manifest["version"] = 9
+    (output/"manifest-v9.json").write_text(json.dumps(manifest,separators=(",",":")),encoding="utf8")
+
+
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     for key in ("previous","track","output"): parser.add_argument(key,type=Path)
     parser.add_argument("--speedometer", action="store_true", help="Add the digital instrument to a v5 site")
     parser.add_argument("--history", action="store_true", help="Add the 1978 campus to a v6 site")
     parser.add_argument("--strike", action="store_true", help="Add the lightning impact atlas to a v7 site")
+    parser.add_argument("--faculty", action="store_true", help="Open the faculty driveway on a v8 site")
     args=parser.parse_args()
-    (add_strike if args.strike else add_history if args.history else add_speedometer if args.speedometer else build)(args.previous,args.track,args.output)
+    (add_faculty if args.faculty else add_strike if args.strike else add_history if args.history else add_speedometer if args.speedometer else build)(args.previous,args.track,args.output)
