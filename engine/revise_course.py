@@ -299,6 +299,32 @@ def refresh_historical_scenery(previous, track, output):
     shutil.copy2(track/"CREDITS.md",output/"CREDITS.txt")
 
 
+def align_campus_sky(previous, track, output):
+    """Replace the top of the shared panorama without invalidating other course packs."""
+    manifest = json.loads((previous / "manifest-v11.json").read_bytes())
+    output.mkdir(parents=True, exist_ok=True)
+    entry = "tracks/gwanak-loop/gwanak-sky-top.jpg"
+    top = (track / "gwanak-sky-top.jpg").read_bytes()
+    updated = False
+    for row in manifest["packs"] + manifest["sceneryPacks"] + manifest["deferredPacks"]:
+        src = previous / row["file"]
+        if not src.name.startswith("campus-004-"):
+            if previous.resolve() != output.resolve():
+                shutil.copy2(src, output / src.name)
+            continue
+        with ZipFile(BytesIO(zstd.decompress(src.read_bytes()))) as archive:
+            manifest["vfsBytes"] += len(top) - archive.getinfo(entry).file_size
+            entries = [(k, top if k == entry else archive.read(k)) for k in archive.namelist()]
+        row.update(write_pack(output, "campus-004", zip_bytes(entries)))
+        updated = True
+    if not updated:
+        raise ValueError("Missing campus sky pack")
+    manifest["version"] = 12
+    (output / "manifest-v12.json").write_text(json.dumps(manifest,separators=(",",":")),encoding="utf8")
+    if previous.resolve() != output.resolve():
+        shutil.copy2(previous / "CREDITS.txt", output / "CREDITS.txt")
+
+
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     for key in ("previous","track","output"): parser.add_argument(key,type=Path)
@@ -308,5 +334,6 @@ if __name__=="__main__":
     parser.add_argument("--faculty", action="store_true", help="Open the faculty driveway on a v8 site")
     parser.add_argument("--detail-campus", action="store_true", help="Update the faculty driveway and the historical campus on a v9 site")
     parser.add_argument("--historical-scenery", action="store_true", help="Update the 1978 reconstruction on a v10 site")
+    parser.add_argument("--align-sky", action="store_true", help="Align the panorama above the 1978 connector on a v11 site")
     args=parser.parse_args()
-    (refresh_historical_scenery if args.historical_scenery else detail_campus if args.detail_campus else add_faculty if args.faculty else add_strike if args.strike else add_history if args.history else add_speedometer if args.speedometer else build)(args.previous,args.track,args.output)
+    (align_campus_sky if args.align_sky else refresh_historical_scenery if args.historical_scenery else detail_campus if args.detail_campus else add_faculty if args.faculty else add_strike if args.strike else add_history if args.history else add_speedometer if args.speedometer else build)(args.previous,args.track,args.output)
