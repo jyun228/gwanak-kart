@@ -2514,10 +2514,18 @@ index ded8a53..0d0526a 100644
              std::string lib_id;
              std::string* lib_id_ptr = NULL;
 diff --git a/src/states_screens/race_gui.cpp b/src/states_screens/race_gui.cpp
-index bf437a1..9ff9728 100644
+index bf437a1..216c32d 100644
 --- a/src/states_screens/race_gui.cpp
 +++ b/src/states_screens/race_gui.cpp
-@@ -44,9 +44,11 @@ using namespace irr;
+@@ -23,6 +23,7 @@ using namespace irr;
+ 
+ #include <algorithm>
+ #include <limits>
++#include <cmath>
+ 
+ #include "challenges/story_mode_timer.hpp"
+ #include "challenges/unlock_manager.hpp"
+@@ -44,9 +45,11 @@ using namespace irr;
  #include "items/powerup_manager.hpp"
  #include "items/projectile_manager.hpp"
  #include "karts/abstract_kart.hpp"
@@ -2529,7 +2537,7 @@ index bf437a1..9ff9728 100644
  #include "karts/kart_properties_manager.hpp"
  #include "modes/capture_the_flag.hpp"
  #include "modes/follow_the_leader.hpp"
-@@ -148,6 +150,12 @@ RaceGUI::~RaceGUI()
+@@ -148,6 +151,15 @@ RaceGUI::~RaceGUI()
  void RaceGUI::init()
  {
      RaceGUIBase::init();
@@ -2539,10 +2547,13 @@ index bf437a1..9ff9728 100644
 +        m_boost_hud = irr_driver->getTexture(track->getTrackFile("gwanak-boost-hud.png"));
 +        m_boost_trails = irr_driver->getTexture(track->getTrackFile("gwanak-boost-trails.png"));
 +    }
++
++    if (track && file_manager->fileExists(track->getTrackFile("gwanak-speedometer.png")))
++        m_speed_hud = irr_driver->getTexture(track->getTrackFile("gwanak-speedometer.png"));
  
      m_animation_states.clear();
      m_animation_duration.clear();
-@@ -327,7 +335,7 @@ void RaceGUI::renderGlobal(float dt)
+@@ -327,7 +339,7 @@ void RaceGUI::renderGlobal(float dt)
          if(world->getPhase() == WorldStatus::GO_PHASE ||
             world->getPhase() == WorldStatus::MUSIC_PHASE)
          {
@@ -2551,7 +2562,7 @@ index bf437a1..9ff9728 100644
          }
      }
  
-@@ -802,6 +810,64 @@ void RaceGUI::drawEnergyMeter(int x, int y, const AbstractKart *kart,
+@@ -802,6 +814,64 @@ void RaceGUI::drawEnergyMeter(int x, int y, const AbstractKart *kart,
      int gauge_width        = (int)(GAUGEWIDTH*min_ratio);
      int gauge_height       = (int)(GAUGEWIDTH*min_ratio);
  
@@ -2616,7 +2627,66 @@ index bf437a1..9ff9728 100644
      float state = (float)(kart->getEnergy())
                  / kart->getKartProperties()->getNitroMax();
      if (state < 0.0f) state = 0.0f;
-@@ -1040,12 +1106,12 @@ void RaceGUI::drawSpeedEnergyRank(const AbstractKart* kart,
+@@ -1001,6 +1071,45 @@ void RaceGUI::drawRank(const AbstractKart *kart,
+ }   // drawRank
+ 
+ //-----------------------------------------------------------------------------
++#ifndef SERVER_ONLY
++static void drawCampusSpeedometer(video::ITexture* atlas, float metres_per_second,
++                                  const core::recti& viewport, float hud_scale)
++{
++    // Anchor to the viewport, including split screen and narrow aspect ratios.
++    const float scale = std::min(0.46f * hud_scale, viewport.getWidth() / 900.0f);
++    const int right = viewport.LowerRightCorner.X - int(14.0f * hud_scale);
++    const int top = viewport.LowerRightCorner.Y - int(13.0f * hud_scale + 141 * scale);
++    const int left = right - int(320 * scale);
++    const auto sprite = [&](int sx, int sy, int width, int height, int x, int y)
++    {
++        const core::recti dest(left + int(x * scale), top + int(y * scale),
++                               left + int((x + width) * scale), top + int((y + height) * scale));
++        draw2DImage(atlas, dest, core::recti(sx, sy, sx + width, sy + height),
++                    &viewport, nullptr, true);
++    };
++
++    const int kmh = int(std::lround(std::abs(metres_per_second) * 3.6f));
++    sprite(0, 0, 320, 141, 0, 0);
++    if (metres_per_second < 0.0f && kmh > 0)
++        sprite(352, 28, 47, 37, 239, 28);
++
++    // Right-align tabular digits. Zero is a single numeral at rest.
++    int value = kmh;
++    int x = 144;
++    do
++    {
++        const int digit = value % 10;
++        sprite((digit % 5) * 84, 168 + (digit / 5) * 116, 80, 112, x, 2);
++        x -= 66;
++        value /= 10;
++    }
++    while (value > 0);
++    const int fill = std::min(kmh, 300) * 274 / 300;
++    if (fill > 0)
++        sprite(0, 150, fill, 7, 22, 120);
++}
++#endif
++
+ /** Draws the speedometer, the display of available nitro, and
+  *  the rank of the kart (inside the speedometer).
+  *  \param kart The kart for which to show the data.
+@@ -1023,6 +1132,12 @@ void RaceGUI::drawSpeedEnergyRank(const AbstractKart* kart,
+                     (int)(viewport.LowerRightCorner.Y),
+                     kart, viewport, scaling);
+ 
++    if (m_speed_hud && World::getWorld()->getNumKarts() == 1)
++    {
++        drawCampusSpeedometer(m_speed_hud, kart->getSpeed(), viewport, min_ratio);
++        return;
++    }
++
+     // First draw the meter (i.e. the background )
+     // -------------------------------------------------------------------------
+     core::vector2df offset;
+@@ -1040,12 +1155,12 @@ void RaceGUI::drawSpeedEnergyRank(const AbstractKart* kart,
      // TODO: temporary workaround, shouldn't have to use
      // draw2DVertexPrimitiveList to render a simple rectangle
  
@@ -2632,10 +2702,10 @@ index bf437a1..9ff9728 100644
      // Draw the actual speed bar (if the speed is >0)
      // ----------------------------------------------
 diff --git a/src/states_screens/race_gui.hpp b/src/states_screens/race_gui.hpp
-index bd966e1..329c6a6 100644
+index bd966e1..280e276 100644
 --- a/src/states_screens/race_gui.hpp
 +++ b/src/states_screens/race_gui.hpp
-@@ -1,165 +1,167 @@
+@@ -1,165 +1,168 @@
 -//
 -//  SuperTuxKart - a fun racing game with go-kart
 -//  Copyright (C) 2004-2015 Steve Baker <sjbaker1@airmail.net>
@@ -2908,6 +2978,7 @@ index bd966e1..329c6a6 100644
 +    irr::video::ITexture *m_speed_meter_icon;
 +    irr::video::ITexture *m_boost_hud = nullptr;
 +    irr::video::ITexture *m_boost_trails = nullptr;
++    irr::video::ITexture *m_speed_hud = nullptr;
 +    irr::video::ITexture *m_speed_bar_icon;
 +
 +    /** Animation state: none, getting smaller (old value),

@@ -78,8 +78,25 @@ def build(previous, track, output):
     print("parked vehicles",len(parked),"start bytes",sum(p["bytes"] for p in packs))
 
 
+def add_speedometer(previous, track, output):
+    manifest = json.loads((previous / "manifest-v5.json").read_bytes())
+    output.mkdir(parents=True, exist_ok=True)
+    if previous.resolve() != output.resolve():
+        for p in manifest["packs"] + manifest["deferredPacks"] + manifest["sceneryPacks"]:
+            shutil.copy2(previous / p["file"], output / p["file"])
+        shutil.copy2(previous / "CREDITS.txt", output)
+    sprite = (track / "gwanak-speedometer.png").read_bytes()
+    # Ship only the new instrument to returning players with cached campus packs.
+    name = "tracks/gwanak-loop/gwanak-speedometer.png"
+    manifest["packs"].append(write_pack(output, "campus-008", zip_bytes([(name, sprite)])))
+    manifest["vfsBytes"] += len(sprite)
+    manifest["version"] = 6
+    (output / "manifest-v6.json").write_text(json.dumps(manifest, separators=(",", ":")), encoding="utf8")
+
+
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     for key in ("previous","track","output"): parser.add_argument(key,type=Path)
+    parser.add_argument("--speedometer", action="store_true", help="Add the digital instrument to a v5 site")
     args=parser.parse_args()
-    build(args.previous,args.track,args.output)
+    (add_speedometer if args.speedometer else build)(args.previous,args.track,args.output)
