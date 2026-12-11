@@ -21,6 +21,7 @@ button,kbd {background:#293a4a;border-color:#5b7185}
 @media (max-width:650px){#curtain{background-position:right center;background-size:auto 84%}#load-info{max-width:80%;margin:.8rem}}
 
 .route small {display:inline-block;margin-right:.18rem;font:600 .68rem/1.1 ui-monospace,monospace;opacity:.84}
+.route .kart-name {display:block;margin-top:.18rem;font-size:.78rem;font-weight:400}
 @media(max-width:650px){.route small{display:block;margin-bottom:.22rem}}
 
 footer {display:flex;gap:1rem}
