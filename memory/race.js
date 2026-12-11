@@ -12,7 +12,7 @@ const fullscreen = document.getElementById("fullscreen");
 const engineRoot = new URL("./engine/", import.meta.url);
 const title = document.title;
 const memoryLap = document.documentElement.dataset.course === "memory";
-const engineVersion = memoryLap ? 21 : 14;
+const engineVersion = memoryLap ? 22 : 14;
 const chapterNodes = Array.from(document.querySelectorAll("[data-chapter]"));
 let chapterTimeout;
 function showChapter(name) {
@@ -20,7 +20,7 @@ function showChapter(name) {
   if (!current || current.getAttribute("aria-current") === "step") return;
   const note = document.getElementById("chapter-note");
   if (note) {
-    note.textContent = current.textContent.trim();
+    note.textContent = Array.from(current.children, part => part.textContent).join(" / ");
     note.hidden = false;
     clearTimeout(chapterTimeout);
     chapterTimeout = setTimeout(() => { note.hidden = true; }, 2600);
@@ -116,7 +116,7 @@ async function start() {
   activity.textContent = "주행 엔진 준비 중";
   // Start the first two downloads as soon as the manifest arrives, while WebAssembly initializes.
   const moduleReady = initEngine();
-  const manifestReady = getManifest(memoryLap ? 19 : 15, !memoryLap);
+  const manifestReady = getManifest(memoryLap ? 20 : 15, !memoryLap);
   const [module, manifest] = await Promise.all([moduleReady, manifestReady, manifestReady.then(
     manifest => loadGameFiles(moduleReady.then(module => module.FS), manifest, showProgress))]);
   if (failure) return;

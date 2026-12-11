@@ -5,7 +5,11 @@ header p,.byline,.tip,footer a {color:#becbd7}
 .route {display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));padding:0;margin:0 0 10px;list-style:none;gap:4px 8px}
 .route li {padding:.45rem 0;color:#aebac7;font-size:.82rem;border-bottom:2px solid #526376;word-break:keep-all}
 .route [aria-current=step] {font-weight:700;color:#ffdf94;border-color:#f4bc59}
-.route small {display:block;font-weight:400;font-size:.73rem;margin-top:.12rem}
+.route small,.route strong,.route span {display:block}
+.route small {font-weight:400;font-size:.69rem;margin-bottom:.13rem}
+.route strong {font-size:.84rem;line-height:1.35;color:#e3eaf1}
+.route [aria-current=step] strong {color:#ffdf94}
+.route span {font-size:.72rem;font-weight:400;margin-top:.18rem}
 #stage {border:1px solid #667487;background:#0e1721}
 #curtain {background:#1f2f35 url("./grid.jpg") right 8% center / auto 91% no-repeat}
 .actions {display:flex;align-items:center;gap:.8rem;white-space:nowrap}
