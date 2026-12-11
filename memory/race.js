@@ -12,7 +12,7 @@ const fullscreen = document.getElementById("fullscreen");
 const engineRoot = new URL("./engine/", import.meta.url);
 const title = document.title;
 const memoryLap = document.documentElement.dataset.course === "memory";
-const engineVersion = memoryLap ? 22 : 14;
+const engineVersion = memoryLap ? 23 : 14;
 const chapterNodes = Array.from(document.querySelectorAll("[data-chapter]"));
 let chapterTimeout;
 function showChapter(name) {
@@ -117,9 +117,18 @@ async function start() {
   // Start the first two downloads as soon as the manifest arrives, while WebAssembly initializes.
   const moduleReady = initEngine();
   const manifestReady = getManifest(memoryLap ? 20 : 15, !memoryLap);
-  const [module, manifest] = await Promise.all([moduleReady, manifestReady, manifestReady.then(
-    manifest => loadGameFiles(moduleReady.then(module => module.FS), manifest, showProgress))]);
+  const presentationReady = memoryLap ? import("./memory-effects.js?v=1") : null;
+  const [module, manifest, presentation] = await Promise.all([moduleReady, manifestReady, presentationReady,
+    manifestReady.then(manifest => loadGameFiles(moduleReady.then(module => module.FS), manifest, showProgress))]);
   if (failure) return;
+  if (presentation) {
+    const lastChapter = chapterNodes[chapterNodes.length - 1];
+    const effects = presentation.createMemoryEffects(stage,
+      () => lastChapter?.getAttribute("aria-current") === "step",
+      () => module._wg_close_memory_race());
+    module.onMemoryRaceFrame = effects.frame;
+    module.onMemoryFinish = effects.finish;
+  }
   activity.textContent = memoryLap ? "마을 출발선을 준비하는 중" : "정문 출발선을 준비하는 중";
   progress.removeAttribute("value");
   detail.textContent = "";

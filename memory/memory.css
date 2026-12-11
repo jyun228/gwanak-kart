@@ -28,3 +28,28 @@ button,kbd {background:#293a4a;border-color:#5b7185}
 @media(max-width:650px){.route{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 footer {display:flex;gap:1rem}
+
+#boost-flow {position:absolute;inset:0;pointer-events:none}
+#connection-notice {
+  position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:clamp(205px,23%,290px);padding:3px 3px 7px;
+  border:1px solid #505b70;border-radius:5px;background:#f6f8fc;color:#1e2831;
+  box-shadow:0 2px 5px #101a2a88;font-family:Tahoma,"Malgun Gothic",sans-serif;
+  text-align:center;
+}
+#notice-title {
+  margin:0;border:1px solid #1862a1;border-radius:3px;
+  background:linear-gradient(#54bafa,#168ee8 45%,#0873c9);color:white;
+  font-size:clamp(10px,1.05vw,13px);line-height:1.5;font-weight:700;
+}
+#notice-message {display:flex;align-items:center;gap:8px;text-align:left;margin:10px 9px 12px;font-size:clamp(10px,1.05vw,13px);white-space:nowrap}
+#notice-message span {
+  display:inline-grid;place-items:center;flex:none;width:1.55em;height:1.55em;
+  border:1px solid #264911;border-radius:50%;background:radial-gradient(at 35% 25%,#bbdf79,#4f8c28 55%,#2d5a1b);
+  color:white;font:700 italic 13px Georgia,serif;
+}
+#notice-confirm {padding:2px 13px;border:1px solid #1476af;border-radius:4px;background:linear-gradient(#42bdf5,#0687d5);color:white;font-size:clamp(10px,1vw,12px);line-height:1.4}
+#notice-confirm:focus-visible {outline:2px solid #113e68;outline-offset:2px}
+#memory-ending {position:absolute;z-index:3;inset:0;background:#10151b;display:grid;align-content:center;justify-items:center;gap:20px}
+#memory-ending p {margin:0;color:#c2c8cf;font-size:clamp(.8rem,1.6vw,1.1rem);letter-spacing:.12em}
+#memory-ending a {color:#f0f3f7;text-underline-offset:.3em}
