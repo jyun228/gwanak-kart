@@ -1,11 +1,11 @@
 다시, 첫 코너
 제작 권정윤
 
-엔진과 기본 카트, 음악, 음향은 SuperTuxKart 1.5와 WebAssembly 포트를 사용했습니다.
+엔진, 음악과 음향은 SuperTuxKart 1.5와 WebAssembly 포트를 사용했습니다.
 https://github.com/supertuxkart/stk-code/tree/1.5
 https://github.com/wasmga-me/stk-code-wasm
 
-이 코스는 카트라이더를 추억하며 새로 설계한 팬 창작 코스입니다. 빌리지 손가락, 네모 산타의 비밀공간, 빌리지 고가의 질주 주행 영상을 참고해 도로와 배경을 만들었습니다.
+빌리지 손가락, 네모 산타의 비밀공간과 코리아 제주 해오름 다운힐을 추억하며 만든 팬 창작 코스입니다. 운전자와 막자 카트, 솔리드 PRO, 파라곤 9, 골든 스톰 블레이드 X를 떠올리며 만든 차체는 이 작품을 위해 새로 모델링했습니다. 참고 자료는 제품설명서에 실었습니다.
 fzstd 압축 해제기 라이선스는 ../fzstd-LICENSE.txt에 있습니다.
 
 
