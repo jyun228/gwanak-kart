@@ -1,0 +1,81 @@
+name: Publish kart games
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kart-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Collect active games, credits and source archives
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from hashlib import sha256
+          from pathlib import Path
+          import json
+          import re
+          import shutil
+
+          destination = Path("_site")
+          for prefix in (Path("."), Path("memory")):
+              scripts = (prefix / "race.js").read_text(encoding="utf8")
+              manifest_call = re.search(r"getManifest\(\s*(?:memoryLap\s*\?\s*)?(\d+)", scripts)
+              active_engine = re.search(r"supertuxkart-v(\d+)\.(?:wasm|js)", scripts)
+              if active_engine is None:
+                  active_engine = re.search(r"engineVersion\s*=\s*memoryLap\s*\?\s*(\d+)", scripts)
+              if manifest_call is None or active_engine is None:
+                  raise ValueError(f"Cannot identify active runtime in {prefix}/race.js")
+              manifest_path = prefix / "packs" / f"manifest-v{manifest_call[1]}.json"
+              manifest = json.loads(manifest_path.read_bytes())
+              files = {manifest_path, prefix/"packs"/"CREDITS.txt"}
+              files.update(p for p in prefix.iterdir() if p.is_file() and
+                           (p.name in (".nojekyll", "CNAME") or
+                            p.suffix in {".html", ".js", ".mjs", ".jpg", ".png", ".css", ".md", ".txt"}))
+              for p in (prefix / "engine").iterdir():
+                  if p.is_file() and (p.name == "COPYING" or p.suffix in {".zip", ".sh", ".md", ".patch", ".py"}):
+                      files.add(p)
+              for suffix in ("js", "wasm"):
+                  files.add(prefix / "engine" / f"supertuxkart-v{active_engine[1]}.{suffix}")
+              for key in ("packs", "deferredPacks", "sceneryPacks"):
+                  for pack in manifest[key]:
+                      filename = pack["file"]
+                      if Path(filename).name != filename:
+                          raise ValueError(f"Invalid pack path: {filename}")
+                      p = prefix / "packs" / filename
+                      if p.stat().st_size != pack["bytes"] or sha256(p.read_bytes()).hexdigest() != pack["sha256"]:
+                          raise ValueError(f"Pack checksum mismatch: {p}")
+                      files.add(p)
+              for p in files:
+                  out = destination / p
+                  out.parent.mkdir(parents=True, exist_ok=True)
+                  shutil.copyfile(p, out)
+              print(f"{prefix}: {len(files)} files, {sum(p.stat().st_size for p in files):,} bytes")
+          PY
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+          include-hidden-files: true
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@v4
