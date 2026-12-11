@@ -12,7 +12,7 @@ const fullscreen = document.getElementById("fullscreen");
 const engineRoot = new URL("./engine/", import.meta.url);
 const title = document.title;
 const memoryLap = document.documentElement.dataset.course === "memory";
-const engineVersion = memoryLap ? 20 : 14;
+const engineVersion = memoryLap ? 21 : 14;
 const chapterNodes = Array.from(document.querySelectorAll("[data-chapter]"));
 let chapterTimeout;
 function showChapter(name) {
@@ -63,7 +63,7 @@ function initEngine() {
     function engineMessage(message, log) {
       log("[STK]", message);
       const text = String(message).replace(/\x1b\[[0-9;]*m/g, "");
-      const chapter = memoryLap && /MemoryEra:\s*(village|alpine|city|reprise)\b/.exec(text);
+      const chapter = memoryLap && /MemoryEra:\s*([a-z0-9-]+)\b/.exec(text);
       if (chapter) showChapter(chapter[1]);
       if (!memoryLap && text.includes("CampusRoute:")) {
         const historical = /1978 route active: \d+ sectors, ([\d.]+) m\./.exec(text);
@@ -116,7 +116,7 @@ async function start() {
   activity.textContent = "주행 엔진 준비 중";
   // Start the first two downloads as soon as the manifest arrives, while WebAssembly initializes.
   const moduleReady = initEngine();
-  const manifestReady = getManifest(memoryLap ? 18 : 15, !memoryLap);
+  const manifestReady = getManifest(memoryLap ? 19 : 15, !memoryLap);
   const [module, manifest] = await Promise.all([moduleReady, manifestReady, manifestReady.then(
     manifest => loadGameFiles(moduleReady.then(module => module.FS), manifest, showProgress))]);
   if (failure) return;

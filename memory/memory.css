@@ -2,9 +2,10 @@
 main {max-width:1240px}
 header {margin:0 0 12px}
 header p,.byline,.tip,footer a {color:#becbd7}
-.route {display:flex;padding:0;margin:0 0 10px;list-style:none;gap:4px}
-.route li {flex:1;padding:.45rem 0;color:#aebac7;font-size:.82rem;border-bottom:2px solid #526376}
+.route {display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));padding:0;margin:0 0 10px;list-style:none;gap:4px 8px}
+.route li {padding:.45rem 0;color:#aebac7;font-size:.82rem;border-bottom:2px solid #526376;word-break:keep-all}
 .route [aria-current=step] {font-weight:700;color:#ffdf94;border-color:#f4bc59}
+.route small {display:block;font-weight:400;font-size:.73rem;margin-top:.12rem}
 #stage {border:1px solid #667487;background:#0e1721}
 #curtain {background:#1f2f35 url("./grid.jpg") right 8% center / auto 91% no-repeat}
 .actions {display:flex;align-items:center;gap:.8rem;white-space:nowrap}
@@ -20,8 +21,6 @@ button,kbd {background:#293a4a;border-color:#5b7185}
 #load-info progress {width:min(16rem,50vw)}
 @media (max-width:650px){#curtain{background-position:right center;background-size:auto 84%}#load-info{max-width:80%;margin:.8rem}}
 
-.route small {display:inline-block;margin-right:.18rem;font:600 .68rem/1.1 ui-monospace,monospace;opacity:.84}
-.route .kart-name {display:block;margin-top:.18rem;font-size:.78rem;font-weight:400}
-@media(max-width:650px){.route small{display:block;margin-bottom:.22rem}}
+@media(max-width:650px){.route{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 footer {display:flex;gap:1rem}
