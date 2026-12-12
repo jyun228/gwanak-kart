@@ -12,7 +12,7 @@ const fullscreen = document.getElementById("fullscreen");
 const engineRoot = new URL("./engine/", import.meta.url);
 const title = document.title;
 const memoryLap = document.documentElement.dataset.course === "memory";
-const engineVersion = memoryLap ? 23 : 14;
+const engineVersion = memoryLap ? 24 : 14;
 const chapterNodes = Array.from(document.querySelectorAll("[data-chapter]"));
 let chapterTimeout;
 function showChapter(name) {
