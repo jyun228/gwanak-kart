@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="376" viewBox="0 0 800 376" stroke-linejoin="round">
+  <title>RETIRE</title>
+  <defs>
+    <linearGradient id="ice" x2="0" y2="1">
+      <stop stop-color="#fff"/><stop offset=".48" stop-color="#f8feff"/>
+      <stop offset=".49" stop-color="#e1f4ff"/><stop offset=".83" stop-color="#99dcff"/>
+      <stop offset="1" stop-color="#42adff"/>
+    </linearGradient>
+    <linearGradient id="sun" x2=".14" y2="1">
+      <stop stop-color="#fffac1"/><stop offset=".23" stop-color="#ffe83f"/>
+      <stop offset=".5" stop-color="#ffd315"/><stop offset=".51" stop-color="#ffbd08"/>
+      <stop offset="1" stop-color="#ff6408"/>
+    </linearGradient>
+    <linearGradient id="silk">
+      <stop stop-color="#bdd7ee"/><stop offset=".28" stop-color="#fff"/>
+      <stop offset=".54" stop-color="#94a7c8"/><stop offset=".79" stop-color="#fff"/>
+      <stop offset="1" stop-color="#bed9f3"/>
+    </linearGradient>
+    <path id="flag" d="M404 63Q461 10 540 47C595 72 627 6 711 21Q676 51 669 104L395 139Z"/>
+    <path id="r" fill-rule="evenodd" d="M0 160V0H98L121 22V79L97 102L127 160H77L52 108H44V160ZM44 36V73H70L78 65V43L71 36Z"/>
+    <path id="e" d="M0 0H108L100 36H44V62H96L89 95H44V124H107L99 160H0Z"/>
+    <g id="re">
+      <use href="#r"/><use href="#e" x="138"/>
+    </g>
+    <g id="tire">
+      <path d="M254 0H378L371 39H335V160H290V39H247ZM387 0H432V160H387Z"/>
+      <use href="#r" x="447"/><use href="#e" x="585"/>
+    </g>
+    <g id="word"><use href="#re"/><use href="#tire"/></g>
+    <path id="trail" d="M80 344C210 305 494 259 764 255C648 264 387 302 273 341L283 326Q184 340 57 364Z"/>
+    <path id="glint" d="M0-37Q5-5 33 0Q5 5 0 37Q-5 5-33 0Q-5-5 0-37Z"/>
+  </defs>
+  <g fill="#f4fcff" stroke="#fff" stroke-width="17">
+    <path id="wind" d="M120 165L17 192L115 190ZM98 205L18 232L94 229ZM95 250L16 273L89 271Z"/>
+    <use href="#wind" stroke="#081636" stroke-width="8"/>
+  </g>
+  <use href="#flag" stroke="white" stroke-width="21"/>
+  <use href="#flag" fill="url(#silk)" stroke="#061434" stroke-width="12"/>
+  <g fill="#07152f">
+    <path d="M403 62Q425 42 451 39L440 72L397 94ZM488 37Q518 36 540 47L530 78L477 66ZM582 50Q606 44 629 32L613 66L570 84ZM667 18L712 20L684 52L650 53Z"/>
+    <path d="M440 72Q460 65 477 66L469 99L429 105ZM530 78Q551 88 570 84L558 116L520 112ZM613 66Q632 58 650 53L637 88L601 100Z"/>
+    <path d="M429 105L469 99L467 114L426 120ZM507 113L520 112L522 100ZM637 88L676 82L668 105L628 111Z"/>
+  </g>
+  <use href="#trail" stroke="white" stroke-width="20"/>
+  <use href="#trail" stroke="#061434" stroke-width="10" fill="#c70d31"/>
+  <g transform="translate(89 149) rotate(-6) skewX(-12)">
+    <g fill="#051536" stroke="#fff" stroke-width="36">
+      <use href="#word" y="13"/><use href="#word"/>
+    </g>
+    <use href="#word" y="13" stroke="#050f28" stroke-width="25"/>
+    <use href="#word" y="8" fill="#235094" stroke="#050f28" stroke-width="18"/>
+    <use href="#word" fill="#172b54" stroke="#050f28" stroke-width="17"/>
+    <path d="M39 32H82V82H39ZM486 32H529V82H486Z" fill="#050f28"/>
+    <use href="#re" y="4" fill="#dc4612"/><use href="#tire" y="4" fill="#1472d9"/>
+    <use href="#re" fill="url(#sun)"/><use href="#tire" fill="url(#ice)"/>
+    <g fill="#fff" opacity=".84">
+      <path id="shine" d="M5 42V5H92L13 13ZM143 40V5H232L151 13Z"/>
+      <use href="#shine" x="447"/>
+      <path d="M256 25L261 5H364L267 12ZM392 46V5H427L400 12Z"/>
+    </g>
+  </g>
+  <use href="#trail" fill="#fc203a" stroke="#071534" stroke-width="8"/>
+  <path fill="#ff9c96" d="M87 347C228 305 486 274 609 266Q328 295 87 347Z"/>
+  <g transform="translate(382 87) rotate(11)">
+    <use href="#glint" stroke="#fff" stroke-width="15"/>
+    <use href="#glint" fill="url(#sun)" stroke="#061434" stroke-width="8"/>
+    <use href="#glint" fill="#fff" transform="scale(.46)"/>
+  </g>
+</svg>
