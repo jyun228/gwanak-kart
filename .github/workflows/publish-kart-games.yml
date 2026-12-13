@@ -34,7 +34,7 @@ jobs:
               manifest_call = re.search(r"getManifest\(\s*(?:memoryLap\s*\?\s*)?(\d+)", scripts)
               active_engine = re.search(r"supertuxkart-v(\d+)\.(?:wasm|js)", scripts)
               if active_engine is None:
-                  active_engine = re.search(r"engineVersion\s*=\s*memoryLap\s*\?\s*(\d+)", scripts)
+                  active_engine = re.search(r"engineVersion\s*=\s*(?:memoryLap\s*\?\s*)?(\d+)", scripts)
               if manifest_call is None or active_engine is None:
                   raise ValueError(f"Cannot identify active runtime in {prefix}/race.js")
               manifest_path = prefix / "packs" / f"manifest-v{manifest_call[1]}.json"
@@ -43,6 +43,11 @@ jobs:
               files.update(p for p in prefix.iterdir() if p.is_file() and
                            (p.name in (".nojekyll", "CNAME") or
                             p.suffix in {".html", ".js", ".mjs", ".jpg", ".png", ".css", ".md", ".txt"}))
+              if prefix == Path("memory"):
+                  if (prefix / "circuit.svg").is_file():
+                      files.add(prefix / "circuit.svg")
+                  files.update(p for p in (prefix / "art").glob("*") if p.is_file() and
+                               p.suffix in {".svg", ".webp", ".png", ".woff", ".txt"})
               for p in (prefix / "engine").iterdir():
                   if p.is_file() and (p.name == "COPYING" or p.suffix in {".zip", ".sh", ".md", ".patch", ".py"}):
                       files.add(p)
