@@ -3,228 +3,41 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>RETIRE | 작품 소개와 조작법 | 권정윤</title>
+  <title>RETIRE | 작품 소개 | 권정윤</title>
   <link rel="icon" href="data:,">
   <style>
     body {
       margin: 0; background: #fff; color: #000;
-      font: 1.0625rem/1.8 system-ui, "Malgun Gothic", sans-serif;
+      font: 1.0625rem/1.82 system-ui, "Malgun Gothic", sans-serif;
       word-break: keep-all; overflow-wrap: anywhere;
     }
-    main { max-width: 44rem; margin: auto; padding: clamp(2rem,6vw,4.5rem) 6% 5rem; }
-    h1,h2,h3 { line-height: 1.4; letter-spacing: -.035em; text-wrap: balance; }
-    h1 { margin: 0; font-size: clamp(2rem,6vw,2.75rem); }
-    h1 + p { margin: .35rem 0 1.1rem; font-size: .91rem; }
-    h1 + p + p { font-size: .93em; margin-bottom: 1.8rem; }
-    h1 + p + p a { white-space: nowrap; display: inline-block; padding-block: .25rem; }
-    h2 { margin: 2.6rem 0 1rem; scroll-margin-top: 1.5rem; font-size: 1.4em; }
-    h3 { font-size: 1.12em; margin: 1.85rem 0 .55rem; }
-    p { margin: 0 0 1rem; text-wrap: pretty; }
-    a { color: inherit; text-underline-offset: .22em; }
-    a:hover,a:focus-visible { text-decoration-thickness: 2px; }
-    table { width: 100%; margin: 1rem 0 1.35rem; border-collapse: collapse; font-size: .94em; line-height: 1.6; }
-    th,td { text-align: left; padding: .48em .5em; vertical-align: top; }
-    th { border-block: 1px solid; }
-    th:first-child,td:first-child { padding-left: 0; width: 25%; }
-    th:nth-child(2) { width: 33%; }
-    th:last-child,td:last-child { padding-right: 0; }
-    table:nth-of-type(2) :is(th,td):first-child { width: 16%; }
-    table:nth-of-type(2) th:nth-child(2) { width: 52%; }
-    tbody tr:first-child td { padding-top: .7em; }
-    tr:last-child td { padding-bottom: .7em; }
-    tr:last-child td { border-bottom: 1px solid; }
-    details { margin-top: 1.6rem; border-block: 1px solid; }
-    summary { cursor: pointer; padding: .85rem 0; font-weight: 650; line-height: 1.55; }
-    details[open] summary { margin-bottom: .35rem; }
-    ul { padding-left: 1.15em; margin: 0 0 1rem; }
-    li { margin-bottom: .55em; }
+    main { max-width: 40rem; margin: auto; padding: clamp(2rem,5vw,4rem) 6% 3rem; }
+    h1 { margin: 0; font-size: clamp(2rem,5vw,2.6rem); line-height: 1.15; letter-spacing: -.035em; }
+    h1 + p { margin: .5rem 0 2rem; font-size: .97rem; }
+    p { margin: 0 0 1.24rem; text-wrap: pretty; }
     @media (max-width: 36rem) {
-      body { font-size: 1rem; line-height: 1.7; }
-      main { padding: 1.35rem 5% 3.5rem; }
-      h1 + p { font-size: .84rem; margin-bottom: .65rem; }
-      h1 + p + p { font-size: clamp(.8125rem,3.95vw,.95rem); margin-bottom: 1.35rem; }
-      h2 { font-size: 1.3em; margin-top: 2rem; }
-      th,td { padding-inline: .25em; }
-      table { font-size: clamp(.8125rem,3.95vw,.952rem); line-height: 1.5; }
-      table:first-of-type th:first-child, table:first-of-type td:first-child { width: 28%; }
-      table:first-of-type th:nth-child(2) { width: 31%; }
-      table:nth-of-type(2) th:nth-child(2) { width: 50%; }
+      body { font-size: 1rem; line-height: 1.72; }
+      main { padding: 1.6rem 5.5% 2rem; }
+      h1 + p { font-size: .92rem; margin-bottom: 1.4rem; }
     }
     @media print {
-      body { font-size: 10.5pt; line-height: 1.55; }
+      @page { size: A4; margin: 20mm 22mm; }
+      body { font-size: 11pt; line-height: 1.76; }
       main { padding: 0; max-width: none; }
-      h1,h2,h3,summary { break-after: avoid; }
-      h1 + p + p { display: none; }
-      details::details-content { content-visibility: visible; }
-      p,li,tr { break-inside: avoid; }
+      p { break-inside: avoid; }
     }
   </style>
 </head>
 <body>
   <main>
     <h1>RETIRE</h1>
-<p>제작 권정윤 | 1인용 레이싱 게임 | 7.01 km</p>
-<p><strong><a href="./index.html">게임 시작</a></strong>　<a href="#%EC%B2%98%EC%9D%8C-%EB%8B%AC%EB%A6%AC%EC%8B%A0%EB%8B%A4%EB%A9%B4">조작법</a>　<a href="#%EA%B4%91%EC%82%B0%EC%97%90%EC%84%9C-%EC%A0%9C%EC%A3%BC%EA%B9%8C%EC%A7%80">코스 안내</a>　<a href="#%EC%84%9C%EC%9A%B8%EB%8C%80-%EC%88%9C%ED%99%98%EB%8F%84%EB%A1%9C%EC%97%90%EC%84%9C-%EC%8B%9C%EC%9E%91%ED%95%9C-%EA%B2%8C%EC%9E%84">제작 과정</a></p>
-<p>어릴 때부터 카트라이더를 했습니다. 한동안 안 하다가도 ‘오랜만에 카트 한 판 할까?’ 싶으면 언제든 다시 접속해서 달릴 수 있었습니다. 그게 당연한 줄 알았습니다.</p>
-<p>2023년 3월 31일, PC 카트라이더의 국내 서비스가 끝났습니다. 정말 많이 슬펐습니다. 그 뒤로도 가끔은 예전처럼 ‘카트 한 판 할까?’ 하는 생각이 들었거든요.</p>
-<p>다시 한 판만 할 수 있다면 어디를 달리고 싶을까 생각해 봤습니다. 광산에서 끊어진 다리를 뛰어넘던 순간도, 네모에서 장난감 사이로 난 좁은 입구를 아슬아슬하게 통과하던 순간도 떠올랐습니다. 그래서 제가 좋아했던 여섯 트랙에서 한 구간씩 골라 하나의 길로 이었습니다.</p>
-<p>광산에서 노란 모자를 쓰고 작은 가방을 멘 아이가 운전대를 잡습니다. 제주에 도착할 때쯤이면 그 아이는 어느새 어른이 되어 있습니다.</p>
-<h2 id="처음-달리신다면">처음 달리신다면</h2>
-<p>두 운전자 중 한 명을 고르고 <strong>게임 시작</strong>을 누르세요. 누구를 골라도 카트 성능은 같습니다. PC에서는 ←와 →로 고르고 Enter로 시작할 수도 있습니다.</p>
-<p>출발 신호가 바뀌면 **↑**를 누르고 달리세요. 휴대폰에서는 자동으로 가속합니다. 가로로 잡으면 길 양옆이 더 넓게 보입니다.</p>
-<table>
-<thead>
-<tr>
-<th>동작</th>
-<th>PC 키보드</th>
-<th>휴대폰과 태블릿</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>가속</td>
-<td>↑</td>
-<td>자동 가속</td>
-</tr>
-<tr>
-<td>방향 전환</td>
-<td>← 또는 →</td>
-<td>왼쪽의 화살표</td>
-</tr>
-<tr>
-<td>감속과 후진</td>
-<td>↓</td>
-<td>감속</td>
-</tr>
-<tr>
-<td>드리프트</td>
-<td>왼쪽 Shift</td>
-<td>드리프트</td>
-</tr>
-<tr>
-<td>부스터</td>
-<td>왼쪽 Ctrl</td>
-<td>노란색 부스터</td>
-</tr>
-<tr>
-<td>익시드</td>
-<td>스페이스바</td>
-<td>보라색 익시드</td>
-</tr>
-<tr>
-<td>코스 복귀</td>
-<td>R</td>
-<td>오른쪽 위 복귀</td>
-</tr>
-<tr>
-<td>일시정지</td>
-<td>Esc 또는 P</td>
-<td>오른쪽 위 Ⅱ</td>
-</tr>
-</tbody>
-</table>
-<p>감속 키나 버튼을 계속 누르면 카트가 멈췄다가 후진합니다. 벽에 끼거나 방향을 잃으면 <strong>R</strong>이나 <strong>복귀</strong>를 누르세요.</p>
-<h3>코너를 빠져나올 때 쓰는 순간 부스터</h3>
-<p>오른쪽으로 길게 휘어진 코너에서 연습해 보세요. 가속하면서 오른쪽으로 방향을 잡고 드리프트를 시작하면 카트 뒤쪽이 왼쪽으로 미끄러집니다. 코너 너머로 길이 보일 때가 드리프트를 풀고 다시 가속할 타이밍입니다.</p>
-<ul>
-<li><strong>PC</strong>에서는 왼쪽 Shift로 드리프트를 시작합니다. 코너를 빠져나올 때는 ↑를 누른 채 Shift를 먼저 놓으세요. 그다음 0.45초 안에 ↑를 뗐다가 다시 누르세요.</li>
-<li><strong>휴대폰</strong>에서는 왼손으로 방향을 잡고 오른손으로 드리프트를 누르세요. 코너를 빠져나올 때는 드리프트 버튼에서 손만 떼면 됩니다.</li>
-</ul>
-<p>카트가 앞으로 짧게 치고 나가면 성공입니다. 잘 안 된다면 드리프트를 조금 더 길게 해 보세요.</p>
-<h3>모아 뒀다가 쓰는 부스터</h3>
-<p>드리프트를 하면 화면 아래의 파란 게이지가 찹니다. 한 번 가득 찰 때마다 부스터가 하나씩 생기고, 두 개까지 모을 수 있습니다. 순간 부스터를 써도 모아 둔 부스터는 그대로 남습니다.</p>
-<p>직선에 들어서면 <strong>왼쪽 Ctrl</strong>이나 <strong>부스터</strong> 버튼을 누르세요. 두 개를 연달아 쓰려면 첫 번째 부스터가 끝난 뒤에 한 번 더 누르세요.</p>
-<details>
-<summary>휴대폰에서 속도계는 보이는데 길이 안 보인다면</summary>
-<p>오른쪽 위 일시정지 버튼을 누르고 <strong>화면이 검을 때 다시 시작</strong>을 선택하세요. 이미 게임이 멈췄다면 안내창에서 <strong>호환 모드로 다시 시작</strong>을 누르세요. 두 경우 모두 광산에서 다시 출발합니다.</p>
-<p><a href="./index.html?display=compat">호환 모드로 바로 열기</a></p>
-</details>
-<h2 id="광산에서-제주까지">광산에서 제주까지</h2>
-<p>화면 왼쪽 위에 뜨는 연도는 트랙이 국내 PC판에 처음 나온 해입니다. 트랙이 바뀔 때마다 그 시절을 대표하는 카트로 갈아탑니다. 첫 화면의 <strong>코스 도감</strong>에서 여섯 구간을 미리 둘러볼 수 있습니다.</p>
-<table>
-<thead>
-<tr>
-<th>연도</th>
-<th>트랙</th>
-<th>카트</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>2004</td>
-<td>광산 꼬불꼬불 다운힐</td>
-<td>솔리드 PRO</td>
-</tr>
-<tr>
-<td>2006</td>
-<td>노르테유 익스프레스</td>
-<td>코튼 SR</td>
-</tr>
-<tr>
-<td>2013</td>
-<td>비치 해변 드라이브</td>
-<td>뉴 코튼</td>
-</tr>
-<tr>
-<td>2016</td>
-<td>네모 산타의 비밀공간</td>
-<td>파라곤 9</td>
-</tr>
-<tr>
-<td>2019</td>
-<td>어비스 스카이라인</td>
-<td>이온 X</td>
-</tr>
-<tr>
-<td>2021</td>
-<td>코리아 제주 해오름 다운힐</td>
-<td>블랙 코튼 V1</td>
-</tr>
-</tbody>
-</table>
-<p><strong>광산 다리 앞에서는 빨간 카트를 피한 뒤에도 방심하지 마세요.</strong> 곧이어 파란 카트가 길을 막습니다. 카트라이더에서는 이렇게 남의 길을 일부러 막는 장난을 ‘막자’라고 불렀습니다. 상대가 다가오면 살짝 방향을 틀어 빈틈으로 빠져나가세요. 떨어져도 다리 앞에서 다시 출발할 수 있습니다.</p>
-<p><strong>노르테유</strong>에서는 부스터를 쓸 때 코튼 SR의 양옆이 날개처럼 펼쳐집니다. <strong>비치</strong>의 긴 해안도로에서는 방향키를 짧게 끊어 누르며 드리프트를 이어 보세요.</p>
-<p><strong>네모</strong>에서는 점프하기 전에 카트 앞머리를 초록색 블록 사이의 입구에 맞춰 두세요. 착지가 한결 수월합니다. 이 구간부터는 시속 100km를 넘겨 가속하면 직선에서도 부스터 게이지가 조금씩 찹니다.</p>
-<p><strong>어비스</strong>에 도착하면 직선에서 속도를 충분히 낸 뒤 부스터를 딱 한 번만 눌러 보세요. 이온 X는 잠시 뒤에 한 번 더 가속합니다.</p>
-<p><strong>제주</strong>에서는 <strong>익시드</strong>라는 가속 기능이 하나 더 생깁니다. 보라색 게이지가 30% 이상 차면 스페이스바나 익시드 버튼을 누르세요. 게이지를 한 번에 다 쓰므로 많이 모을수록 가속이 오래갑니다. 익시드를 쓰지 않아도 끝까지 갈 수 있습니다.</p>
-<h2 id="서울대-순환도로에서-시작한-게임">서울대 순환도로에서 시작한 게임</h2>
-<p>평소에 셔틀버스를 타고 다니던 길을 카트로 달려 보면 재미있겠다 싶어서 처음엔 서울대 순환도로를 만들었습니다. 그런데 막상 달려 보니 코너를 돌 때마다 카트라이더가 떠올랐습니다. ‘카트라이더에서도 이렇게 속도가 많이 줄었나? 드리프트를 풀었을 때 이런 느낌이었나?’ 하고요.</p>
-<p>수업에서 피드백을 받고 나서 제가 왜 하필 카트 게임을 만들고 싶었는지 다시 생각해 봤습니다. 어릴 때부터 카트라이더를 하며 자란 이야기를 한 판에 담아 보고 싶었습니다. 그래서 광산에서 제주까지 이어지는 코스를 트랙이 처음 나온 순서대로 새로 짰습니다.</p>
-<h3>나이 대신 연도를 적은 이유</h3>
-<p>처음엔 구간마다 ‘유치원생’, ‘초등학생’ 같은 말을 띄웠습니다. 제 나이를 기준으로 코스를 나눴던 겁니다. 그런데 제가 초등학생 때 달린 트랙을 누군가는 대학생 때 처음 달렸을 수도 있잖아요.</p>
-<p>그래서 나이를 지우고 그 자리에 트랙이 나온 해를 적었습니다. 대신 운전하는 내내 보게 되는 뒷모습에 신경을 썼습니다. 달리다 보면 어느새 아이가 메고 있던 가방이 사라지고 어깨가 조금씩 넓어집니다.</p>
-<p><a href="./karts.png">두 운전자의 뒷모습과 카트 여섯 대를 나란히 보기</a></p>
-<h3>Shift에서 손을 뗀 뒤</h3>
-<p>카트가 코너를 도는 모습만 봐서는 운전자가 언제 Shift에서 손을 떼는지 알기 어려웠습니다. 그래서 키보드 입력이 화면에 함께 나오는 주행 영상을 찾아봤습니다.</p>
-<p>Shift를 놓은 뒤에도 카트는 조금 더 미끄러졌습니다. 그때 운전자가 반대쪽 방향키를 짧게 누르는 걸 보고, RETIRE에서도 같은 동작으로 차의 방향을 바로잡을 수 있게 했습니다. 바퀴가 미끄러질 때 나는 소리도 속도에 따라 달라지고, 점프해서 바퀴가 땅에서 떨어지면 끊기도록 했습니다.</p>
-<h3>혼자 하는 게임에 ‘막자’를 넣어 보니</h3>
-<p>광산에서만큼은 ‘막자’를 피하는 재미도 살리고 싶었습니다. 그런데 처음 만든 코스를 직접 달려 보니 상대 카트에 정면으로 부딪히고도 그대로 다리를 건널 수 있었습니다. 이러면 굳이 피할 이유가 없었습니다.</p>
-<p>그래서 다리가 끊긴 구간을 15m로 늘렸습니다. 다만 여기서 몇 번 떨어졌다고 제주까지 가 보지도 못하면 아쉬울 것 같았습니다. 실패가 이어지면 상대 카트 두 대가 조금 늦게 움직이도록 조정했습니다.</p>
-<details>
-<summary>한 판을 마친 뒤에 읽어 주세요</summary>
-<p>카트라이더 서비스가 끝나던 날을 찍은 영상에 이런 장면이 있습니다. 화면 한가운데에 ‘서버와의 접속이 끊어졌습니다.’라는 안내가 떠 있는데, 그 뒤에서 카트는 여전히 코너를 돌고 있습니다. 부스터도 쓸 수 있습니다.</p>
-<p>제주 결승선 바로 앞에 <strong>통신오류</strong> 창을 띄운 건 그 장면 때문입니다. 창을 그대로 두면 결승선을 지나서도 카트를 몰 수 있습니다. 바닷가에 차를 세워도 되고, 방향을 돌려 방금 지나온 길로 돌아가도 됩니다.</p>
-<p>카트라이더에서는 결승선이 코앞이라도 제한 시간이 다 되면 리타이어합니다. 서비스가 끝난 날, 저는 아직 더 달리고 싶었는데 게임이 먼저 리타이어한 것 같았습니다. 그래서 제목을 <strong>RETIRE</strong>로 정했습니다.</p>
-<p>이 한 판을 언제 끝낼지는 달리는 사람이 직접 정했으면 했습니다.</p>
-<p><strong>확인</strong>을 누르거나 키보드에서 Enter를 누르면 그 자리에서 주행이 끝납니다. 화면에는 카트라이더가 처음 문을 연 날과 마지막 날만 남습니다.</p>
-<p><strong>2004.08.18 ~ 2023.03.31</strong></p>
-<p>날짜가 뜬 화면을 누르거나 Esc를 누르면 첫 화면으로 돌아갑니다.</p>
-<p>당시 영상에서 <a href="https://www.youtube.com/watch?v=M6LUeq8WUeM&amp;t=343s">접속이 끊긴 뒤에도 달리는 모습</a>과 <a href="https://www.youtube.com/watch?v=VYtwbBVlHoY&amp;t=423s">결승선 앞에서 서비스가 끝나는 순간</a>을 볼 수 있습니다.</p>
-</details>
-<h2 id="제작과-자료-출처">제작과 자료 출처</h2>
-<p>RETIRE는 카트라이더를 추억하며 만든 팬 창작 게임입니다. 오픈소스 레이싱 게임 <a href="https://github.com/supertuxkart/stk-code/tree/1.5">SuperTuxKart 1.5</a>와 <a href="https://github.com/wasmga-me/stk-code-wasm">웹 이식판</a>을 바탕으로 만들었습니다.</p>
-<p>트랙은 제가 기억하는 장면을 중심으로, 카트는 당시 인기를 끈 모델 중에서 엔진 세대별로 한 대씩 골랐습니다. 코스와 카트, 운전자의 3D 모델을 만들고 게임 코드를 수정할 때는 AI 코딩 도구인 Codex를 썼습니다. 수정본을 직접 달려 보고 코너에서 속도가 너무 떨어지거나 부스터가 늦게 차는 구간을 찾아 다시 조정했습니다.</p>
-<p>첫 화면의 그림은 ImageGen으로 만들고, RETIRE 로고는 SVG로 그렸습니다. 코스 도감에는 게임에 쓰인 3D 모델을 렌더링한 이미지를 넣었습니다.</p>
-<p><a href="./engine/course-source.zip">코스와 웹 화면 소스 코드</a> | <a href="./engine/kart-memory-source.zip">수정한 게임 엔진</a> | <a href="./packs/CREDITS.txt">음악과 게임 자료 출처</a></p>
-<details>
-<summary>조작과 코스를 만들 때 참고한 영상과 글</summary>
-<ul>
-<li><a href="https://www.youtube.com/watch?v=3JjjGoKhzpo&amp;t=59s">키보드 조작과 드리프트</a>, <a href="https://www.youtube.com/watch?v=v_d1ZLwECfM&amp;t=52s">최적화 드리프트</a>, <a href="https://www.youtube.com/watch?v=f8zsOhrVEHY&amp;t=3s">연타 주행</a></li>
-<li><a href="https://www.youtube.com/watch?v=UctB4jBX1i8&amp;t=146s">광산의 막자</a>, <a href="https://www.youtube.com/watch?v=t1EB2anFBbc&amp;t=110s">노르테유의 가속 레인</a>, <a href="https://www.youtube.com/watch?v=szxJJ_ZJbIs&amp;t=23s">비치의 굽이</a>, <a href="https://www.youtube.com/watch?v=xeUxYEn5zaA&amp;t=26s">네모의 입구와 착지</a></li>
-<li><a href="https://www.newswire.co.kr/newsRead.php?no=152618">코튼 SR의 변신 부스터</a>, <a href="https://www.gamemeca.com/view.php?gid=516521">9세대의 자동 충전</a>, <a href="https://www.fomos.kr/game/news_view?entry_id=78806">이온 X와 당시 이용자 평가</a>, <a href="https://www.inven.co.kr/webzine/news/?news=254585">V1의 익시드</a></li>
-<li><a href="https://seore.org/w/%ED%81%AC%EB%A0%88%EC%9D%B4%EC%A7%80%EB%A0%88%EC%9D%B4%EC%8B%B1%20%EC%B9%B4%ED%8A%B8%EB%9D%BC%EC%9D%B4%EB%8D%94/%ED%8A%B8%EB%9E%99/%EC%B2%AB%20%EB%93%B1%EC%9E%A5%EC%9D%BC%20%EB%B0%8F%20%EC%88%98%EC%A0%95%EC%82%AC%ED%95%AD">국내 트랙 등장 연표</a>, <a href="https://www.inven.co.kr/webzine/news/?news=260734&amp;vtype=pc">제주 트랙 업데이트</a></li>
-</ul>
-</details>
+<p>권정윤</p>
+<p>저는 어릴 때부터 카트라이더를 좋아했고, 국내 서비스가 끝난 2023년 3월 31일까지 꾸준히 플레이했습니다. 그렇게 오래 즐겨 온 게임을 이제는 하고 싶어도 할 수 없다는 게 정말 슬펐습니다.</p>
+<p>RETIRE는 저처럼 카트라이더를 좋아했던 사람들이 그 시절을 추억할 수 있도록 만든 레이싱 게임입니다. 사람마다 카트라이더를 한창 즐기던 시기가 다르니 기억에 남는 맵도, 즐겨 타던 카트도 다를 거라고 생각했습니다. 그래서 카트라이더가 처음 나온 2004년부터 서비스가 끝날 무렵까지 시기별로 인기 있던 맵 여섯 개를 골랐습니다. 각 맵의 대표 구간을 출시 순서대로 이어 한 번에 달릴 수 있게 했습니다. 다음 구간에 들어서면 당시 인기 있던 카트를 탈 수 있게 했습니다.</p>
+<p>저처럼 카트라이더와 함께 자란 사람들의 모습도 게임에 담고 싶었습니다. 그래서 맵이 바뀔 때마다 캐릭터가 조금씩 자라도록 했습니다. 광산에서 어린아이로 출발한 캐릭터는 마지막 구간에 도착할 때쯤 어른이 됩니다.</p>
+<p>카트라이더에는 다른 사람의 주행을 일부러 방해하는 ‘막자’라는 비매너 플레이가 있었습니다. 막자를 당할 때는 그렇게 짜증이 났는데, 막상 서비스가 끝나고 나니 그마저도 그리웠습니다. 첫 맵인 ‘광산 꼬불꼬불 다운힐’에는 중간이 끊어진 다리가 있습니다. 다리를 뛰어넘으려면 속도를 충분히 내야 하고, 속도가 충분하지 않으면 통과하지 못하는데, 이를 노리고 그 앞에서 막자를 하는 사람들이 많았습니다. RETIRE에서는 AI 카트 두 대가 이 자리에서 막자를 하도록 구현을 해 보았습니다.</p>
+<p>카트라이더에서는 1등이 결승선을 통과한 뒤 10초 안에 완주하지 못하면 화면에 ‘RETIRE’가 뜨고 순위에도 들지 못하는 시스템이 있습니다. 게임 제목은 여기서 따왔는데, ‘은퇴하다’라는 뜻도 있어서 서비스를 마친 카트라이더를 추억하는 게임에 잘 어울린다고 생각했습니다.</p>
+<p>결승선 직전에는 서비스가 끝나던 날처럼 통신 오류 창이 뜨도록 구현했습니다. 실제로 저는 서비스 종료 직전에도 카트라이더를 하고 있었는데, 마지막 판에서 결승선에 들어가지 못하고 서비스가 종료되어 통신 오류가 뜬 기억이 있습니다. 결승선에 들어가기 직전에 나오는 이 이스터 에그는 아쉬운 마음에 게임을 종료하지 않고 계속 빙글빙글 돌았던 제 아쉬움을 담았습니다.</p>
 
   </main>
 </body>
