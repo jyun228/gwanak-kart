@@ -1,4 +1,4 @@
-// The engine supplies the real boost timer and centreline distance every six physics ticks.
+// The engine supplies boost, position and contact state every six physics ticks.
 const noticeDistance = 24;
 const modes = ["", "drift", "pad", "stock"];
 const palettes = ["", "140,240,255", "255,207,112", "91,214,255"];
@@ -27,7 +27,9 @@ function boostTrails(stage) {
     if (!mode || now - updatedAt > 300 || !ctx) { stop(); return; }
     const w = overlay.width, h = overlay.height;
     ctx.clearRect(0, 0, w, h);
-    const tint = palettes[mode];
+    const era = stage.dataset.era;
+    const tint = era === "mine" ? "255,191,91" : era === "northeu" ? "87,246,233" : palettes[mode];
+    const count = ({mine:10, northeu:16, beach:20, alpine:24, abyss:28, jeju:32})[era] || 10;
     const strength = mode === 3 ? 1 : mode === 2 ? .85 : .62;
     // Keep the centre of the road, the kart and the bottom-centre gauge unobstructed.
     const glow = ctx.createLinearGradient(0, 0, w, 0);
@@ -39,7 +41,7 @@ function boostTrails(stage) {
     ctx.fillRect(0, 0, w, h);
     if (!reduced.matches) {
       const time = lastTick / 120 + Math.min(.08, (now - updatedAt) / 1000);
-      for (let i = 0; i < 32; ++i) {
+      for (let i = 0; i < count; ++i) {
         const side = i % 2 ? 1 : -1;
         const lane = ((Math.floor(i / 2) * .618034 + side * .13 + 1) % 1) * 1.74 - .83;
         const phase = (time * (1.38 + (i % 5) * .15) + i * .381966) % 1;
@@ -75,27 +77,30 @@ function boostTrails(stage) {
   };
 }
 
-export function createMemoryEffects(stage, isLastChapter, closeRace) {
+export function createMemoryEffects(stage, isLastChapter, finish, closeRace) {
   const notice = stage.querySelector("#connection-notice");
   const confirm = stage.querySelector("#notice-confirm");
   const ending = stage.querySelector("#memory-ending");
   const setBoost = boostTrails(stage);
   let previousDistance = null, previousTick = 0;
-  let notified = false, crossed = false, closed = false;
+  let notified = false, closed = false;
 
   function acknowledge() {
-    if (!notified || closed) return;
+    if (!notified || closed || stage.dataset.screen !== "race") return;
     closed = true;
-    closeRace();
     setBoost(0, previousTick);
+    closeRace();
+    stage.dataset.finish = "held";
+    stage.dataset.screen = "ending";
     notice.hidden = true;
+    stage.querySelector("#hud").hidden = true;
     ending.hidden = false;
-    ending.querySelector("a").focus({ preventScroll: true });
+    ending.focus({ preventScroll: true });
   }
   confirm.addEventListener("click", acknowledge);
-  // Keep arrow keys with the kart while the notice is open. Enter is an explicit acknowledgement.
+  // Only a deliberate Enter or click dismisses the connection notice.
   window.addEventListener("keydown", event => {
-    if (notified && !closed && !event.repeat && event.key === "Enter" &&
+    if (notified && !closed && stage.dataset.screen === "race" && !event.repeat && event.key === "Enter" &&
         (document.activeElement === stage.querySelector("#canvas") || document.activeElement === confirm)) {
       event.preventDefault();
       event.stopImmediatePropagation();
@@ -104,28 +109,35 @@ export function createMemoryEffects(stage, isLastChapter, closeRace) {
   }, true);
 
   return {
-    frame(tick, boost, remaining, speed) {
+    frame(tick, boost, _graphDistance, speed, data) {
+      if (closed) return;
       if (tick < previousTick) {
         previousDistance = null;
-        notified = crossed = closed = false;
+        notified = false;
+        delete stage.dataset.finish;
         notice.hidden = ending.hidden = true;
       }
       previousTick = tick;
-      if (closed) return;
       setBoost(boost, tick);
-      if (!isLastChapter()) { previousDistance = null; return; }
-      if (!notified && previousDistance !== null && previousDistance > noticeDistance &&
-          remaining <= noticeDistance && remaining >= 0 && Math.abs(speed) > 1) {
-        notified = true;
-        notice.hidden = false;
+      if (!isLastChapter() || !data || data.sector < finish.sector - 40) {
+        previousDistance = null;
+        return;
       }
+      // Signed distance along the final straight, independent of the virtual
+      // graph edge required by STK. Crossing the line leaves the kart in Jeju.
+      const x = finish.x - data.x, z = finish.z - data.z;
+      const remaining = x * finish.dx + z * finish.dz;
+      const lateral = Math.abs(x * finish.dz - z * finish.dx);
+      if (!notified && previousDistance !== null && previousDistance > noticeDistance &&
+          remaining <= noticeDistance && remaining >= 0 && lateral <= finish.halfWidth) {
+        notified = true;
+        stage.dataset.finish = "notice";
+        notice.hidden = false;
+        // The prompt is non-modal. Space still belongs to the V1 kart.
+        stage.querySelector("#canvas").focus({preventScroll:true});
+      }
+      if (notified && remaining <= 0 && previousDistance > 0) stage.dataset.finish = "crossed";
       previousDistance = remaining;
-    },
-    finish() {
-      if (!notified) return 0;
-      if (crossed) return 1;
-      crossed = true;
-      return 2;
     },
   };
 }

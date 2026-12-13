@@ -1,5 +1,6 @@
 import { getManifest, loadGameFiles, loadDeferredMusic } from "./packs.js?v=6";
-import { loadScenery } from "./scenery.js?v=4";
+import { createArcade } from "./arcade.js?v=32";
+import { createMemoryEffects } from "./memory-effects.js?v=32";
 
 const canvas = document.getElementById("canvas");
 const stage = document.getElementById("stage");
@@ -8,30 +9,10 @@ const activity = document.getElementById("activity");
 const detail = document.getElementById("detail");
 const progress = document.getElementById("progress");
 const retry = document.getElementById("retry");
-const fullscreen = document.getElementById("fullscreen");
 const engineRoot = new URL("./engine/", import.meta.url);
 const title = document.title;
-const memoryLap = document.documentElement.dataset.course === "memory";
-const engineVersion = memoryLap ? 24 : 14;
-const chapterNodes = Array.from(document.querySelectorAll("[data-chapter]"));
-let chapterTimeout;
-function showChapter(name) {
-  const current = chapterNodes.find(node => node.dataset.chapter === name);
-  if (!current || current.getAttribute("aria-current") === "step") return;
-  const note = document.getElementById("chapter-note");
-  if (note) {
-    note.textContent = Array.from(current.children, part => part.textContent).join(" / ");
-    note.hidden = false;
-    clearTimeout(chapterTimeout);
-    chapterTimeout = setTimeout(() => { note.hidden = true; }, 2600);
-  }
-  for (const node of chapterNodes) {
-    if (node.dataset.chapter === name) node.setAttribute("aria-current", "step");
-    else node.removeAttribute("aria-current");
-  }
-}
-const courseSummary = document.getElementById("course-summary");
-const modernSummary = courseSummary.textContent;
+const engineVersion = 28;
+const arcade = createArcade(stage, driver => begin(driver).catch(fail));
 let failure;
 let running = false;
 
@@ -40,6 +21,13 @@ function fail(error) {
   failure = error instanceof Error ? error : new Error(String(error));
   console.error(title, failure);
   running = false;
+  arcade.stop();
+  stage.dataset.screen = "error";
+  document.getElementById("menu").hidden = true;
+  document.getElementById("drivers").hidden = true;
+  document.getElementById("load-info").hidden = false;
+  document.getElementById("hud").hidden = true;
+  document.getElementById("panel").close();
   curtain.hidden = false;
   progress.hidden = true;
   activity.textContent = "게임을 열지 못했습니다";
@@ -63,22 +51,15 @@ function initEngine() {
     function engineMessage(message, log) {
       log("[STK]", message);
       const text = String(message).replace(/\x1b\[[0-9;]*m/g, "");
-      const chapter = memoryLap && /MemoryEra:\s*([a-z0-9-]+)\b/.exec(text);
-      if (chapter) showChapter(chapter[1]);
-      if (!memoryLap && text.includes("CampusRoute:")) {
-        const historical = /1978 route active: \d+ sectors, ([\d.]+) m\./.exec(text);
-        if (historical) {
-          const km = (Number(historical[1]) / 1000).toFixed(2);
-          courseSummary.textContent = `1978년 관악캠퍼스 / ${km} km 타임어택`;
-        } else if (text.includes("Modern route active:") || text.includes("1978 route ready:")) {
-          courseSummary.textContent = modernSummary;
-        }
-      }
+      const chapter = /MemoryEra:\s*([a-z0-9-]+)\b/.exec(text);
+      if (chapter) arcade.showChapter(chapter[1]);
+      if (text.includes("MineDifficulty ") || text.includes("MineFall ")) arcade.bridge(text);
       if (/\[fatal\s*\]|Aborting SuperTuxKart/i.test(text)) fail(new Error(text));
     }
     const module = {
       canvas,
       noInitialRun: true,
+      memoryHUD: true,
       locateFile: name => new URL(name === "supertuxkart.wasm" ? `supertuxkart-v${engineVersion}.wasm` : name, engineRoot).href,
       wgTrackReady: () => 1,
       print: message => engineMessage(message, console.info),
@@ -111,39 +92,41 @@ function showProgress(label, bytes, total) {
   detail.textContent = (bytes / 1e6).toFixed(1) + " / " + (total / 1e6).toFixed(1) + " MB";
 }
 
-async function start() {
+async function prepare() {
   checkBrowser();
   activity.textContent = "주행 엔진 준비 중";
-  // Start the first two downloads as soon as the manifest arrives, while WebAssembly initializes.
-  const moduleReady = initEngine();
-  const manifestReady = getManifest(memoryLap ? 20 : 15, !memoryLap);
-  const presentationReady = memoryLap ? import("./memory-effects.js?v=1") : null;
-  const [module, manifest, presentation] = await Promise.all([moduleReady, manifestReady, presentationReady,
-    manifestReady.then(manifest => loadGameFiles(moduleReady.then(module => module.FS), manifest, showProgress))]);
-  if (failure) return;
-  if (presentation) {
-    const lastChapter = chapterNodes[chapterNodes.length - 1];
-    const effects = presentation.createMemoryEffects(stage,
-      () => lastChapter?.getAttribute("aria-current") === "step",
-      () => module._wg_close_memory_race());
-    module.onMemoryRaceFrame = effects.frame;
-    module.onMemoryFinish = effects.finish;
+  const engine = initEngine();
+  const packs = getManifest(22, false);
+  const [module, manifest] = await Promise.all([engine, packs,
+    packs.then(m => loadGameFiles(engine.then(e => e.FS), m, showProgress))]);
+  const effects = createMemoryEffects(stage, arcade.last, manifest.finish, () => {
+    arcade.stop();
+    module._wg_close_memory_race();
+  });
+  module.onMemoryRaceFrame = (...args) => {
+    effects.frame(...args);
+    arcade.frame(...args);
+  };
+  activity.textContent = "광산 꼬불꼬불 다운힐 출발선";
+  progress.max = progress.value = 1;
+  detail.textContent = "출발 신호에 맞춰 ↑를 누르세요";
+  return { module, manifest };
+}
+
+// Warm the engine behind the painted title. Begin the actual race only on request.
+const ready = new Promise(resolve => requestAnimationFrame(resolve)).then(prepare).catch(fail);
+async function begin(driver) {
+  const game = await ready;
+  if (!game || failure) return;
+  const { module, manifest } = game;
+  const fs = module.FS;
+  for (const name of fs.readdir("/data/memory-variants")) {
+    if (name === "." || name === "..") continue;
+    const source = "/data/memory-variants/" + name;
+    if (driver === "female") fs.writeFile("/data/karts/memory-rider/" + name, fs.readFile(source));
+    fs.unlink(source);
   }
-  activity.textContent = memoryLap ? "마을 출발선을 준비하는 중" : "정문 출발선을 준비하는 중";
-  progress.removeAttribute("value");
-  detail.textContent = "";
-  // Let the loading text paint before C++ synchronously prepares textures and the track.
   await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-  const startButton = document.getElementById("start-race");
-  if (startButton) {
-    activity.textContent = "빌리지 손가락 출발선";
-    progress.hidden = true;
-    startButton.hidden = false;
-    await new Promise(resolve => startButton.addEventListener("click", resolve, { once: true }));
-    startButton.hidden = true;
-    activity.textContent = "출발 준비 중";
-    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-  }
   const size = renderSize();
   const args = ["--windowed", "--screensize=" + size.join("x"), "--track=" + manifest.track,
     "--kart=" + manifest.kart, "--mode=1", "--laps=1", "--numkarts=1", "--use-keyboard=0", "--no-start-screen"];
@@ -158,14 +141,14 @@ async function start() {
   }
   if (failure) return;
   running = true;
-  curtain.hidden = true;
+  arcade.ready(module);
   const resize = module.cwrap("wg_resize", null, ["number", "number"]);
   new ResizeObserver(() => {
     if (running) resize(...renderSize());
   }).observe(stage);
   canvas.focus({ preventScroll: true });
   requestAnimationFrame(() => requestAnimationFrame(() => {
-    loadScenery(module, manifest.sceneryPacks);
+
     loadDeferredMusic(module.FS, manifest).catch(error => {
       // The current course music remains available for every menu and result cue, even offline.
       console.warn("추가 음악을 받지 못해 코스 음악을 사용합니다.", error);
@@ -174,25 +157,6 @@ async function start() {
 }
 
 retry.addEventListener("click", () => location.reload());
-if (document.fullscreenEnabled) {
-  fullscreen.hidden = false;
-  fullscreen.addEventListener("click", async () => {
-    try {
-      if (document.fullscreenElement) await document.exitFullscreen();
-      else await stage.requestFullscreen();
-      if (running) canvas.focus({ preventScroll: true });
-    } catch (error) { console.warn("전체 화면 전환", error); }
-  });
-  document.addEventListener("fullscreenchange", () => {
-    fullscreen.textContent = document.fullscreenElement ? "전체 화면 종료" : "전체 화면";
-  });
-}
 canvas.addEventListener("contextmenu", event => event.preventDefault());
 canvas.addEventListener("pointerdown", () => canvas.focus({ preventScroll: true }));
 canvas.addEventListener("webglcontextlost", () => fail(new Error("그래픽 연결이 끊겼습니다. 게임을 다시 열어 주세요.")));
-const gameKeys = new Set(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight",
-  "ShiftLeft", "ControlLeft", "KeyR", "KeyB", "Space"]);
-window.addEventListener("keydown", event => {
-  if (running && document.activeElement === canvas && gameKeys.has(event.code)) event.preventDefault();
-}, true);
-start().catch(fail);
