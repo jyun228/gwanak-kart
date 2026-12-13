@@ -9,8 +9,9 @@
   <link rel="preload" href="./art/summer.webp" as="image">
   <link rel="preload" href="./art/retire.svg" as="image">
   <link rel="preload" href="./art/title.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="./memory.css?v=31">
-  <link rel="stylesheet" href="./hud.css?v=31">
+  <link rel="stylesheet" href="./memory.css?v=33">
+  <link rel="stylesheet" href="./hud.css?v=33">
+  <link rel="stylesheet" href="./touch.css?v=33">
 </head>
 <body>
 <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -25,13 +26,20 @@
   <symbol id="go" viewBox="0 0 30 24"><path d="M1 2h8l7 10-7 10H1l7-10zm12 0h8l7 10-7 10h-8l7-10Z" fill="currentColor" stroke="none"/></symbol>
   <symbol id="next" viewBox="0 0 24 24"><path d="m8 4 8 8-8 8" stroke-width="4"/></symbol>
   <symbol id="cross" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19" stroke-width="3"/></symbol>
+  <symbol id="steer" viewBox="0 0 36 34"><path d="M2 17 19 2v9h14v12H19v9Z" stroke-width="2.6" fill="currentColor"/></symbol>
+  <symbol id="skid" viewBox="0 0 40 34"><g transform="rotate(-20 23 12)"><path d="m10 10 3-7h17l3 7 3 3v7h-3v3h-4v-3H14v3h-4v-3H7v-7Z" fill="currentColor" stroke-width="1.5"/><path d="m14 6-2 5h19l-2-5Z" fill="#073761" stroke="none"/><path d="M10 15h4m15 0h4" stroke="#073761" stroke-width="2.5"/></g><path d="M14 25C12 28 3 26 4 32m22-11c-2 5-15 4-13 11" stroke-width="3"/></symbol>
+  <symbol id="rescue" viewBox="0 0 28 28"><path d="M5 12a9.5 9.5 0 1 1 3 9M5 5v7h7" stroke-width="3.4"/></symbol>
+  <symbol id="brake" viewBox="0 0 28 28"><path d="M14 10v5m0 3v.1M5 6a12 12 0 0 0 0 16M23 6a12 12 0 0 1 0 16" stroke-width="2.5"/><circle cx="14" cy="14" r="8.5"/></symbol>
+  <symbol id="thunder" viewBox="0 0 24 26"><path d="M14 1 3 15h8L9 25 21 10h-8Z" fill="currentColor"/></symbol>
   <symbol id="pause-icon" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="5"/></symbol>
   <symbol id="watch" viewBox="0 0 24 24"><circle cx="12" cy="14" r="8"/><path d="M9 2h6m-3 0v4m8 0-2 2m-6 6 3-4"/></symbol>
   <symbol id="bottle" viewBox="0 0 32 44"><path d="M10 1h12v5H10zm3 5h6v4h-6zM6 16q0-6 10-6t10 6v22q0 4-4 4H10q-4 0-4-4Z" stroke-width="2" fill="currentColor"/><path fill="#fff" stroke="none" d="m17 14-8 14h6l-2 10 10-16h-6l3-8Z"/></symbol>
 </svg>
 <main id="stage" data-screen="home" data-driver="male" data-era="mine">
-  <canvas id="canvas" width="1024" height="640" tabindex="-1" aria-label="게임 화면. 방향키로 주행하고 왼쪽 Shift로 드리프트합니다."></canvas>
-  <canvas id="boost-flow" aria-hidden="true" hidden></canvas>
+  <div id="road-view">
+    <canvas id="canvas" width="1024" height="640" tabindex="-1" aria-label="게임 화면"></canvas>
+    <canvas id="boost-flow" aria-hidden="true" hidden></canvas>
+  </div>
   <div id="hud" hidden>
     <div class="track-badge"><div class="badge-line"><b id="year"></b><strong id="track"></strong></div><div class="badge-bottom"><div id="segments"></div><span id="kart"></span></div></div>
     <div class="clock"><svg><use href="#watch"/></svg><time id="time">00:00<span>.000</span></time></div>
@@ -60,6 +68,19 @@
       <strong id="velocity">0</strong><div><b id="gear">D</b> km/h</div>
     </div>
   </div>
+  <div id="touch-pad" role="group" aria-label="터치 운전">
+    <div class="steering">
+      <button type="button" data-drive="left" aria-label="좌회전"><svg><use href="#steer"/></svg></button>
+      <button type="button" data-drive="right" aria-label="우회전"><svg><use href="#steer"/></svg></button>
+    </div>
+    <div class="pedals">
+      <button type="button" data-drive="brake" aria-label="브레이크와 후진"><svg><use href="#brake"/></svg><span>감속</span></button>
+      <button type="button" data-drive="drift" aria-label="드리프트"><svg><use href="#skid"/></svg><span>드리프트</span></button>
+      <button type="button" data-drive="boost" aria-label="부스터"><svg><use href="#go"/></svg><span>부스터</span></button>
+      <button type="button" data-drive="exceed" aria-label="익시드"><svg><use href="#thunder"/></svg><span>익시드</span></button>
+    </div>
+    <button type="button" data-drive="rescue" aria-label="코스로 복귀"><svg><use href="#rescue"/></svg><span>복귀</span></button>
+  </div>
   <div id="curtain">
     <div id="cover">
       <img class="hero" src="./art/summer.webp" alt="" fetchpriority="high">
@@ -79,6 +100,7 @@
         <p id="activity" role="status">출발 준비 중</p>
         <progress id="progress"></progress>
         <p id="detail"></p>
+        <div class="touch-tip">자동 가속 <b>왼손으로 방향을 잡고 오른손으로 드리프트하세요.</b></div>
         <button id="retry" class="secondary" hidden>다시 열기</button>
       </div>
     </div>
@@ -113,7 +135,7 @@
       </div>
     </section>
     <section id="controls" hidden>
-      <dl>
+      <dl class="keys-help">
         <div><dt>가속 / 감속과 후진</dt><dd><kbd>↑</kbd><kbd>↓</kbd></dd></div>
         <div><dt>방향 전환</dt><dd><kbd>←</kbd><kbd>→</kbd></dd></div>
         <div><dt>드리프트</dt><dd><kbd>←</kbd> 또는 <kbd>→</kbd> + <kbd>왼쪽 Shift</kbd></dd></div>
@@ -122,7 +144,19 @@
         <div><dt>코스로 복귀</dt><dd><kbd>R</kbd></dd></div>
         <div><dt>일시정지</dt><dd><kbd>Esc</kbd> 또는 <kbd>P</kbd></dd></div>
       </dl>
-      <p><strong>순간 부스터</strong> 드리프트를 충분히 이어 가다가 Shift를 놓으세요. 0.45초 안에 ↑를 뗐다가 다시 누르면 순간 가속합니다.</p>
+      <p class="keys-help"><strong>순간 부스터</strong> 드리프트를 충분히 이어 가다가 Shift를 놓으세요. 0.45초 안에 ↑를 뗐다가 다시 누르면 순간 가속합니다.</p>
+      <div class="touch-help">
+        <dl>
+          <div><dt>가속</dt><dd>출발 신호에 맞춰 자동 가속</dd></div>
+          <div><dt>방향 전환</dt><dd>왼손으로 ◀ 또는 ▶ 누르기</dd></div>
+          <div><dt>드리프트</dt><dd>방향을 잡고 드리프트 누르기</dd></div>
+          <div><dt>감속과 후진</dt><dd>감속을 계속 누르면 후진</dd></div>
+          <div><dt>부스터</dt><dd>충전되면 노란 부스터 누르기</dd></div>
+          <div><dt>익시드</dt><dd>제주에서 30% 이상 차면 사용</dd></div>
+          <div><dt>코스로 복귀</dt><dd>오른쪽 위 복귀 누르기</dd></div>
+        </dl>
+        <p><strong>순간 부스터</strong> 충분히 미끄러진 뒤 드리프트에서 손을 떼면 순간 가속합니다.</p>
+      </div>
     </section>
     <section id="break" hidden>
       <button class="primary" id="resume"><span>계속 달리기</span><svg><use href="#go"/></svg></button>
@@ -138,6 +172,6 @@
   </div>
   <div id="memory-ending" tabindex="-1" hidden><p>2004.08.18 ~ 2023.03.31</p></div>
 </main>
-<script type="module" src="./race.js?v=32"></script>
+<script type="module" src="./race.js?v=33"></script>
 </body>
 </html>

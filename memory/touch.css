@@ -1,0 +1,125 @@
+/* The canvas and its boost overlay always occupy the same viewport. */
+#road-view{position:absolute;inset:0;overflow:hidden}
+#touch-pad,.touch-tip,.touch-help{display:none}
+#stage[data-touch=true]{
+  --top:max(12px,env(safe-area-inset-top));--base:max(18px,env(safe-area-inset-bottom));
+  --left:max(16px,env(safe-area-inset-left));--right:max(16px,env(safe-area-inset-right));
+  --pad:clamp(56px,min(9.4vw,18.5dvh),94px);--gap:clamp(7px,1.25vw,13px);
+  --dash:0px;-webkit-user-select:none;-webkit-touch-callout:none
+}
+#stage[data-touch=true] .keys-help{display:none}
+#stage[data-touch=true] .touch-help{display:block}
+#stage[data-touch=true] .touch-tip{display:block;color:#fff07e;margin-top:.58em;font:normal max(11px,.5em) Corner}
+.touch-tip b{font:normal .95em/1.45 Pit,sans-serif;display:block;color:white;word-break:keep-all}
+#stage[data-touch=true] #load-info{width:89%}
+#stage[data-touch=true] #load-info p{font-size:max(11px,.6em)}
+#stage[data-touch=true] #load-info #detail{font-size:max(10px,.45em)}
+#stage[data-touch=true] #curtain{touch-action:manipulation}
+#stage[data-touch=true] > #tools{top:var(--top);right:var(--right)}
+#stage[data-touch=true] .extras button{min-height:max(34px,2.65em)}
+#stage[data-touch=true] .orb{min-height:40px;min-width:40px}
+#stage[data-touch=true] #controls dd{font-size:1em}
+#stage[data-touch=true] dialog header{position:sticky;top:0;z-index:2}
+#stage[data-touch=true] #panel{max-height:calc(100dvh - var(--top) - var(--base))}
+#stage[data-touch=true] #break button{min-height:43px}
+#stage[data-touch=true] .touch-help dl>div{min-height:2.9em}
+#stage[data-touch=true] #road-view{bottom:var(--dash);touch-action:none}
+#stage[data-touch=true][data-screen=race] #touch-pad{display:block}
+#stage[data-touch=true] #hud,#touch-pad{touch-action:none;-webkit-tap-highlight-color:transparent}
+#touch-pad{position:absolute;inset:0;pointer-events:none}
+#touch-pad button{
+  position:relative;pointer-events:auto;touch-action:none;flex-direction:column;gap:2px;
+  width:var(--pad);height:var(--pad);border:2px solid #e3f7ffd9;border-radius:50%;
+  background:linear-gradient(160deg,#315b84da,#0a2449de 54%,#061733dc);
+  box-shadow:inset 0 1px 2px #fff5,inset 0 -4px #03173770,0 3px #00112dc7,0 4px 10px #00133250;
+  font:normal clamp(11px,calc(var(--pad)*.19),17px)/1.1 Corner,sans-serif;
+  color:#fff;text-shadow:0 1px 2px #071736;transition:none;transform:none
+}
+#touch-pad button>*{pointer-events:none}
+#touch-pad button svg{width:44%;height:44%}
+#touch-pad .steering,#touch-pad .pedals{position:absolute;bottom:var(--base);display:flex;align-items:flex-end;gap:var(--gap)}
+#touch-pad .steering{left:var(--left)}
+#touch-pad .steering button{width:calc(var(--pad)*1.09);border-radius:34% 21% 21% 34%}
+#touch-pad .steering button+button{border-radius:21% 34% 34% 21%}
+#touch-pad .steering svg{width:57%;height:55%;filter:drop-shadow(0 2px #061a36)}
+#touch-pad [data-drive=right] svg{transform:rotate(180deg)}
+#touch-pad .pedals{right:var(--right)}
+#touch-pad [data-drive=drift]{width:calc(var(--pad)*1.19);height:calc(var(--pad)*1.19);border-color:#b8f5ff;
+  background:linear-gradient(155deg,#2dcdffed,#1471d4ee 55%,#0b4086ed);box-shadow:inset 0 2px 2px #9ffaff,inset 0 -5px #073d8a,0 3px 0 #061b44,0 4px 10px #00133255}
+#touch-pad [data-drive=drift] svg{width:49%;height:45%}
+#touch-pad [data-drive=brake]{width:calc(var(--pad)*.87);height:calc(var(--pad)*.87);color:#ffe1d9}
+#touch-pad [data-drive=boost],#touch-pad [data-drive=exceed]{
+  position:absolute;bottom:calc(100% + var(--gap));right:0;border-radius:38% 45% 42% 39%;height:calc(var(--pad)*.88);
+  background:linear-gradient(160deg,#6a5234f7,#30241ad9);color:#ffe7a3;border-color:#ffd059
+}
+#touch-pad [data-drive=boost].ready{background:linear-gradient(#fff69b,#ffda27 53%,#fc9b0c 54%,#ff8213);color:#352102;text-shadow:none;border-color:white;box-shadow:0 0 12px #ffca29,0 3px #622d0e}
+#touch-pad [data-drive=exceed]{display:none;right:calc(var(--pad) + var(--gap));background:linear-gradient(145deg,#623f8bed,#321c4fd9);border-color:#dcafff;color:#f4ddff}
+#stage[data-era=jeju] [data-drive=exceed]{display:flex}
+#touch-pad [data-drive=exceed].ready{background:linear-gradient(#f8abff,#c045f6 53%,#772bdf 54%,#6a21d2);box-shadow:0 0 12px #df77ff,0 3px #20033f;color:white}
+#touch-pad [data-drive=rescue]{position:absolute;top:calc(var(--top) + 48px);right:var(--right);min-width:44px;width:auto;height:42px;
+  padding:0 .72em;flex-direction:row;border-radius:21px;font-size:clamp(12px,2.2vmin,16px);gap:.3em;border-width:1px}
+#touch-pad [data-drive=rescue] svg{width:1.55em;height:1.55em}
+#touch-pad button.pressed{transform:translateY(3px) scale(.96);background:#ffe06a;color:#102751;border-color:white;text-shadow:none;box-shadow:inset 0 3px 6px #ef8e18,0 0 1em #ffe59b86}
+#touch-pad [data-drive=drift].pressed{background:#7ff8ff;color:#032655;box-shadow:inset 0 3px 6px #0bb9ff,0 0 16px #69ecff}
+#touch-pad [data-drive=brake].pressed{background:#ef4931;color:white;box-shadow:inset 0 3px 6px #b21909}
+#stage[data-touch=true] #pause{top:var(--top);right:var(--right);width:42px;height:42px;font-size:15px}
+#stage[data-touch=true] .clock{top:var(--top);right:calc(var(--right) + 53px)}
+#stage[data-touch=true] .track-badge{left:var(--left);top:var(--top)}
+#stage[data-touch=true] #chapter-note{left:var(--left);top:var(--top);font-size:min(1em,1.95vw)}
+#stage[data-touch=true] #bridge-note{top:23%}
+#stage[data-touch=true] #nav-map{width:clamp(74px,23dvh,125px);left:var(--left);bottom:calc(var(--base) + var(--pad) + 14px)}
+#stage[data-touch=true] #dial{left:50%;right:auto;transform:translateX(-50%);bottom:calc(var(--base) + 31px);display:flex;align-items:baseline;justify-content:center;height:auto;gap:.55em}
+#stage[data-touch=true] #dial svg,#stage[data-touch=true] #boost-bank kbd{display:none}
+#stage[data-touch=true] #velocity{font-size:2.92em;padding:0}
+#stage[data-touch=true] #dial div{font:italic 1.15em Lap;text-shadow:1px 1px 2px #061633}
+#stage[data-touch=true] #boost-bank{bottom:var(--base);width:clamp(112px,min(21vw,39vh),185px);font-size:clamp(8px,2.25dvh,12px)}
+#stage[data-touch=true] .nitro strong{margin-right:auto}
+#stage[data-touch=true] #exceed{position:absolute;width:100%;top:calc(-100% - 3.65em);margin:0}
+#stage[data-touch=true] #notice-confirm{min-height:38px;min-width:90px}
+#stage[data-touch=true] #connection-notice{top:calc((100% - var(--dash))*.42)}
+@media(orientation:landscape){
+  #stage[data-touch=true] #dial{bottom:calc(var(--base) + clamp(31px,7.6dvh,42px));font-size:clamp(9px,min(1.42vw,2.55dvh),12px)}
+  #stage[data-touch=true] footer{left:var(--left);bottom:max(10px,env(safe-area-inset-bottom))}
+  #stage[data-touch=true] #drivers{right:var(--right);bottom:var(--base)}
+  #stage[data-touch=true] .splash{left:max(25%,calc(var(--left) + var(--art)*.5))}
+  #stage[data-touch=true] dialog{font-size:clamp(12px,3.3dvh,18px)}
+}
+@media(max-height:440px) and (orientation:landscape){
+  #stage[data-touch=true]{--base:max(12px,env(safe-area-inset-bottom));--top:max(8px,env(safe-area-inset-top))}
+  #stage[data-touch=true] #hud{font-size:clamp(9px,2.55dvh,11px)}
+  #stage[data-touch=true] #nav-map{width:min(22vh,95px)}
+  #stage[data-touch=true] #exceed{font-size:.88em}
+  #stage[data-touch=true] #drivers{font-size:max(44px,12vh)}
+  #stage[data-touch=true] .extras{font-size:max(12px,.51em)}
+  #stage[data-touch=true] #menu{min-width:188px}
+}
+@media(max-aspect-ratio:11/10){
+  #stage[data-touch=true]{--dash:clamp(165px,min(35dvh,78vw),350px);--pad:clamp(53px,16vw,90px);
+    --left:max(12px,env(safe-area-inset-left));--right:max(12px,env(safe-area-inset-right));
+    background:radial-gradient(ellipse at 50% 55%,#16426d,#061731 74%)}
+  #stage[data-touch=true] #hud{background:linear-gradient(#03122452,transparent 16% 60%,#020a1e25)}
+  #stage[data-touch=true] #hud:before{content:"";position:absolute;bottom:0;width:100%;height:var(--dash);border-top:2px solid #8be6ff88;background:linear-gradient(#3d93d63b,transparent 25%)}
+  #stage[data-touch=true] #nav-map{width:clamp(66px,19vw,116px);bottom:calc(var(--dash) + 1em)}
+  #stage[data-touch=true] #dial{top:calc(100% - var(--dash) + 6px);bottom:auto;align-items:baseline;font-size:clamp(12px,3.6vw,19px);height:auto}
+  #stage[data-touch=true] #boost-bank{bottom:auto;top:calc(100% - var(--dash) + clamp(54px,14vw,80px));width:min(45vw,240px);font-size:clamp(9px,2.5vw,14px)}
+  #stage[data-touch=true] #exceed{top:calc(100% + 6px)}
+  #stage[data-touch=true] #chapter-note{top:calc(var(--top) + 50px);font-size:1em}
+  #stage[data-touch=true] #bridge-note{top:20%}
+  #stage[data-touch=true] #load-info{width:min(74vw,330px)}
+  #stage[data-touch=true] #hud .track-badge{font-size:min(1em,2.34vw)}
+  #stage[data-touch=true] .clock{font-size:min(1em,2.18vw)}
+  #stage[data-touch=true] #gear{font-size:1em}
+}
+/* On a short phone or a tablet, keep both gauges above the left thumb. */
+@media(max-aspect-ratio:11/10) and (max-height:799px),
+      (max-aspect-ratio:11/10) and (min-aspect-ratio:12/25){
+  #stage[data-touch=true]{
+    --pad:clamp(50px,min(16vw,10dvh),90px);
+    --dash:calc(var(--base) + var(--gap) + var(--pad) * 2.07 + 14px)
+  }
+  #stage[data-touch=true] #dial{top:auto;bottom:calc(var(--dash) + 5px);font-size:clamp(11px,3vw,17px)}
+  #stage[data-touch=true] #boost-bank{top:auto;bottom:calc(var(--base) + var(--pad) + var(--gap) + 6px);
+    left:calc(var(--left) + 4px);width:min(42vw,calc(2.18 * var(--pad) + var(--gap)));transform:skew(-9deg);
+    font-size:clamp(8px,calc(.16 * var(--pad)),13px)}
+  #stage[data-touch=true] #exceed{top:auto;bottom:calc(100% + 5px)}
+}

@@ -5,14 +5,15 @@ const palettes = ["", "140,240,255", "255,207,112", "91,214,255"];
 
 function boostTrails(stage) {
   const overlay = stage.querySelector("#boost-flow");
+  const viewport = overlay.parentElement;
   const ctx = overlay.getContext("2d");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let mode = 0, lastTick = 0, updatedAt = 0, animation = 0;
   new ResizeObserver(() => {
-    const width = Math.min(stage.clientWidth, 1440);
+    const width = Math.min(viewport.clientWidth, 1440);
     overlay.width = Math.max(1, width);
-    overlay.height = Math.max(1, Math.round(width * stage.clientHeight / Math.max(1, stage.clientWidth)));
-  }).observe(stage);
+    overlay.height = Math.max(1, Math.round(width * viewport.clientHeight / Math.max(1, viewport.clientWidth)));
+  }).observe(viewport);
 
   function stop() {
     cancelAnimationFrame(animation);

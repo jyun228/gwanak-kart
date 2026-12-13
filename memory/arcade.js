@@ -97,9 +97,11 @@ function soundboard() {
     } catch (error) { console.warn("소리를 준비하지 못했습니다.", error); }
   }
   // Retry on a keyboard gesture after a restart without a title-screen click.
-  window.addEventListener("keydown", () => {
+  function resumeAudio() {
     if (context?.state !== "running") unlock();
-  }, true);
+  }
+  window.addEventListener("keydown", resumeAudio, true);
+  window.addEventListener("pointerdown", resumeAudio, true);
   function play(notes) {
     unlock();
     if (!context || muted) return;
@@ -138,8 +140,12 @@ function soundboard() {
   };
 }
 
-export function createArcade(stage, startRace) {
-  const { play, apply, skid, stop } = soundboard();
+export function createArcade(stage, startRace, pad) {
+  const { play, apply, skid, stop: stopSound } = soundboard();
+  function stop() {
+    pad.clear();
+    stopSound();
+  }
   const panel = $("panel"), tools = $("tools"), canvas = $("canvas");
   const choices = Array.from(document.querySelectorAll("#drivers input"));
   const chapters = Array.from(document.querySelectorAll("li[data-chapter]"), node => {
@@ -342,7 +348,7 @@ export function createArcade(stage, startRace) {
     note.replaceChildren(...[...current.node.children].slice(0,3).map(n=>n.cloneNode(true)), preview);
     if (teach) {
       const hint = document.createElement("b");
-      hint.textContent = "스페이스바로 익시드 사용";
+      hint.textContent = pad.active() ? "보라색 익시드 버튼을 누르세요" : "스페이스바로 익시드 사용";
       note.appendChild(hint);
       taught = true;
     }
@@ -356,15 +362,16 @@ export function createArcade(stage, startRace) {
   const slots = Array.from(document.querySelectorAll(".slot"));
   const speed = $("velocity"), arrow = $("pointer"), needle = $("needle"), gear = $("gear");
   const charge = $("charge"), exceed = $("exceed"), reserve = exceed.querySelector("i");
-  const pad = (n,len=2) => String(n).padStart(len,"0");
+  const digitsOf = (n,len=2) => String(n).padStart(len,"0");
   const length = Number(document.querySelector("#nav-map svg").dataset.length);
   function frame(tick, boost, remaining, velocity, data) {
     if (!data || mode() !== "race") return;
+    pad.frame(tick, boost, data);
     skid(data, Math.abs(velocity));
     const elapsed = Math.round(Math.max(0,data.elapsed)*1000);
-    const clock = pad(Math.floor(elapsed/60000))+":"+pad(Math.floor(elapsed/1000)%60);
+    const clock = digitsOf(Math.floor(elapsed/60000))+":"+digitsOf(Math.floor(elapsed/1000)%60);
     if (digits.nodeValue !== clock) digits.nodeValue = clock;
-    ms.textContent = "."+pad(elapsed%1000,3);
+    ms.textContent = "."+digitsOf(elapsed%1000,3);
     speed.textContent = Math.round(Math.abs(velocity));
     gear.textContent = velocity < -1 ? "R" : "D";
     needle.setAttribute("stroke-dasharray", (clamp(Math.abs(velocity)/300)*100).toFixed(1)+" 100");

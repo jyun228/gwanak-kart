@@ -1,9 +1,11 @@
 import { getManifest, loadGameFiles, loadDeferredMusic } from "./packs.js?v=6";
-import { createArcade } from "./arcade.js?v=32";
-import { createMemoryEffects } from "./memory-effects.js?v=32";
+import { createArcade } from "./arcade.js?v=33";
+import { createMemoryEffects } from "./memory-effects.js?v=33";
+import { createTouchPad } from "./touch.js?v=33";
 
 const canvas = document.getElementById("canvas");
 const stage = document.getElementById("stage");
+const view = document.getElementById("road-view");
 const curtain = document.getElementById("curtain");
 const activity = document.getElementById("activity");
 const detail = document.getElementById("detail");
@@ -12,7 +14,8 @@ const retry = document.getElementById("retry");
 const engineRoot = new URL("./engine/", import.meta.url);
 const title = document.title;
 const engineVersion = 28;
-const arcade = createArcade(stage, driver => begin(driver).catch(fail));
+const pad = createTouchPad(stage, canvas);
+const arcade = createArcade(stage, driver => begin(driver).catch(fail), pad);
 let failure;
 let running = false;
 
@@ -79,8 +82,9 @@ function initEngine() {
 }
 
 function renderSize() {
-  const box = stage.getBoundingClientRect();
-  const scale = Math.min(window.devicePixelRatio || 1, 1.5, 1440 / box.width, 900 / box.height);
+  const box = view.getBoundingClientRect();
+  const mobile = stage.dataset.touch === "true";
+  const scale = Math.min(window.devicePixelRatio || 1, 1.5, (mobile ? 1080 : 1440) / box.width, (mobile ? 720 : 900) / box.height);
   return [Math.max(320, Math.round(box.width * scale)), Math.max(180, Math.round(box.height * scale))];
 }
 
@@ -109,7 +113,7 @@ async function prepare() {
   };
   activity.textContent = "광산 꼬불꼬불 다운힐 출발선";
   progress.max = progress.value = 1;
-  detail.textContent = "출발 신호에 맞춰 ↑를 누르세요";
+  detail.textContent = pad.active() ? "출발 신호가 바뀌면 자동으로 가속합니다" : "출발 신호에 맞춰 ↑를 누르세요";
   return { module, manifest };
 }
 
@@ -120,6 +124,9 @@ async function begin(driver) {
   if (!game || failure) return;
   const { module, manifest } = game;
   const fs = module.FS;
+  // Stock STK achievement popups render behind the touch controls. This
+  // single-run mode has no persistent profile. Scope this to its in-memory FS.
+  if (pad.active()) fs.writeFile("/data/achievements.xml", '<achievements version="1"/>');
   for (const name of fs.readdir("/data/memory-variants")) {
     if (name === "." || name === "..") continue;
     const source = "/data/memory-variants/" + name;
@@ -141,11 +148,24 @@ async function begin(driver) {
   }
   if (failure) return;
   running = true;
+  // At first the camera is behind the starting barrier. Keep the loading
+  // art up while the renderer settles onto the grid, before the countdown.
+  if (pad.active()) {
+    let previous = await new Promise(resolve => requestAnimationFrame(resolve));
+    let remaining = 950;
+    while (remaining > 0 && !failure) {
+      const now = await new Promise(resolve => requestAnimationFrame(resolve));
+      // Shader compilation on the first frame can take longer than the intro.
+      remaining -= Math.min(100, now - previous);
+      previous = now;
+    }
+    if (failure) return;
+  }
   arcade.ready(module);
   const resize = module.cwrap("wg_resize", null, ["number", "number"]);
   new ResizeObserver(() => {
     if (running) resize(...renderSize());
-  }).observe(stage);
+  }).observe(view);
   canvas.focus({ preventScroll: true });
   requestAnimationFrame(() => requestAnimationFrame(() => {
 
