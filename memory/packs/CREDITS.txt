@@ -1,12 +1,27 @@
-다시, 첫 코너
+RETIRE
 제작 권정윤
 
 엔진, 음악과 음향은 SuperTuxKart 1.5와 WebAssembly 포트를 사용했습니다.
 https://github.com/supertuxkart/stk-code/tree/1.5
 https://github.com/wasmga-me/stk-code-wasm
 
-빌리지 손가락, 광산 꼬불꼬불 다운힐, 비치 해변 드라이브, 월드 뉴욕 대질주, 네모 산타의 비밀공간, 차이나 서안 병마용, 노르테유 익스프레스를 추억하며 만든 팬 창작 코스입니다. 어린 시절부터 어른이 될 때까지의 운전자 모습과 막자 카트, 플레이어의 차체는 이 작품을 위해 새로 모델링했습니다. 카트 이름과 참고 자료는 제품설명서에 실었습니다.
+광산 꼬불꼬불 다운힐, 노르테유 익스프레스, 비치 해변 드라이브, 네모 산타의 비밀공간, 어비스 스카이라인, 코리아 제주 해오름 다운힐을 추억하며 만든 팬 창작 코스입니다. 어린 시절부터 어른이 될 때까지의 운전자 모습과 막자 카트, 플레이어의 차체는 이 작품을 위해 새로 모델링했습니다. 카트 이름과 참고 자료는 제품설명서에 실었습니다.
 fzstd 압축 해제기 라이선스는 ../fzstd-LICENSE.txt에 있습니다.
+
+첫 화면의 두 일러스트는 OpenAI ImageGen으로 제작했습니다.
+RETIRE 로고는 이 게임을 위해 SVG로 그렸습니다.
+도감의 카트와 운전자는 게임용 3D 모델로 렌더링했습니다.
+메뉴 효과음은 Web Audio로 합성합니다.
+드리프트에는 SuperTuxKart에 포함된 Tom Haigh와 Iwan Gabovitch의 skid.ogg를 사용합니다.
+속도와 미끄러지는 정도에 따라 재생 속도와 음량, 음색을 조절했습니다. 아래에 원본 출처와 CC BY 3.0 이용 조건을 실었습니다.
+
+아래 글꼴은 SIL Open Font License 1.1에 따라 일부 글자를 골라 WOFF로 변환했습니다.
+Black Han Sans  https://github.com/google/fonts/tree/main/ofl/blackhansans
+../art/OFL-blackhansans.txt
+Barlow Condensed  https://github.com/google/fonts/tree/main/ofl/barlowcondensed
+../art/OFL-barlowcondensed.txt
+Noto Sans KR  https://github.com/google/fonts/tree/main/ofl/notosanskr
+../art/OFL-notosanskr.txt
 
 
 CREDITS
